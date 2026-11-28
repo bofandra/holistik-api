@@ -23,3 +23,9 @@
 - [API Reference per endpoint](docs/api-reference.md): 43 acceptance scenarios, 26 error cases, field dictionary, rules, mapping and traceability.
 - [Konvensi kontrak bersama](docs/contract-conventions.md).
 - Scope repo: kontrak/spesifikasi dan dokumentasi saja. Mock API/server tidak direncanakan. Tidak ada implementasi backend.
+
+## Mastering extension v0.2.0-draft
+
+- [Mastering API Reference](docs/mastering/README.md): 14 kelompok, 69 operasi sumber (62 tambahan + 7 reuse).
+- [OpenAPI extension](openapi/mastering-extension.json) dan [registry](openapi/mastering-catalog.json). DTO dan command belum freeze ditandai eksplisit; tidak mengubah Sprint 01.
+- Validasi: `node scripts/check-mastering.mjs`. Tidak ada mock atau backend.
