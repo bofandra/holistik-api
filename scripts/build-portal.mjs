@@ -12,7 +12,7 @@ fs.mkdirSync(output,{recursive:true});
 const copy=(src,dst=src)=>{const dest=path.join(output,dst);fs.mkdirSync(path.dirname(dest),{recursive:true});fs.copyFileSync(path.join(root,src),dest);};
 for(const f of ['index.html','portal.css','portal.js']) copy('site/'+f,f);
 const manifest=JSON.parse(fs.readFileSync(path.join(root,'site/contract-manifest.json'),'utf8'));
-const allowed=['sprint-01','mastering-extension','patient-extension','visit-extension','assessment-extension','clinical-extension','referral-extension'];
+const allowed=['sprint-01','mastering-extension','patient-extension','visit-extension','assessment-extension','clinical-extension','referral-extension','pharmacy-extension'];
 assert.deepEqual(manifest.map(d=>d.id),allowed);
 copy('site/contract-manifest.json','contract-manifest.json');
 for(const d of manifest){
