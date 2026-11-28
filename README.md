@@ -49,15 +49,16 @@
 | Asesmen | [Panduan](docs/assessment/README.md) | [OpenAPI](openapi/assessment-extension.json) · [Postman](postman/assessment-extension.postman_collection.json) | 33 operasi |
 | Dokumentasi klinis | [Panduan](docs/clinical/README.md) | [OpenAPI](openapi/clinical-extension.json) · [Postman](postman/clinical-extension.postman_collection.json) | 43 operasi |
 | Rujukan & hasil eksternal | [Panduan](docs/referral/README.md) | [OpenAPI](openapi/referral-extension.json) · [Postman](postman/referral-extension.postman_collection.json) | 42 operasi |
+| Resep & Farmasi | [Panduan](docs/pharmacy/README.md) | [OpenAPI](openapi/pharmacy-extension.json) · [Postman](postman/pharmacy-extension.postman_collection.json) | 14 operasi D08–D11; D12–D18 menyusul |
 
-Registry tidak boleh dijumlahkan menjadi jumlah endpoint unik karena reuse dan variasi status. Extension belum freeze; lihat deferred masing-masing registry. Baseline tetap menjadi rujukan operasi reuse. Portal menyediakan pilihan tujuh domain pada preview PR; publikasi Pages belum terverifikasi.
+Registry tidak boleh dijumlahkan menjadi jumlah endpoint unik karena reuse dan variasi status. Extension belum freeze; lihat deferred masing-masing registry. Baseline tetap menjadi rujukan operasi reuse. Portal menyediakan pilihan delapan domain pada preview PR; publikasi Pages belum terverifikasi.
 
 ### Alur penggunaan lintas domain
 
 1. Konteks organisasi dan izin → mastering.
 2. Patient & MPI → pendaftaran, antrean, Encounter.
 3. Asesmen → catatan klinis → tindakan atau rujukan → penyelesaian Encounter sesuai lifecycle.
-4. Farmasi, persediaan, billing, mutu, audit, dan integrasi enterprise: pendalaman kontrak berikutnya; urutan final mengikuti sprint planning dan dokumen kanonik.
+4. Persiapan/dispensing, retur/MESO, persediaan, billing, mutu, audit, dan integrasi enterprise: pendalaman kontrak berikutnya; urutan final mengikuti sprint planning dan dokumen kanonik.
 
 ### Review gate
 
