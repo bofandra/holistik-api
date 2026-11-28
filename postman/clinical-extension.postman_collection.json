@@ -1,0 +1,880 @@
+{
+  "info": {
+    "name": "HOLISTIK Clinical Care Extension v0.8.0-draft",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Synthetic independent examples; no mock/server."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": "60000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "item": [
+    {
+      "name": "createClinicalNote",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.note.write. P06 baseline ID; DTO kandidat. Derive patient dan author server; SOAP/CPPT sesuai template/profesi; temuan not_examined/unable bukan normal. Observation link exact revision; draft boleh incomplete.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. \n\nTrace Doc16/17/18/38/39, TR-06-01. C06/C07/C09/C23/C24 M02/M05; FR-009/013/042/074; FHIR Condition/Observation/ClinicalImpression hanya binding yang sesuai, bukan SOAP blob; BPJS field sesuai kontrak; PKP4#01/#02/#03, PKP12#01/#02/#03; EA clinical/RME/signing; UAT-C01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. P06 baseline ID; DTO kandidat. Derive patient dan author server; SOAP/CPPT sesuai template/profesi; temuan not_examined/unable bukan normal. Observation link exact revision; draft boleh incomplete. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-createClinicalNote"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/notes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "notes"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"encounterId\": \"60000000-0000-4000-8000-000000000001\",\n  \"noteType\": \"SOAP\",\n  \"schemaVersion\": \"demo-v1\",\n  \"effectiveAt\": \"2026-11-29T02:00:00Z\",\n  \"examFindings\": [\n    {\n      \"bodySystemCode\": \"general\",\n      \"examStatus\": \"not_examined\"\n    }\n  ],\n  \"sourceLinks\": [],\n  \"subjectiveText\": \"Keluhan sintetis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000002\",\n    \"encounterId\": \"60000000-0000-4000-8000-000000000003\",\n    \"noteType\": \"SOAP\",\n    \"schemaVersion\": \"demo-v1\",\n    \"effectiveAt\": \"2026-11-29T02:00:00Z\",\n    \"authorPractitionerId\": \"60000000-0000-4000-8000-000000000004\",\n    \"status\": \"draft\",\n    \"revisionNo\": 1,\n    \"version\": 1,\n    \"examFindings\": [],\n    \"sourceLinks\": []\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikUpdateClinicalNote",
+      "request": {
+        "method": "PATCH",
+        "description": "Izin: clinical.note.write. Draft saja, changes nonempty; append revision, validate resulting links and exam findings. Signed original tidak boleh PATCH.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc16/17/18/38/39, TR-06-01. C06/C07/C09/C23/C24 M02/M05; FR-009/013/042/074; FHIR Condition/Observation/ClinicalImpression hanya binding yang sesuai, bukan SOAP blob; BPJS field sesuai kontrak; PKP4#01/#02/#03, PKP12#01/#02/#03; EA clinical/RME/signing; UAT-C01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. Draft saja, changes nonempty; append revision, validate resulting links and exam findings. Signed original tidak boleh PATCH. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikUpdateClinicalNote"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/notes/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "notes",
+            "{{id}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"subjectiveText\": \"Klarifikasi sintetis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000005\",\n    \"encounterId\": \"60000000-0000-4000-8000-000000000006\",\n    \"noteType\": \"SOAP\",\n    \"schemaVersion\": \"demo-v1\",\n    \"effectiveAt\": \"2026-11-29T02:00:00Z\",\n    \"authorPractitionerId\": \"60000000-0000-4000-8000-000000000007\",\n    \"status\": \"draft\",\n    \"revisionNo\": 1,\n    \"version\": 1,\n    \"examFindings\": [],\n    \"sourceLinks\": []\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikGetClinicalNote",
+      "request": {
+        "method": "GET",
+        "description": "Izin: clinical.read. Detail scoped, exact current revision dan provenance; ETag, bukan live source yang berubah setelah sign.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Read-only scoped. \n\nTrace Doc16/17/18/38/39, TR-06-01. C06/C07/C09/C23/C24 M02/M05; FR-009/013/042/074; FHIR Condition/Observation/ClinicalImpression hanya binding yang sesuai, bukan SOAP blob; BPJS field sesuai kontrak; PKP4#01/#02/#03, PKP12#01/#02/#03; EA clinical/RME/signing; UAT-C01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; filter dan masking benar. Detail scoped, exact current revision dan provenance; ETag, bukan live source yang berubah setelah sign. DTO, enum, permission, signature policy belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/notes/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "notes",
+            "{{id}}"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000008\",\n    \"encounterId\": \"60000000-0000-4000-8000-000000000009\",\n    \"noteType\": \"SOAP\",\n    \"schemaVersion\": \"demo-v1\",\n    \"effectiveAt\": \"2026-11-29T02:00:00Z\",\n    \"authorPractitionerId\": \"60000000-0000-4000-8000-000000000010\",\n    \"status\": \"draft\",\n    \"revisionNo\": 1,\n    \"version\": 1,\n    \"examFindings\": [],\n    \"sourceLinks\": []\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListClinicalNotes",
+      "request": {
+        "method": "GET",
+        "description": "Izin: clinical.read. Timeline lintas profesi sesuai scope/purpose, penulis asli tetap terlihat.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Read-only scoped. \n\nTrace Doc16/17/18/38/39, TR-06-01. C06/C07/C09/C23/C24 M02/M05; FR-009/013/042/074; FHIR Condition/Observation/ClinicalImpression hanya binding yang sesuai, bukan SOAP blob; BPJS field sesuai kontrak; PKP4#01/#02/#03, PKP12#01/#02/#03; EA clinical/RME/signing; UAT-C01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; filter dan masking benar. Timeline lintas profesi sesuai scope/purpose, penulis asli tetap terlihat. DTO, enum, permission, signature policy belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/encounters/{{id}}/notes",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "encounters",
+            "{{id}}",
+            "notes"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"60000000-0000-4000-8000-000000000011\",\n      \"encounterId\": \"60000000-0000-4000-8000-000000000012\",\n      \"noteType\": \"SOAP\",\n      \"schemaVersion\": \"demo-v1\",\n      \"effectiveAt\": \"2026-11-29T02:00:00Z\",\n      \"authorPractitionerId\": \"60000000-0000-4000-8000-000000000013\",\n      \"status\": \"draft\",\n      \"revisionNo\": 1,\n      \"version\": 1,\n      \"examFindings\": [],\n      \"sourceLinks\": []\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-clinical\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "recordDiagnosis",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.diagnosis.write. P07 ID baseline, DTO kandidat. ICD-10 approved pinned release; status draft/confirmed ditetapkan server sesuai authority, working/differential tidak otomatis confirmed. Satu primary confirmed current maksimal.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. \n\nTrace Doc16/17/18/38/39, TR-06-02. C08 M05/M02; FR-003/009/032/067; Condition ICD-10 dan Encounter.diagnosis sesuai profil; diagnosis klaim terpisah; PKP4#01 PKP5#01; EA terminology/clinical; UAT-C02. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. P07 ID baseline, DTO kandidat. ICD-10 approved pinned release; status draft/confirmed ditetapkan server sesuai authority, working/differential tidak otomatis confirmed. Satu primary confirmed current maksimal. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-recordDiagnosis"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/diagnoses",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "diagnoses"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"encounterId\": \"60000000-0000-4000-8000-000000000014\",\n  \"conceptId\": \"60000000-0000-4000-8000-000000000015\",\n  \"diagnosisRole\": \"working\",\n  \"certaintyCode\": \"working\",\n  \"assertedAt\": \"2026-11-29T02:00:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000016\",\n    \"encounterId\": \"60000000-0000-4000-8000-000000000017\",\n    \"conceptId\": \"60000000-0000-4000-8000-000000000018\",\n    \"diagnosisRole\": \"working\",\n    \"certaintyCode\": \"working\",\n    \"assertedAt\": \"2026-11-29T02:00:00Z\",\n    \"codeSystem\": \"http://hl7.org/fhir/sid/icd-10\",\n    \"code\": \"R69\",\n    \"display\": \"Contoh kode sintetis\",\n    \"status\": \"draft\",\n    \"revisionNo\": 1,\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikReviseDiagnosis",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.diagnosis.amend. If-Match, perubahan bermakna dan resulting state valid; append revision; claim snapshot terpisah, no patient swap.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc16/17/18/38/39, TR-06-02. C08 M05/M02; FR-003/009/032/067; Condition ICD-10 dan Encounter.diagnosis sesuai profil; diagnosis klaim terpisah; PKP4#01 PKP5#01; EA terminology/clinical; UAT-C02. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. If-Match, perubahan bermakna dan resulting state valid; append revision; claim snapshot terpisah, no patient swap. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikReviseDiagnosis"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/diagnoses/{{id}}/revisions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "diagnoses",
+            "{{id}}",
+            "revisions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Klarifikasi sintetis\",\n  \"changes\": {\n    \"onsetText\": \"Keterangan sintetis\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000019\",\n    \"encounterId\": \"60000000-0000-4000-8000-000000000020\",\n    \"conceptId\": \"60000000-0000-4000-8000-000000000021\",\n    \"diagnosisRole\": \"primary\",\n    \"certaintyCode\": \"working\",\n    \"assertedAt\": \"2026-11-29T02:00:00Z\",\n    \"codeSystem\": \"http://hl7.org/fhir/sid/icd-10\",\n    \"code\": \"R69\",\n    \"display\": \"Contoh kode sintetis\",\n    \"status\": \"draft\",\n    \"revisionNo\": 2,\n    \"version\": 2\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikSetPrimaryDiagnosis",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.diagnosis.write. Lock Encounter dan affected diagnosis dalam urutan deterministik; target eligible confirmed; demote old primary atomik, preserve history. Expected versions lengkap untuk affected rows; tidak promote working otomatis.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc16/17/18/38/39, TR-06-02. C08 M05/M02; FR-003/009/032/067; Condition ICD-10 dan Encounter.diagnosis sesuai profil; diagnosis klaim terpisah; PKP4#01 PKP5#01; EA terminology/clinical; UAT-C02. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. Lock Encounter dan affected diagnosis dalam urutan deterministik; target eligible confirmed; demote old primary atomik, preserve history. Expected versions lengkap untuk affected rows; tidak promote working otomatis. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikSetPrimaryDiagnosis"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/encounters/{{id}}/diagnoses/set-primary",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "encounters",
+            "{{id}}",
+            "diagnoses",
+            "set-primary"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"diagnosisId\": \"60000000-0000-4000-8000-000000000022\",\n  \"reason\": \"Klarifikasi sintetis\",\n  \"expectedDiagnosisVersions\": [\n    {\n      \"id\": \"60000000-0000-4000-8000-000000000022\",\n      \"version\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"encounterId\": \"60000000-0000-4000-8000-000000000023\",\n    \"primaryDiagnosisId\": \"60000000-0000-4000-8000-000000000024\",\n    \"affected\": [],\n    \"encounterVersion\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListDiagnoses",
+      "request": {
+        "method": "GET",
+        "description": "Izin: clinical.read. Current clinical diagnosis per Encounter; status, certainty dan role eksplisit; bukan claim coding.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Read-only scoped. \n\nTrace Doc16/17/18/38/39, TR-06-02. C08 M05/M02; FR-003/009/032/067; Condition ICD-10 dan Encounter.diagnosis sesuai profil; diagnosis klaim terpisah; PKP4#01 PKP5#01; EA terminology/clinical; UAT-C02. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; filter dan masking benar. Current clinical diagnosis per Encounter; status, certainty dan role eksplisit; bukan claim coding. DTO, enum, permission, signature policy belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/encounters/{{id}}/diagnoses",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "encounters",
+            "{{id}}",
+            "diagnoses"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"60000000-0000-4000-8000-000000000025\",\n      \"encounterId\": \"60000000-0000-4000-8000-000000000026\",\n      \"conceptId\": \"60000000-0000-4000-8000-000000000027\",\n      \"diagnosisRole\": \"primary\",\n      \"certaintyCode\": \"working\",\n      \"assertedAt\": \"2026-11-29T02:00:00Z\",\n      \"codeSystem\": \"http://hl7.org/fhir/sid/icd-10\",\n      \"code\": \"R69\",\n      \"display\": \"Contoh kode sintetis\",\n      \"status\": \"draft\",\n      \"revisionNo\": 1,\n      \"version\": 1\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-clinical\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "signClinicalNote",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.note.sign. P08 ID baseline. Local authenticated attestation hanya sesuai policy sah; lock note + Encounter, validate signer/author, completeness, exact source versions, hash canonical snapshot. External TTE 202 intent hanya jika adapter disetujui; verified callback exact revision/hash/identity; stale tidak sign. Hash bukan TTE.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc16/17/18/38/39, TR-06-01. C06/C07/C09/C23/C24 M02/M05; FR-009/013/042/074; FHIR Condition/Observation/ClinicalImpression hanya binding yang sesuai, bukan SOAP blob; BPJS field sesuai kontrak; PKP4#01/#02/#03, PKP12#01/#02/#03; EA clinical/RME/signing; UAT-C01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. P08 ID baseline. Local authenticated attestation hanya sesuai policy sah; lock note + Encounter, validate signer/author, completeness, exact source versions, hash canonical snapshot. External TTE 202 intent hanya jika adapter disetujui; verified callback exact revision/hash/identity; stale tidak sign. Hash bukan TTE. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-signClinicalNote"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/notes/{{id}}/sign",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "notes",
+            "{{id}}",
+            "sign"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"confirmation\": true,\n  \"expectedRevision\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000028\",\n    \"encounterId\": \"60000000-0000-4000-8000-000000000029\",\n    \"noteType\": \"SOAP\",\n    \"schemaVersion\": \"demo-v1\",\n    \"effectiveAt\": \"2026-11-29T02:00:00Z\",\n    \"authorPractitionerId\": \"60000000-0000-4000-8000-000000000030\",\n    \"status\": \"signed\",\n    \"revisionNo\": 1,\n    \"version\": 2,\n    \"examFindings\": [],\n    \"sourceLinks\": [],\n    \"signedAt\": \"2026-11-29T02:00:00Z\",\n    \"signatureId\": \"60000000-0000-4000-8000-000000000031\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikGetSignatureIntent",
+      "request": {
+        "method": "GET",
+        "description": "Izin: clinical.note.read. Status intent scoped; pending bukan signed. Provider ACK private adapter, tidak bisa diisi FE. Stale callback tidak mengubah note.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Read-only scoped. \n\nTrace Doc16/17/18/38/39, TR-06-01. C06/C07/C09/C23/C24 M02/M05; FR-009/013/042/074; FHIR Condition/Observation/ClinicalImpression hanya binding yang sesuai, bukan SOAP blob; BPJS field sesuai kontrak; PKP4#01/#02/#03, PKP12#01/#02/#03; EA clinical/RME/signing; UAT-C01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; filter dan masking benar. Status intent scoped; pending bukan signed. Provider ACK private adapter, tidak bisa diisi FE. Stale callback tidak mengubah note. DTO, enum, permission, signature policy belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/signature-intents/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "signature-intents",
+            "{{id}}"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000034\",\n    \"recordId\": \"60000000-0000-4000-8000-000000000035\",\n    \"expectedRevision\": 1,\n    \"status\": \"pending\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "addClinicalAddendum",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.note.amend. P09 ID baseline. Original harus signed, referensi exact revision, author server, authorization cross-author sesuai SOP. Addendum draft sendiri; original tidak berubah.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc16/17/18/38/39, TR-06-01. C06/C07/C09/C23/C24 M02/M05; FR-009/013/042/074; FHIR Condition/Observation/ClinicalImpression hanya binding yang sesuai, bukan SOAP blob; BPJS field sesuai kontrak; PKP4#01/#02/#03, PKP12#01/#02/#03; EA clinical/RME/signing; UAT-C01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. P09 ID baseline. Original harus signed, referensi exact revision, author server, authorization cross-author sesuai SOP. Addendum draft sendiri; original tidak berubah. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-addClinicalAddendum"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/notes/{{id}}/addenda",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "notes",
+            "{{id}}",
+            "addenda"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"originalRevisionNo\": 1,\n  \"reason\": \"Klarifikasi sintetis\",\n  \"correctionText\": \"Tambahan sintetis\",\n  \"effectiveAt\": \"2026-11-29T02:00:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000036\",\n    \"noteId\": \"60000000-0000-4000-8000-000000000037\",\n    \"originalRevisionNo\": 1,\n    \"reason\": \"Klarifikasi sintetis\",\n    \"correctionText\": \"Tambahan sintetis\",\n    \"effectiveAt\": \"2026-11-29T02:00:00Z\",\n    \"authorPractitionerId\": \"60000000-0000-4000-8000-000000000038\",\n    \"status\": \"draft\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikSignClinicalAddendum",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.note.sign. Sign addendum terpisah, exact version dan authority; NoteAddendumSigned; tandai summary reconciliation bila relevan. After close hanya amendment yang sah; tidak reopen.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc16/17/18/38/39, TR-06-01. C06/C07/C09/C23/C24 M02/M05; FR-009/013/042/074; FHIR Condition/Observation/ClinicalImpression hanya binding yang sesuai, bukan SOAP blob; BPJS field sesuai kontrak; PKP4#01/#02/#03, PKP12#01/#02/#03; EA clinical/RME/signing; UAT-C01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. Sign addendum terpisah, exact version dan authority; NoteAddendumSigned; tandai summary reconciliation bila relevan. After close hanya amendment yang sah; tidak reopen. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikSignClinicalAddendum"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/note-addenda/{{id}}/sign",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "note-addenda",
+            "{{id}}",
+            "sign"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000039\",\n    \"noteId\": \"60000000-0000-4000-8000-000000000040\",\n    \"originalRevisionNo\": 1,\n    \"reason\": \"Klarifikasi sintetis\",\n    \"correctionText\": \"Tambahan sintetis\",\n    \"effectiveAt\": \"2026-11-29T02:00:00Z\",\n    \"authorPractitionerId\": \"60000000-0000-4000-8000-000000000041\",\n    \"status\": \"signed\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "createCarePlan",
+      "request": {
+        "method": "POST",
+        "description": "Izin: careplan.write. P10 ID baseline. Owner dan assigned practitioner berwenang same org; period valid, source note pinned, goal target value perlu unit jika applicable; goalRef resolved server; ref format belum freeze; draft bukan actual.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. \n\nTrace Doc16/17/18/38/39, TR-06-03. C10 M05/M06; FR-012/076; Goal/CarePlan/instruksi jika profil sesuai; BPJS internal kecuali kontrak; PKP5#01–03 PKP4#03; EA care workflow; UAT-C03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. P10 ID baseline. Owner dan assigned practitioner berwenang same org; period valid, source note pinned, goal target value perlu unit jika applicable; goalRef resolved server; ref format belum freeze; draft bukan actual. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-createCarePlan"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/care-plans",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "care-plans"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"encounterId\": \"60000000-0000-4000-8000-000000000042\",\n  \"ownerPractitionerId\": \"60000000-0000-4000-8000-000000000043\",\n  \"intent\": \"plan\",\n  \"periodStart\": \"2026-11-29T02:00:00Z\",\n  \"goals\": [\n    {\n      \"description\": \"Tujuan sintetis\",\n      \"priority\": \"routine\",\n      \"ownerId\": \"60000000-0000-4000-8000-000000000047\"\n    }\n  ],\n  \"activities\": [\n    {\n      \"activityType\": \"education\",\n      \"description\": \"Tujuan sintetis\",\n      \"assignedPractitionerId\": \"60000000-0000-4000-8000-000000000048\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000044\",\n    \"encounterId\": \"60000000-0000-4000-8000-000000000045\",\n    \"ownerPractitionerId\": \"60000000-0000-4000-8000-000000000046\",\n    \"intent\": \"plan\",\n    \"periodStart\": \"2026-11-29T02:00:00Z\",\n    \"goals\": [],\n    \"activities\": [],\n    \"status\": \"draft\",\n    \"planVersion\": 1,\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikActivateCarePlan",
+      "request": {
+        "method": "POST",
+        "description": "Izin: careplan.approve. Validate owner, goals, activities dan period; snapshot versi approved; no overwrite approved plan.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc16/17/18/38/39, TR-06-03. C10 M05/M06; FR-012/076; Goal/CarePlan/instruksi jika profil sesuai; BPJS internal kecuali kontrak; PKP5#01–03 PKP4#03; EA care workflow; UAT-C03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. Validate owner, goals, activities dan period; snapshot versi approved; no overwrite approved plan. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikActivateCarePlan"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/care-plans/{{id}}/activate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "care-plans",
+            "{{id}}",
+            "activate"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000049\",\n    \"encounterId\": \"60000000-0000-4000-8000-000000000050\",\n    \"ownerPractitionerId\": \"60000000-0000-4000-8000-000000000051\",\n    \"intent\": \"plan\",\n    \"periodStart\": \"2026-11-29T02:00:00Z\",\n    \"goals\": [],\n    \"activities\": [],\n    \"status\": \"active\",\n    \"planVersion\": 1,\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikReviseCarePlan",
+      "request": {
+        "method": "POST",
+        "description": "Izin: careplan.write. Append revision, preserve prior approved plan and performed activity; validate references; state of revised plan/approval policy pending freeze.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc16/17/18/38/39, TR-06-03. C10 M05/M06; FR-012/076; Goal/CarePlan/instruksi jika profil sesuai; BPJS internal kecuali kontrak; PKP5#01–03 PKP4#03; EA care workflow; UAT-C03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. Append revision, preserve prior approved plan and performed activity; validate references; state of revised plan/approval policy pending freeze. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikReviseCarePlan"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/care-plans/{{id}}/revisions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "care-plans",
+            "{{id}}",
+            "revisions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Klarifikasi sintetis\",\n  \"changes\": {\n    \"periodEnd\": \"2026-12-01T02:00:00Z\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000052\",\n    \"encounterId\": \"60000000-0000-4000-8000-000000000053\",\n    \"ownerPractitionerId\": \"60000000-0000-4000-8000-000000000054\",\n    \"intent\": \"plan\",\n    \"periodStart\": \"2026-11-29T02:00:00Z\",\n    \"goals\": [],\n    \"activities\": [],\n    \"status\": \"draft\",\n    \"planVersion\": 1,\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCompleteCareActivity",
+      "request": {
+        "method": "POST",
+        "description": "Izin: careplan.perform. Actual performedRef wajib dan tenant-safe; order bukan bukti actual; completed once; no duplicate charge. Outcome persistence candidate.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc16/17/18/38/39, TR-06-03. C10 M05/M06; FR-012/076; Goal/CarePlan/instruksi jika profil sesuai; BPJS internal kecuali kontrak; PKP5#01–03 PKP4#03; EA care workflow; UAT-C03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. Actual performedRef wajib dan tenant-safe; order bukan bukti actual; completed once; no duplicate charge. Outcome persistence candidate. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCompleteCareActivity"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/care-activities/{{id}}/complete",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "care-activities",
+            "{{id}}",
+            "complete"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"performedRef\": \"60000000-0000-4000-8000-000000000055\",\n  \"completedAt\": \"2026-11-29T02:00:00Z\",\n  \"outcome\": \"partial\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000056\",\n    \"activityType\": \"education\",\n    \"description\": \"Tujuan sintetis\",\n    \"assignedPractitionerId\": \"60000000-0000-4000-8000-000000000057\",\n    \"status\": \"completed\",\n    \"version\": 1,\n    \"performedRef\": \"60000000-0000-4000-8000-000000000055\",\n    \"completedAt\": \"2026-11-29T02:00:00Z\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikEvaluateCarePlan",
+      "request": {
+        "method": "POST",
+        "description": "Izin: careplan.evaluate. Goal/activity bila diisi harus milik plan; evidence refs exact version; evaluasi append-only, bukan auto completion.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Mutasi child berkoordinasi dengan lock Encounter agar close tidak berlomba; idempotency, audit/outbox atomik; after finished hanya amendment/followup sah. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc16/17/18/38/39, TR-06-03. C10 M05/M06; FR-012/076; Goal/CarePlan/instruksi jika profil sesuai; BPJS internal kecuali kontrak; PKP5#01–03 PKP4#03; EA care workflow; UAT-C03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak duplikasi, stale/state invalid ditolak, rollback dan histori terjaga. Goal/activity bila diisi harus milik plan; evidence refs exact version; evaluasi append-only, bukan auto completion. DTO, enum, permission, signature policy belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikEvaluateCarePlan"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/care-plans/{{id}}/evaluations",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "care-plans",
+            "{{id}}",
+            "evaluations"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"evaluatedAt\": \"2026-11-29T02:00:00Z\",\n  \"outcome\": \"achieved\",\n  \"evidenceRefs\": [],\n  \"narrative\": \"Evaluasi sintetis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"60000000-0000-4000-8000-000000000058\",\n    \"carePlanId\": \"60000000-0000-4000-8000-000000000059\",\n    \"evaluatedAt\": \"2026-11-29T02:00:00Z\",\n    \"outcome\": \"achieved\",\n    \"evidenceRefs\": [],\n    \"narrative\": \"Evaluasi sintetis\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-clinical\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListCarePlans",
+      "request": {
+        "method": "GET",
+        "description": "Izin: clinical.read. Plan, activity and actual evidence scoped; no assumption completed from order alone.\n\nOrg/actor/practitioner dari sesi; same-org FK, scope unit/purpose, privilege; no-store dan audit tanpa PHI raw. Read-only scoped. \n\nTrace Doc16/17/18/38/39, TR-06-03. C10 M05/M06; FR-012/076; Goal/CarePlan/instruksi jika profil sesuai; BPJS internal kecuali kontrak; PKP5#01–03 PKP4#03; EA care workflow; UAT-C03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; filter dan masking benar. Plan, activity and actual evidence scoped; no assumption completed from order alone. DTO, enum, permission, signature policy belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/encounters/{{id}}/care-plans",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "encounters",
+            "{{id}}",
+            "care-plans"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"60000000-0000-4000-8000-000000000060\",\n      \"encounterId\": \"60000000-0000-4000-8000-000000000061\",\n      \"ownerPractitionerId\": \"60000000-0000-4000-8000-000000000062\",\n      \"intent\": \"plan\",\n      \"periodStart\": \"2026-11-29T02:00:00Z\",\n      \"goals\": [],\n      \"activities\": [],\n      \"status\": \"draft\",\n      \"planVersion\": 1,\n      \"version\": 1\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-clinical\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    }
+  ]
+}

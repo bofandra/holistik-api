@@ -1,0 +1,155 @@
+{
+  "status": "draft",
+  "source": "Doc18",
+  "operations": [
+    {
+      "operationId": "createClinicalNote",
+      "method": "POST",
+      "path": "/clinical/notes",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikUpdateClinicalNote",
+      "method": "PATCH",
+      "path": "/clinical/notes/{id}",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetClinicalNote",
+      "method": "GET",
+      "path": "/clinical/notes/{id}",
+      "trace": "TR-06-01",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListClinicalNotes",
+      "method": "GET",
+      "path": "/encounters/{id}/notes",
+      "trace": "TR-06-01",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "recordDiagnosis",
+      "method": "POST",
+      "path": "/clinical/diagnoses",
+      "trace": "TR-06-02",
+      "permission": "clinical.diagnosis.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReviseDiagnosis",
+      "method": "POST",
+      "path": "/clinical/diagnoses/{id}/revisions",
+      "trace": "TR-06-02",
+      "permission": "clinical.diagnosis.amend",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSetPrimaryDiagnosis",
+      "method": "POST",
+      "path": "/encounters/{id}/diagnoses/set-primary",
+      "trace": "TR-06-02",
+      "permission": "clinical.diagnosis.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListDiagnoses",
+      "method": "GET",
+      "path": "/encounters/{id}/diagnoses",
+      "trace": "TR-06-02",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "signClinicalNote",
+      "method": "POST",
+      "path": "/clinical/notes/{id}/sign",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.sign",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetSignatureIntent",
+      "method": "GET",
+      "path": "/clinical/signature-intents/{id}",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "addClinicalAddendum",
+      "method": "POST",
+      "path": "/clinical/notes/{id}/addenda",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.amend",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSignClinicalAddendum",
+      "method": "POST",
+      "path": "/clinical/note-addenda/{id}/sign",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.sign",
+      "status": "draft"
+    },
+    {
+      "operationId": "createCarePlan",
+      "method": "POST",
+      "path": "/clinical/care-plans",
+      "trace": "TR-06-03",
+      "permission": "careplan.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikActivateCarePlan",
+      "method": "POST",
+      "path": "/clinical/care-plans/{id}/activate",
+      "trace": "TR-06-03",
+      "permission": "careplan.approve",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReviseCarePlan",
+      "method": "POST",
+      "path": "/clinical/care-plans/{id}/revisions",
+      "trace": "TR-06-03",
+      "permission": "careplan.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCompleteCareActivity",
+      "method": "POST",
+      "path": "/care-activities/{id}/complete",
+      "trace": "TR-06-03",
+      "permission": "careplan.perform",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikEvaluateCarePlan",
+      "method": "POST",
+      "path": "/clinical/care-plans/{id}/evaluations",
+      "trace": "TR-06-03",
+      "permission": "careplan.evaluate",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListCarePlans",
+      "method": "GET",
+      "path": "/encounters/{id}/care-plans",
+      "trace": "TR-06-03",
+      "permission": "clinical.read",
+      "status": "draft"
+    }
+  ],
+  "deferred": [
+    "TR-06-04/05 procedure/consent extension P12/P11",
+    "TR-06-06 safety/education/counseling",
+    "TR-06-07/08 summary/certificate/followup/P15"
+  ]
+}
