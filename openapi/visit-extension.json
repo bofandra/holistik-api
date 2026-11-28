@@ -1,9 +1,9 @@
 {
   "openapi": "3.0.3",
   "info": {
-    "title": "HOLISTIK — Booking dan antrean extension",
-    "version": "0.4.0-draft",
-    "description": "Doc12 bagian 2 dan 4. Tidak mengganti P03, GET queue, GET Encounter, P11 atau P15. Tidak ada mock API. Kandidat di luar baseline Sprint 1."
+    "title": "HOLISTIK — Visit extension",
+    "version": "0.5.0-draft",
+    "description": "Doc12: booking, antrean, Encounter start/transfer, screening, coverage, consent dan koreksi. P11 kandidat; P15 ditunda ke klinis. P03, GET queue, GET Encounter reuse baseline. Tidak ada mock/server."
   },
   "servers": [
     {
@@ -2276,6 +2276,4052 @@
           }
         }
       }
+    },
+    "/registrations/{id}": {
+      "get": {
+        "operationId": "holistikGetRegistration",
+        "summary": "holistikGetRegistration",
+        "description": "Izin: registration.read. Detail administratif scoped; tidak menyamakan version registration dengan Encounter; DTO ringkas kandidat.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-02, Doc10/11/38/39. B06 M01/M02; FR-006/067/068, US-CORE-09, WF-01; Encounter mapping kandidat; PCare sesuai kontrak; PKP3#01–02, PMKP2#01; EA encounter/MPI; UAT-V02. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Detail administratif scoped; tidak menyamakan version registration dengan Encounter; DTO ringkas kandidat. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-02"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-02",
+        "x-permission": "registration.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/VisitRegistration"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "patientId": "40000000-0000-4000-8000-000000000002",
+                    "encounterId": "40000000-0000-4000-8000-000000000003",
+                    "registrationNumber": "demo",
+                    "status": "arrived",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encounters": {
+      "get": {
+        "operationId": "holistikListEncounterWorklist",
+        "summary": "holistikListEncounterWorklist",
+        "description": "Izin: encounter.read. Filter unit/role/purpose efektif; tidak membuka PHI lintas unit.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-02, Doc10/11/38/39. B06 M01/M02; FR-006/067/068, US-CORE-09, WF-01; Encounter mapping kandidat; PCare sesuai kontrak; PKP3#01–02, PMKP2#01; EA encounter/MPI; UAT-V02. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Filter unit/role/purpose efektif; tidak membuka PHI lintas unit. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-02"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-02",
+        "x-permission": "encounter.read",
+        "parameters": [
+          {
+            "name": "unitId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "clinicalStatus",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "enum": [
+                "arrived",
+                "in_progress",
+                "completed",
+                "cancelled",
+                "entered_in_error"
+              ]
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/EncounterWorklistItem"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "40000000-0000-4000-8000-000000000004",
+                      "patientId": "40000000-0000-4000-8000-000000000005",
+                      "unitVisitId": "40000000-0000-4000-8000-000000000006",
+                      "clinicalStatus": "arrived",
+                      "version": 1
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-visit-trace",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encounters/{id}/start": {
+      "post": {
+        "operationId": "holistikStartEncounter",
+        "summary": "holistikStartEncounter",
+        "description": "Izin: encounter.start. Verifikasi identitas, privilege, screening dan consent yang relevan menurut SOP; jangan blokir hanya karena pembayaran, eligibility atau IHS. Update Encounter, UnitVisit, queue secara koheren, audit dan event. Emergency exception via SOP, bukan bypass flag.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. If-Match versi aggregate terkait; 409 baseline, 412/428 usulan.\n\nTrace Doc12/TR-04-02, Doc10/11/38/39. B06 M01/M02; FR-006/067/068, US-CORE-09, WF-01; Encounter mapping kandidat; PCare sesuai kontrak; PKP3#01–02, PMKP2#01; EA encounter/MPI; UAT-V02. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. Verifikasi identitas, privilege, screening dan consent yang relevan menurut SOP; jangan blokir hanya karena pembayaran, eligibility atau IHS. Update Encounter, UnitVisit, queue secara koheren, audit dan event. Emergency exception via SOP, bukan bypass flag. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-02"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-02",
+        "x-permission": "encounter.start",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Same key/payload on retry.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Aggregate version; baseline 409; 412/428 proposal.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "unitVisitId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "unitVisitId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "unitVisitId": "40000000-0000-4000-8000-000000000010"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EncounterStarted"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000008",
+                    "clinicalStatus": "in_progress",
+                    "unitVisitId": "40000000-0000-4000-8000-000000000009",
+                    "startedAt": "2026-11-29T02:00:00Z",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encounters/{id}/unit-visits": {
+      "post": {
+        "operationId": "holistikCreateUnitVisit",
+        "summary": "holistikCreateUnitVisit",
+        "description": "Izin: encounter.transfer. Handover dan disposition unit sebelumnya wajib; satu Encounter tetap sama; queue baru jika dibutuhkan; tenant-safe FK.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. If-Match versi aggregate terkait; 409 baseline, 412/428 usulan.\n\nTrace Doc12/TR-04-02, Doc10/11/38/39. B06 M01/M02; FR-006/067/068, US-CORE-09, WF-01; Encounter mapping kandidat; PCare sesuai kontrak; PKP3#01–02, PMKP2#01; EA encounter/MPI; UAT-V02. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. Handover dan disposition unit sebelumnya wajib; satu Encounter tetap sama; queue baru jika dibutuhkan; tenant-safe FK. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-02"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-02",
+        "x-permission": "encounter.transfer",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Same key/payload on retry.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Aggregate version; baseline 409; 412/428 proposal.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "unitId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "locationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "practitionerId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "unitId",
+                  "locationId",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "unitId": "40000000-0000-4000-8000-000000000015",
+                "locationId": "40000000-0000-4000-8000-000000000016",
+                "reason": "Alasan sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/UnitVisitCreated"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000011",
+                    "encounterId": "40000000-0000-4000-8000-000000000012",
+                    "unitId": "40000000-0000-4000-8000-000000000013",
+                    "locationId": "40000000-0000-4000-8000-000000000014",
+                    "status": "waiting",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/registrations/{id}/initial-screenings": {
+      "post": {
+        "operationId": "holistikRecordInitialScreening",
+        "summary": "holistikRecordInitialScreening",
+        "description": "Izin: screening.write. Protokol efektif; red flag wajib eskalasi segera dengan penanggung jawab sesuai SOP; jangan tunggu eligibility. Bukan triase IGD; actor server.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. If-Match versi aggregate terkait; 409 baseline, 412/428 usulan.\n\nTrace Doc12/TR-04-03, Doc10/11/38/39. B07 M01/M02; FR-006/074; Observation hanya jika profil relevan; BPJS internal kecuali kontrak; PKP3#03–04, PKP7; EA clinical safety; UAT-V03. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. Protokol efektif; red flag wajib eskalasi segera dengan penanggung jawab sesuai SOP; jangan tunggu eligibility. Bukan triase IGD; actor server. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-03"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-03",
+        "x-permission": "screening.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Same key/payload on retry.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Aggregate version; baseline 409; 412/428 proposal.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "protocolVersionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "complaintText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "redFlagPresent": {
+                    "type": "boolean"
+                  },
+                  "specialNeeds": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "disposition": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "escalationOwnerId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "assessedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "protocolVersionId",
+                  "redFlagPresent",
+                  "disposition",
+                  "assessedAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "protocolVersionId": "40000000-0000-4000-8000-000000000020",
+                "redFlagPresent": false,
+                "disposition": "routine",
+                "assessedAt": "2026-11-29T02:00:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/InitialScreening"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000017",
+                    "registrationId": "40000000-0000-4000-8000-000000000018",
+                    "protocolVersionId": "40000000-0000-4000-8000-000000000019",
+                    "redFlagPresent": false,
+                    "disposition": "routine",
+                    "escalationRequired": false,
+                    "assessedAt": "2026-11-29T02:00:00Z"
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/queue-display": {
+      "get": {
+        "operationId": "holistikGetQueueDisplay",
+        "summary": "holistikGetQueueDisplay",
+        "description": "Izin: display scoped credential. Read model khusus display; hanya nomor dan label unit, tanpa nama, MRN, patientId, encounterId, atau PII. Credential unit-bound.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-04, Doc10/11/38/39. B08 M01; FR-007/068; antrean bukan Encounter status; mapping BPJS kondisional; PKP3#02; EA queue; UAT-V04. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Read model khusus display; hanya nomor dan label unit, tanpa nama, MRN, patientId, encounterId, atau PII. Credential unit-bound. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-04",
+        "x-permission": "display scoped credential",
+        "parameters": [
+          {
+            "name": "unitId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "queueDisplayCredential": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/QueueDisplayItem"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "queueNumber": 1,
+                      "unitLabel": "Poli Demo"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/registrations/{id}/coverage": {
+      "get": {
+        "operationId": "holistikGetCoverage",
+        "summary": "holistikGetCoverage",
+        "description": "Izin: coverage.read. Hanya pemilihan aktif dan referensi pemeriksaan aman; eligibility bukan status klinis.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-05, Doc10/11/38/39. B09 M01/M13/M14; FR-006/026/027/064/067/079; Coverage kondisional; BPJS verifikasi peserta terpisah; PKP3#01, PKP12#03; EA payer/adapter; UAT-V05. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Hanya pemilihan aktif dan referensi pemeriksaan aman; eligibility bukan status klinis. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-05",
+        "x-permission": "coverage.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CoverageView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000022",
+                    "registrationId": "40000000-0000-4000-8000-000000000023",
+                    "payerId": "40000000-0000-4000-8000-000000000024",
+                    "status": "not_required",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/registrations/{id}/coverage/verifications": {
+      "post": {
+        "operationId": "holistikRequestEligibility",
+        "summary": "holistikRequestEligibility",
+        "description": "Izin: coverage.verify. Payer bila ada harus sama dengan pilihan aktif. Gunakan identifier tersimpan, adapter terverifikasi. 202 berarti job pending, bukan eligible; tanpa kontrak 422 ADAPTER_NOT_CONFIGURED. Tidak ada partner mock.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. If-Match versi aggregate terkait; 409 baseline, 412/428 usulan.\n\nTrace Doc12/TR-04-05, Doc10/11/38/39. B09 M01/M13/M14; FR-006/026/027/064/067/079; Coverage kondisional; BPJS verifikasi peserta terpisah; PKP3#01, PKP12#03; EA payer/adapter; UAT-V05. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. Payer bila ada harus sama dengan pilihan aktif. Gunakan identifier tersimpan, adapter terverifikasi. 202 berarti job pending, bukan eligible; tanpa kontrak 422 ADAPTER_NOT_CONFIGURED. Tidak ada partner mock. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-05",
+        "x-permission": "coverage.verify",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Same key/payload on retry.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Aggregate version; baseline 409; 412/428 proposal.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": false,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "payerId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [],
+                "additionalProperties": false
+              },
+              "example": {}
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Job diterima, belum hasil eksternal",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EligibilityAccepted"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "checkId": "40000000-0000-4000-8000-000000000025",
+                    "jobId": "40000000-0000-4000-8000-000000000026",
+                    "status": "pending"
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "ADAPTER_NOT_CONFIGURED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/registrations/{id}/coverage/verifications/{checkId}": {
+      "get": {
+        "operationId": "holistikGetEligibility",
+        "summary": "holistikGetEligibility",
+        "description": "Izin: coverage.read. Check harus milik registrasi; timeout/ambiguous → unknown, bukan eligible; validUntil berlaku hanya untuk hasil yang valid.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-05, Doc10/11/38/39. B09 M01/M13/M14; FR-006/026/027/064/067/079; Coverage kondisional; BPJS verifikasi peserta terpisah; PKP3#01, PKP12#03; EA payer/adapter; UAT-V05. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Check harus milik registrasi; timeout/ambiguous → unknown, bukan eligible; validUntil berlaku hanya untuk hasil yang valid. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-05",
+        "x-permission": "coverage.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "checkId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EligibilityView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000027",
+                    "status": "unknown"
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/registrations/{id}/coverage/change": {
+      "post": {
+        "operationId": "holistikChangeCoverage",
+        "summary": "holistikChangeCoverage",
+        "description": "Izin: coverage.manage. Periksa dampak invoice; versi baru; jangan ubah menjadi self-pay diam-diam. Hasil eligibility lama tidak diterapkan ke pilihan baru.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. If-Match versi aggregate terkait; 409 baseline, 412/428 usulan.\n\nTrace Doc12/TR-04-05, Doc10/11/38/39. B09 M01/M13/M14; FR-006/026/027/064/067/079; Coverage kondisional; BPJS verifikasi peserta terpisah; PKP3#01, PKP12#03; EA payer/adapter; UAT-V05. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. Periksa dampak invoice; versi baru; jangan ubah menjadi self-pay diam-diam. Hasil eligibility lama tidak diterapkan ke pilihan baru. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-05",
+        "x-permission": "coverage.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Same key/payload on retry.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Aggregate version; baseline 409; 412/428 proposal.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "payerId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "patientPayerIdentifierId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "payerId",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "payerId": "40000000-0000-4000-8000-000000000031",
+                "reason": "Alasan sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CoverageView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000028",
+                    "registrationId": "40000000-0000-4000-8000-000000000029",
+                    "payerId": "40000000-0000-4000-8000-000000000030",
+                    "status": "pending",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/consent-templates": {
+      "get": {
+        "operationId": "holistikListConsentTemplates",
+        "summary": "holistikListConsentTemplates",
+        "description": "Izin: consent.read. Hanya versi aktif sesuai konteks dan bahasa; contentRef scoped, bukan URL publik.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-06, Doc10/11/38/39. B10/B11 M21/M01; FR-008/061/074; Consent jika profil mengharuskan; BPJS internal kecuali kontrak; PKP1#01–04, PKP2#01, PKP12#03; EA consent/security; UAT-V06. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Hanya versi aktif sesuai konteks dan bahasa; contentRef scoped, bukan URL publik. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-06"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-06",
+        "x-permission": "consent.read",
+        "parameters": [
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "language",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ConsentTemplate"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "40000000-0000-4000-8000-000000000032",
+                      "versionId": "40000000-0000-4000-8000-000000000033",
+                      "category": "general_service",
+                      "language": "id",
+                      "contentRef": "template-demo"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-visit-trace",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/registrations/{id}/rights-communications": {
+      "post": {
+        "operationId": "holistikRecordRightsCommunication",
+        "summary": "holistikRecordRightsCommunication",
+        "description": "Izin: rights.write. Wali bersyarat wajib jika recipientType guardian; bukti edukasi bukan consent; verifikasi versi template.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. If-Match versi aggregate terkait; 409 baseline, 412/428 usulan.\n\nTrace Doc12/TR-04-06, Doc10/11/38/39. B10/B11 M21/M01; FR-008/061/074; Consent jika profil mengharuskan; BPJS internal kecuali kontrak; PKP1#01–04, PKP2#01, PKP12#03; EA consent/security; UAT-V06. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. Wali bersyarat wajib jika recipientType guardian; bukti edukasi bukan consent; verifikasi versi template. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-06"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-06",
+        "x-permission": "rights.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Same key/payload on retry.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Aggregate version; baseline 409; 412/428 proposal.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "templateVersionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "recipientType": {
+                    "type": "string",
+                    "enum": [
+                      "patient",
+                      "guardian"
+                    ]
+                  },
+                  "guardianId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "channel": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "languageCode": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "accommodation": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "communicatedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "comprehensionStatus": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "templateVersionId",
+                  "recipientType",
+                  "channel",
+                  "languageCode",
+                  "communicatedAt",
+                  "comprehensionStatus"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "templateVersionId": "40000000-0000-4000-8000-000000000037",
+                "recipientType": "patient",
+                "channel": "in_person",
+                "languageCode": "id",
+                "communicatedAt": "2026-11-29T02:00:00Z",
+                "comprehensionStatus": "understood"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RightsCommunication"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000034",
+                    "registrationId": "40000000-0000-4000-8000-000000000035",
+                    "templateVersionId": "40000000-0000-4000-8000-000000000036",
+                    "communicatedAt": "2026-11-29T02:00:00Z",
+                    "comprehensionStatus": "understood"
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/consents/actions": {
+      "post": {
+        "operationId": "createConsentActionProposed",
+        "summary": "createConsentActionProposed",
+        "description": "Izin: clinical.consent.write. P11 kandidat; accept/decline perlu templateId,purpose,scope; revoke perlu consentId,reason dan If-Match; wali wajib scope/periode sah; evidence/legal basis sesuai SOP. Consent tujuan berbeda tidak blanket. Penolakan sekunder tidak menghambat layanan yang tidak memerlukan consent tersebut.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. \n\nTrace Doc12/TR-04-06, Doc10/11/38/39. B10/B11 M21/M01; FR-008/061/074; Consent jika profil mengharuskan; BPJS internal kecuali kontrak; PKP1#01–04, PKP2#01, PKP12#03; EA consent/security; UAT-V06. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. P11 kandidat; accept/decline perlu templateId,purpose,scope; revoke perlu consentId,reason dan If-Match; wali wajib scope/periode sah; evidence/legal basis sesuai SOP. Consent tujuan berbeda tidak blanket. Penolakan sekunder tidak menghambat layanan yang tidak memerlukan consent tersebut. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-06"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-06",
+        "x-permission": "clinical.consent.write",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Same key/payload on retry.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": false,
+            "description": "Required when revoking existing consent; candidate.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patientId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "registrationId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "encounterId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "consentId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "templateId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "accept",
+                      "decline",
+                      "revoke"
+                    ]
+                  },
+                  "signerType": {
+                    "type": "string",
+                    "enum": [
+                      "patient",
+                      "guardian"
+                    ]
+                  },
+                  "guardianId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "scope": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "decisionAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "evidenceFileId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "patientId",
+                  "action",
+                  "signerType",
+                  "decisionAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "patientId": "40000000-0000-4000-8000-000000000040",
+                "action": "accept",
+                "signerType": "patient",
+                "decisionAt": "2026-11-29T02:00:00Z",
+                "templateId": "40000000-0000-4000-8000-000000000041",
+                "purpose": "general_service",
+                "scope": "outpatient"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ConsentAction"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000038",
+                    "consentId": "40000000-0000-4000-8000-000000000039",
+                    "action": "accept",
+                    "effectiveState": "accepted",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patients/{id}/consents": {
+      "get": {
+        "operationId": "holistikListPatientConsents",
+        "summary": "holistikListPatientConsents",
+        "description": "Izin: consent.read. Effective state sesuai tujuan dan lingkup; tanpa evidence file kecuali izin terpisah.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-06, Doc10/11/38/39. B10/B11 M21/M01; FR-008/061/074; Consent jika profil mengharuskan; BPJS internal kecuali kontrak; PKP1#01–04, PKP2#01, PKP12#03; EA consent/security; UAT-V06. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Effective state sesuai tujuan dan lingkup; tanpa evidence file kecuali izin terpisah. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-06"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-06",
+        "x-permission": "consent.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "encounterId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "category",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ConsentView"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "40000000-0000-4000-8000-000000000042",
+                      "category": "general_service",
+                      "effectiveState": "accepted",
+                      "version": 1
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-visit-trace",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/registrations/{id}/cancellation-impact": {
+      "get": {
+        "operationId": "holistikPreviewRegistrationCancellation",
+        "summary": "holistikPreviewRegistrationCancellation",
+        "description": "Izin: registration.cancel. Read-only advisory; blockers bila started/signed/dispense/payment; preview bukan otorisasi final.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-07, Doc10/11/38/39. B12 M01/M05; FR-006/042/067/068/074; FHIR cancellation setelah review fakta/profil; BPJS sesuai kontrak; PKP3#02, PKP12#01; EA workflow/audit; UAT-V07. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Read-only advisory; blockers bila started/signed/dispense/payment; preview bukan otorisasi final. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-07",
+        "x-permission": "registration.cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CancellationImpact"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "allowed": true,
+                    "blockers": [],
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/registrations/{id}/corrections": {
+      "post": {
+        "operationId": "holistikRequestRegistrationCorrection",
+        "summary": "holistikRequestRegistrationCorrection",
+        "description": "Izin: registration.correct. Patch allowlist kandidat belum freeze; no patient swap atau status terminal client. Snapshot impact; reason wajib; tidak mutasi registrasi langsung.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. If-Match versi aggregate terkait; 409 baseline, 412/428 usulan.\n\nTrace Doc12/TR-04-07, Doc10/11/38/39. B12 M01/M05; FR-006/042/067/068/074; FHIR cancellation setelah review fakta/profil; BPJS sesuai kontrak; PKP3#02, PKP12#01; EA workflow/audit; UAT-V07. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. Patch allowlist kandidat belum freeze; no patient swap atau status terminal client. Snapshot impact; reason wajib; tidak mutasi registrasi langsung. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-07",
+        "x-permission": "registration.correct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Same key/payload on retry.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Aggregate version; baseline 409; 412/428 proposal.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "action": {
+                    "type": "string",
+                    "enum": [
+                      "correct",
+                      "cancel"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "patch": {
+                    "type": "object",
+                    "properties": {
+                      "plannedPractitionerId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "serviceId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "action",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "action": "correct",
+                "reason": "Alasan sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CorrectionView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000044",
+                    "registrationId": "40000000-0000-4000-8000-000000000045",
+                    "action": "correct",
+                    "status": "requested",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CANCELLATION_BLOCKED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/registration-corrections/{id}/approve": {
+      "post": {
+        "operationId": "holistikApproveRegistrationCorrection",
+        "summary": "holistikApproveRegistrationCorrection",
+        "description": "Izin: registration.approve. Maker-checker; approver independen; approval tidak berarti apply; recheck impact.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. If-Match versi aggregate terkait; 409 baseline, 412/428 usulan.\n\nTrace Doc12/TR-04-07, Doc10/11/38/39. B12 M01/M05; FR-006/042/067/068/074; FHIR cancellation setelah review fakta/profil; BPJS sesuai kontrak; PKP3#02, PKP12#01; EA workflow/audit; UAT-V07. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. Maker-checker; approver independen; approval tidak berarti apply; recheck impact. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-07",
+        "x-permission": "registration.approve",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Same key/payload on retry.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Aggregate version; baseline 409; 412/428 proposal.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reason": "Alasan sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CorrectionView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000046",
+                    "registrationId": "40000000-0000-4000-8000-000000000047",
+                    "action": "correct",
+                    "status": "approved",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CANCELLATION_BLOCKED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/registration-corrections/{id}/apply": {
+      "post": {
+        "operationId": "holistikApplyRegistrationCorrection",
+        "summary": "holistikApplyRegistrationCorrection",
+        "description": "Izin: registration.correct. Lock dan recheck version/dependencies; blokir started/signed/dispense/payment; eligible cancel update local states + audit/outbox atomik; tidak destructive cascade; reversal terpisah.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. If-Match versi aggregate terkait; 409 baseline, 412/428 usulan.\n\nTrace Doc12/TR-04-07, Doc10/11/38/39. B12 M01/M05; FR-006/042/067/068/074; FHIR cancellation setelah review fakta/profil; BPJS sesuai kontrak; PKP3#02, PKP12#01; EA workflow/audit; UAT-V07. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. Lock dan recheck version/dependencies; blokir started/signed/dispense/payment; eligible cancel update local states + audit/outbox atomik; tidak destructive cascade; reversal terpisah. Enum/permission/SOP/field kandidat belum freeze.",
+        "tags": [
+          "TR-04-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-07",
+        "x-permission": "registration.correct",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Same key/payload on retry.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Aggregate version; baseline 409; 412/428 proposal.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CorrectionView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000048",
+                    "registrationId": "40000000-0000-4000-8000-000000000049",
+                    "action": "correct",
+                    "status": "applied",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-visit-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CANCELLATION_BLOCKED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-visit-trace"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2283,6 +6329,11 @@
       "bearerAuth": {
         "type": "http",
         "scheme": "bearer"
+      },
+      "queueDisplayCredential": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "Credential khusus layar, unit-bound, bukan token staf; issuance/TTL belum freeze."
       }
     },
     "schemas": {
@@ -2494,6 +6545,569 @@
           "unitId",
           "serviceDate",
           "queueNumber",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "VisitRegistration": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "registrationNumber": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "patientId",
+          "encounterId",
+          "registrationNumber",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "EncounterWorklistItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitVisitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clinicalStatus": {
+            "type": "string",
+            "enum": [
+              "arrived",
+              "in_progress",
+              "completed",
+              "cancelled",
+              "entered_in_error"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "patientId",
+          "unitVisitId",
+          "clinicalStatus",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "EncounterStarted": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clinicalStatus": {
+            "type": "string",
+            "enum": [
+              "in_progress"
+            ]
+          },
+          "unitVisitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "clinicalStatus",
+          "unitVisitId",
+          "startedAt",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "UnitVisitCreated": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "queueTicketId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "encounterId",
+          "unitId",
+          "locationId",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "InitialScreening": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "registrationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "protocolVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "redFlagPresent": {
+            "type": "boolean"
+          },
+          "disposition": {
+            "type": "string",
+            "minLength": 1
+          },
+          "escalationRequired": {
+            "type": "boolean"
+          },
+          "escalationOwnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assessedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "registrationId",
+          "protocolVersionId",
+          "redFlagPresent",
+          "disposition",
+          "escalationRequired",
+          "assessedAt"
+        ],
+        "additionalProperties": false
+      },
+      "QueueDisplayItem": {
+        "type": "object",
+        "properties": {
+          "queueNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "unitLabel": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "queueNumber",
+          "unitLabel"
+        ],
+        "additionalProperties": false
+      },
+      "CoverageView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "registrationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "payerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_required",
+              "pending",
+              "eligible",
+              "ineligible",
+              "unknown",
+              "expired"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "latestCheckId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "registrationId",
+          "payerId",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "EligibilityAccepted": {
+        "type": "object",
+        "properties": {
+          "checkId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ]
+          }
+        },
+        "required": [
+          "checkId",
+          "jobId",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "EligibilityView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "not_required",
+              "pending",
+              "eligible",
+              "ineligible",
+              "unknown",
+              "expired"
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "validUntil": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "safeErrorCode": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentTemplate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "versionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "language": {
+            "type": "string",
+            "minLength": 1
+          },
+          "contentRef": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "versionId",
+          "category",
+          "language",
+          "contentRef"
+        ],
+        "additionalProperties": false
+      },
+      "RightsCommunication": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "registrationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "templateVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "communicatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "comprehensionStatus": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "registrationId",
+          "templateVersionId",
+          "communicatedAt",
+          "comprehensionStatus"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentAction": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "consentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept",
+              "decline",
+              "revoke"
+            ]
+          },
+          "effectiveState": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "declined",
+              "revoked"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "consentId",
+          "action",
+          "effectiveState",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ConsentView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "category": {
+            "type": "string",
+            "minLength": 1
+          },
+          "effectiveState": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "declined",
+              "revoked"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "effectiveState",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "CancellationImpact": {
+        "type": "object",
+        "properties": {
+          "allowed": {
+            "type": "boolean"
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "allowed",
+          "blockers",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "CorrectionView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "registrationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "correct",
+              "cancel"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "approved",
+              "applied",
+              "blocked"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "blockers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "message": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "code",
+                "message"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "registrationId",
+          "action",
           "status",
           "version"
         ],
