@@ -1,0 +1,231 @@
+{
+  "version": "0.3.0-draft",
+  "new": 23,
+  "reuse": 2,
+  "examples": 251,
+  "acceptance": 115,
+  "bodies": 16,
+  "operations": [
+    {
+      "operationId": "searchPatients",
+      "method": "GET",
+      "path": "/patients",
+      "group": "search",
+      "status": "reuse-sprint-01"
+    },
+    {
+      "operationId": "createPatient",
+      "method": "POST",
+      "path": "/patients",
+      "group": "identity",
+      "status": "reuse-sprint-01"
+    },
+    {
+      "operationId": "holistikSecureSearchPatients",
+      "method": "POST",
+      "path": "/patients/search",
+      "group": "search",
+      "status": "draft-extension",
+      "responseDto": "SecureSearch",
+      "acceptance": 4
+    },
+    {
+      "operationId": "holistikGetPatient",
+      "method": "GET",
+      "path": "/patients/{id}",
+      "group": "identity",
+      "status": "draft-extension",
+      "responseDto": "PatientDetail",
+      "acceptance": 4
+    },
+    {
+      "operationId": "holistikCorrectPatientDemographics",
+      "method": "PATCH",
+      "path": "/patients/{id}",
+      "group": "identity",
+      "status": "draft-extension",
+      "responseDto": "PatientDetail",
+      "acceptance": 5
+    },
+    {
+      "operationId": "holistikAddPatientIdentifier",
+      "method": "POST",
+      "path": "/patients/{id}/identifiers",
+      "group": "identity",
+      "status": "draft-extension",
+      "responseDto": "Identifier",
+      "acceptance": 5
+    },
+    {
+      "operationId": "holistikSupersedeIdentifier",
+      "method": "POST",
+      "path": "/patients/{id}/identifiers/{identifierId}/supersede",
+      "group": "identity",
+      "status": "draft-extension",
+      "responseDto": "Supersede",
+      "acceptance": 6
+    },
+    {
+      "operationId": "holistikListPatientMatchReviews",
+      "method": "GET",
+      "path": "/patient-match-reviews",
+      "group": "merge",
+      "status": "draft-extension",
+      "responseDto": "Review",
+      "acceptance": 4
+    },
+    {
+      "operationId": "holistikRequestPatientMatchReview",
+      "method": "POST",
+      "path": "/patient-match-reviews",
+      "group": "merge",
+      "status": "draft-extension",
+      "responseDto": "Review",
+      "acceptance": 5
+    },
+    {
+      "operationId": "holistikDecidePatientMatch",
+      "method": "POST",
+      "path": "/patient-match-reviews/{id}/decide",
+      "group": "merge",
+      "status": "draft-extension",
+      "responseDto": "Review",
+      "acceptance": 6
+    },
+    {
+      "operationId": "holistikApprovePatientMatch",
+      "method": "POST",
+      "path": "/patient-match-reviews/{id}/approve",
+      "group": "merge",
+      "status": "draft-extension",
+      "responseDto": "Review",
+      "acceptance": 6
+    },
+    {
+      "operationId": "holistikApplyPatientAlias",
+      "method": "POST",
+      "path": "/patient-match-reviews/{id}/apply",
+      "group": "merge",
+      "status": "draft-extension",
+      "responseDto": "Alias",
+      "acceptance": 7
+    },
+    {
+      "operationId": "holistikGetPatientIdentityHistory",
+      "method": "GET",
+      "path": "/patients/{id}/identity-history",
+      "group": "merge",
+      "status": "draft-extension",
+      "responseDto": "History",
+      "acceptance": 4
+    },
+    {
+      "operationId": "holistikListPatientContacts",
+      "method": "GET",
+      "path": "/patients/{id}/contacts",
+      "group": "guardian",
+      "status": "draft-extension",
+      "responseDto": "Contact",
+      "acceptance": 4
+    },
+    {
+      "operationId": "holistikCreatePatientContact",
+      "method": "POST",
+      "path": "/patients/{id}/contacts",
+      "group": "guardian",
+      "status": "draft-extension",
+      "responseDto": "Contact",
+      "acceptance": 5
+    },
+    {
+      "operationId": "holistikUpdatePatientContact",
+      "method": "PATCH",
+      "path": "/patients/{id}/contacts/{contactId}",
+      "group": "guardian",
+      "status": "draft-extension",
+      "responseDto": "Contact",
+      "acceptance": 5
+    },
+    {
+      "operationId": "holistikCreatePatientGuardian",
+      "method": "POST",
+      "path": "/patients/{id}/guardians",
+      "group": "guardian",
+      "status": "draft-extension",
+      "responseDto": "Guardian",
+      "acceptance": 5
+    },
+    {
+      "operationId": "holistikVerifyGuardian",
+      "method": "POST",
+      "path": "/patients/{id}/guardians/{guardianId}/verify",
+      "group": "guardian",
+      "status": "draft-extension",
+      "responseDto": "Guardian",
+      "acceptance": 6
+    },
+    {
+      "operationId": "holistikRevokeGuardian",
+      "method": "POST",
+      "path": "/patients/{id}/guardians/{guardianId}/revoke",
+      "group": "guardian",
+      "status": "draft-extension",
+      "responseDto": "Guardian",
+      "acceptance": 6
+    },
+    {
+      "operationId": "holistikListGuardians",
+      "method": "GET",
+      "path": "/patients/{id}/guardians",
+      "group": "guardian",
+      "status": "draft-extension",
+      "responseDto": "Guardian",
+      "acceptance": 4
+    },
+    {
+      "operationId": "holistikRequestPatientIdentityResolution",
+      "method": "POST",
+      "path": "/patients/{id}/identity-resolutions",
+      "group": "resolution",
+      "status": "draft-extension",
+      "responseDto": "Resolution",
+      "acceptance": 5
+    },
+    {
+      "operationId": "holistikGetPatientIdentityResolution",
+      "method": "GET",
+      "path": "/patients/{id}/identity-resolutions/{resolutionId}",
+      "group": "resolution",
+      "status": "draft-extension",
+      "responseDto": "Resolution",
+      "acceptance": 4
+    },
+    {
+      "operationId": "holistikConfirmPatientIdentity",
+      "method": "POST",
+      "path": "/patients/{id}/identity-resolutions/{resolutionId}/confirm",
+      "group": "resolution",
+      "status": "draft-extension",
+      "responseDto": "Resolution",
+      "acceptance": 6
+    },
+    {
+      "operationId": "holistikCreatePatientPayerIdentifier",
+      "method": "POST",
+      "path": "/patients/{id}/payer-identifiers",
+      "group": "payer",
+      "status": "draft-extension",
+      "responseDto": "PayerIdentifier",
+      "acceptance": 5
+    },
+    {
+      "operationId": "holistikListPatientPayerIdentifiers",
+      "method": "GET",
+      "path": "/patients/{id}/payer-identifiers",
+      "group": "payer",
+      "status": "draft-extension",
+      "responseDto": "PayerIdentifier",
+      "acceptance": 4
+    }
+  ]
+}
