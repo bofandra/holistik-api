@@ -1,9 +1,9 @@
 {
-  "version": "0.2.0-draft",
+  "version": "0.2.1-draft",
   "new": 62,
   "reuse": 7,
-  "unfrozen": 61,
-  "command": 14,
+  "unfrozen": 0,
+  "command": 0,
   "acceptance": 275,
   "operations": [
     {
@@ -23,7 +23,7 @@
       "group": "org",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -33,7 +33,7 @@
       "group": "org",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -43,7 +43,7 @@
       "group": "org",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -53,7 +53,7 @@
       "group": "unit",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -63,7 +63,7 @@
       "group": "unit",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -73,7 +73,7 @@
       "group": "unit",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -93,7 +93,7 @@
       "group": "unit",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -103,7 +103,7 @@
       "group": "unit",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -133,7 +133,7 @@
       "group": "iam",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -143,7 +143,7 @@
       "group": "iam",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -153,7 +153,7 @@
       "group": "iam",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -163,7 +163,7 @@
       "group": "iam",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -183,7 +183,7 @@
       "group": "staff",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -193,7 +193,7 @@
       "group": "staff",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -203,7 +203,7 @@
       "group": "staff",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -213,7 +213,7 @@
       "group": "staff",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -223,7 +223,7 @@
       "group": "staff",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -233,7 +233,7 @@
       "group": "schedule",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -243,7 +243,7 @@
       "group": "schedule",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -253,7 +253,7 @@
       "group": "schedule",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -263,7 +263,7 @@
       "group": "schedule",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -273,7 +273,7 @@
       "group": "schedule",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -283,7 +283,7 @@
       "group": "schedule",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -293,8 +293,9 @@
       "group": "delivery",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
-      "acceptance": 3
+      "responseDto": "blocked-reconciliation",
+      "acceptance": 3,
+      "freezeBlocker": "P25/P26 canonical delivery_item"
     },
     {
       "method": "POST",
@@ -303,8 +304,9 @@
       "group": "delivery",
       "source": "03",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
-      "acceptance": 4
+      "responseDto": "blocked-reconciliation",
+      "acceptance": 4,
+      "freezeBlocker": "P25/P26 canonical delivery_item"
     },
     {
       "method": "GET",
@@ -323,7 +325,7 @@
       "group": "service",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -333,7 +335,7 @@
       "group": "service",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -343,7 +345,7 @@
       "group": "service",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -353,7 +355,7 @@
       "group": "service",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -363,7 +365,7 @@
       "group": "observation",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -373,7 +375,7 @@
       "group": "observation",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -383,7 +385,7 @@
       "group": "observation",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -393,7 +395,7 @@
       "group": "terminology",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -403,7 +405,7 @@
       "group": "terminology",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -413,7 +415,7 @@
       "group": "terminology",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "candidate",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -423,7 +425,7 @@
       "group": "terminology",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -433,7 +435,7 @@
       "group": "terminology",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -443,7 +445,7 @@
       "group": "terminology",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -453,7 +455,7 @@
       "group": "terminology",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -463,7 +465,7 @@
       "group": "terminology",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -473,7 +475,7 @@
       "group": "import",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -483,7 +485,7 @@
       "group": "import",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -493,7 +495,7 @@
       "group": "import",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -503,7 +505,7 @@
       "group": "import",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -513,7 +515,7 @@
       "group": "import",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -523,7 +525,7 @@
       "group": "drug",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -533,7 +535,7 @@
       "group": "drug",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -543,7 +545,7 @@
       "group": "drug",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -553,7 +555,7 @@
       "group": "drug",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -563,7 +565,7 @@
       "group": "drug",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -573,7 +575,7 @@
       "group": "formulary",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -583,7 +585,7 @@
       "group": "formulary",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -593,7 +595,7 @@
       "group": "formulary",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -603,7 +605,7 @@
       "group": "formulary",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -623,7 +625,7 @@
       "group": "payer",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -633,7 +635,7 @@
       "group": "payer",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -643,7 +645,7 @@
       "group": "payer",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -653,7 +655,7 @@
       "group": "payer",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -663,7 +665,7 @@
       "group": "tariff",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     },
     {
@@ -673,7 +675,7 @@
       "group": "tariff",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 4
     },
     {
@@ -683,7 +685,7 @@
       "group": "tariff",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 5
     },
     {
@@ -693,8 +695,11 @@
       "group": "tariff",
       "source": "06",
       "status": "draft-extension",
-      "responseDto": "unfrozen",
+      "responseDto": "proposed-review",
       "acceptance": 3
     }
-  ]
+  ],
+  "proposedDto": 60,
+  "blocked": 2,
+  "proposedCommand": 14
 }
