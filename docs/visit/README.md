@@ -409,3 +409,8 @@ Clinical counterpart: [Clinical extension](../../openapi/clinical-extension.json
   "explanationId": "61000000-0000-4000-8000-000000000061"
 }
 ```
+
+
+## Worklist canonical state v0.5.2-draft
+
+Doc10 and Doc38 define arrived/in_progress/finished/cancelled. Previous completed and entered_in_error local enum corrected in draft; registration completed, FHIR entered-in-error mapping separate and not automatic. P15 [Clinical Extension](../../openapi/clinical-extension.json), not duplicate. Baseline sprint unchanged.

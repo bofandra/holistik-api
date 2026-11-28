@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HOLISTIK — Clinical care extension",
-    "version": "0.9.0-draft",
-    "description": "Doc18 TR-06-01–06: SOAP/CPPT, diagnosis, signing, CarePlan, procedure, escalation, education, counseling. P11 owned by Visit Extension; P12 candidate. Summary, certificate, followup and P15 next."
+    "version": "0.10.0-draft",
+    "description": "Doc18 TR-06-01–08: SOAP, diagnosis, care plan, procedures, safety, education, summary, certificate, followup and P15. P11 canonical Visit. No server."
   },
   "servers": [
     {
@@ -7590,6 +7590,2870 @@
           }
         }
       }
+    },
+    "/encounters/{id}/summaries/preview": {
+      "post": {
+        "operationId": "holistikPreviewClinicalSummary",
+        "summary": "holistikPreviewClinicalSummary",
+        "description": "Izin: clinical.summary.write. Read-only preview using actual source versions and applicability; missing/pending explicit, no fabricated values; no mutation or idempotency key needed; never signs.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Read-only scoped.\n\nTrace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, scope, actual source and masking correct. Read-only preview using actual source versions and applicability; missing/pending explicit, no fabricated values; no mutation or idempotency key needed; never signs.",
+        "tags": [
+          "TR-06-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-07",
+        "x-permission": "clinical.summary.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SummaryPreview"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "encounterId": "62000000-0000-4000-8000-000000000001",
+                    "sourceRefs": [],
+                    "missingSections": [],
+                    "narrativeSnapshot": {},
+                    "encounterVersion": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-closure"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SUMMARY_SOURCE_INVALID",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encounters/{id}/summaries": {
+      "post": {
+        "operationId": "holistikCreateClinicalSummary",
+        "summary": "holistikCreateClinicalSummary",
+        "description": "Izin: clinical.summary.write. Server validates exact source refs, authorized same-encounter or longitudinal context, applicability and template; builds canonical snapshot. Included requires kind/id/version, pending or N/A requires reason. Narrative not client authority. Draft only; own lifecycle.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.\n\nTrace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Server validates exact source refs, authorized same-encounter or longitudinal context, applicability and template; builds canonical snapshot. Included requires kind/id/version, pending or N/A requires reason. Narrative not client authority. Draft only; own lifecycle.",
+        "tags": [
+          "TR-06-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-07",
+        "x-permission": "clinical.summary.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Version target aggregate candidate; P15 uses Encounter version; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "templateVersionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "sourceRefs": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/SummarySourceRef"
+                    }
+                  },
+                  "dischargeConditionConceptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "dispositionCode": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "prognosisText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "followupInstruction": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "narrativeSnapshot": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Candidate structured content; server canonicalizes and validates template, references and applicability. Not client authority."
+                  }
+                },
+                "required": [
+                  "templateVersionId",
+                  "sourceRefs",
+                  "dispositionCode",
+                  "narrativeSnapshot"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "templateVersionId": "62000000-0000-4000-8000-000000000002",
+                "sourceRefs": [
+                  {
+                    "sectionCode": "diagnosis",
+                    "kind": "diagnosis",
+                    "id": "62000000-0000-4000-8000-000000000006",
+                    "version": 1,
+                    "applicabilityStatus": "included"
+                  }
+                ],
+                "dispositionCode": "home",
+                "narrativeSnapshot": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SummaryView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "62000000-0000-4000-8000-000000000003",
+                    "encounterId": "62000000-0000-4000-8000-000000000004",
+                    "revisionNo": 1,
+                    "templateVersionId": "62000000-0000-4000-8000-000000000005",
+                    "sourceRefs": [
+                      {
+                        "sectionCode": "diagnosis",
+                        "kind": "diagnosis",
+                        "id": "62000000-0000-4000-8000-000000000006",
+                        "version": 1,
+                        "applicabilityStatus": "included"
+                      }
+                    ],
+                    "dispositionCode": "home",
+                    "narrativeSnapshot": {},
+                    "status": "draft_generated",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-closure"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SUMMARY_SOURCE_INVALID",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "holistikListClinicalSummaries",
+        "summary": "holistikListClinicalSummaries",
+        "description": "Izin: clinical.read. Scoped versions and signed snapshot provenance; no arbitrary latest remote references.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Read-only scoped.\n\nTrace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, scope, actual source and masking correct. Scoped versions and signed snapshot provenance; no arbitrary latest remote references.",
+        "tags": [
+          "TR-06-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-07",
+        "x-permission": "clinical.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SummaryView"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "62000000-0000-4000-8000-000000000018",
+                      "encounterId": "62000000-0000-4000-8000-000000000019",
+                      "revisionNo": 1,
+                      "templateVersionId": "62000000-0000-4000-8000-000000000020",
+                      "sourceRefs": [],
+                      "dispositionCode": "home",
+                      "narrativeSnapshot": {},
+                      "status": "draft_generated",
+                      "version": 1
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-closure",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clinical/summaries/{id}/sign": {
+      "post": {
+        "operationId": "holistikSignClinicalSummary",
+        "summary": "holistikSignClinicalSummary",
+        "description": "Izin: clinical.summary.sign. Exact current source versions, authorized signer, completeness and canonical snapshot; local attestation only per approved policy; external TTE 202 intent candidate, no signed state until verified exact hash/revision/identity. One current signed summary per episode; prior preserved.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.\n\nTrace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Exact current source versions, authorized signer, completeness and canonical snapshot; local attestation only per approved policy; external TTE 202 intent candidate, no signed state until verified exact hash/revision/identity. One current signed summary per episode; prior preserved.",
+        "tags": [
+          "TR-06-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-07",
+        "x-permission": "clinical.summary.sign",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Version target aggregate candidate; P15 uses Encounter version; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SummaryView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "62000000-0000-4000-8000-000000000007",
+                    "encounterId": "62000000-0000-4000-8000-000000000008",
+                    "revisionNo": 1,
+                    "templateVersionId": "62000000-0000-4000-8000-000000000009",
+                    "sourceRefs": [],
+                    "dispositionCode": "home",
+                    "narrativeSnapshot": {},
+                    "status": "signed",
+                    "version": 1,
+                    "contentHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+                    "signedAt": "2026-11-29T02:00:00Z",
+                    "signatureId": "62000000-0000-4000-8000-000000000010"
+                  },
+                  "meta": {
+                    "traceId": "demo-closure"
+                  }
+                }
+              }
+            }
+          },
+          "202": {
+            "description": "External TTE intent accepted, not signed (candidate)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SignatureIntent"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "62000000-0000-4000-8000-000000000011",
+                    "recordId": "62000000-0000-4000-8000-000000000012",
+                    "expectedRevision": 1,
+                    "status": "pending",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-pending"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SUMMARY_SOURCE_CHANGED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clinical/summaries/{id}/amendments": {
+      "post": {
+        "operationId": "holistikAmendClinicalSummary",
+        "summary": "holistikAmendClinicalSummary",
+        "description": "Izin: clinical.summary.amend. Original signed immutable; new draft version, re-sign, reconcile source revisions and external delivery. After finished do not silently reopen or change actual end; reason and evidence required.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.\n\nTrace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Original signed immutable; new draft version, re-sign, reconcile source revisions and external delivery. After finished do not silently reopen or change actual end; reason and evidence required.",
+        "tags": [
+          "TR-06-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-07",
+        "x-permission": "clinical.summary.amend",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Version target aggregate candidate; P15 uses Encounter version; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sourceRefs": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/SummarySourceRef"
+                    }
+                  },
+                  "changes": {
+                    "type": "object",
+                    "properties": {
+                      "dischargeConditionConceptId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "dispositionCode": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "prognosisText": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "followupInstruction": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "narrativeSnapshot": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "description": "Candidate structured content; server canonicalizes and validates template, references and applicability. Not client authority."
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "reason",
+                  "sourceRefs",
+                  "changes"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reason": "Klarifikasi sintetis",
+                "sourceRefs": [
+                  {
+                    "sectionCode": "diagnosis",
+                    "kind": "diagnosis",
+                    "id": "62000000-0000-4000-8000-000000000016",
+                    "version": 1,
+                    "applicabilityStatus": "included"
+                  }
+                ],
+                "changes": {
+                  "followupInstruction": "Instruksi sintetis diperbarui"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/SummaryView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "62000000-0000-4000-8000-000000000013",
+                    "encounterId": "62000000-0000-4000-8000-000000000014",
+                    "revisionNo": 2,
+                    "templateVersionId": "62000000-0000-4000-8000-000000000015",
+                    "sourceRefs": [
+                      {
+                        "sectionCode": "diagnosis",
+                        "kind": "diagnosis",
+                        "id": "62000000-0000-4000-8000-000000000016",
+                        "version": 1,
+                        "applicabilityStatus": "included"
+                      }
+                    ],
+                    "dispositionCode": "home",
+                    "narrativeSnapshot": {},
+                    "status": "draft_generated",
+                    "version": 1,
+                    "supersedesSummaryId": "62000000-0000-4000-8000-000000000017"
+                  },
+                  "meta": {
+                    "traceId": "demo-closure"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "STALE_VERSION",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encounters/{id}/certificates": {
+      "post": {
+        "operationId": "holistikCreateMedicalCertificate",
+        "summary": "holistikCreateMedicalCertificate",
+        "description": "Izin: clinical.certificate.write. Draft only, clinical evidence and template, authorized doctor; validity range consistent; content canonicalized, no public file.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.\n\nTrace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Draft only, clinical evidence and template, authorized doctor; validity range consistent; content canonicalized, no public file.",
+        "tags": [
+          "TR-06-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-07",
+        "x-permission": "clinical.certificate.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Version target aggregate candidate; P15 uses Encounter version; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "certificateType": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "templateVersionId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "validFrom": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "validTo": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "content": {
+                    "type": "object",
+                    "additionalProperties": true,
+                    "description": "Candidate structured content; server canonicalizes and validates template, references and applicability. Not client authority."
+                  }
+                },
+                "required": [
+                  "certificateType",
+                  "templateVersionId",
+                  "reason",
+                  "content"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "certificateType": "demo",
+                "templateVersionId": "62000000-0000-4000-8000-000000000021",
+                "reason": "Klarifikasi sintetis",
+                "content": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CertificateView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "62000000-0000-4000-8000-000000000022",
+                    "encounterId": "62000000-0000-4000-8000-000000000023",
+                    "certificateType": "demo",
+                    "templateVersionId": "62000000-0000-4000-8000-000000000024",
+                    "reason": "Klarifikasi sintetis",
+                    "content": {},
+                    "status": "draft",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-closure"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CERTIFICATE_EVIDENCE_INVALID",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clinical/certificates/{id}/issue": {
+      "post": {
+        "operationId": "holistikIssueMedicalCertificate",
+        "summary": "holistikIssueMedicalCertificate",
+        "description": "Izin: clinical.certificate.issue. Issue only after verified signature on exact snapshot; allocate unique number and private file reference; repeat does not create duplicate. Signature acquisition/shared document engine workflow still candidate, no client ACK.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.\n\nTrace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Issue only after verified signature on exact snapshot; allocate unique number and private file reference; repeat does not create duplicate. Signature acquisition/shared document engine workflow still candidate, no client ACK.",
+        "tags": [
+          "TR-06-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-07",
+        "x-permission": "clinical.certificate.issue",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Version target aggregate candidate; P15 uses Encounter version; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CertificateView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "62000000-0000-4000-8000-000000000025",
+                    "encounterId": "62000000-0000-4000-8000-000000000026",
+                    "certificateType": "demo",
+                    "templateVersionId": "62000000-0000-4000-8000-000000000027",
+                    "reason": "Klarifikasi sintetis",
+                    "content": {},
+                    "status": "issued",
+                    "version": 1,
+                    "signatureId": "62000000-0000-4000-8000-000000000028",
+                    "fileId": "62000000-0000-4000-8000-000000000029",
+                    "certificateNumber": "DEMO-0001"
+                  },
+                  "meta": {
+                    "traceId": "demo-closure"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CERTIFICATE_SIGNATURE_REQUIRED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clinical/certificates/{id}/revoke": {
+      "post": {
+        "operationId": "holistikRevokeMedicalCertificate",
+        "summary": "holistikRevokeMedicalCertificate",
+        "description": "Izin: clinical.certificate.issue. Issued to revoked under authority; preserve number, document and audit. Reissue new record, not overwrite; invalid public access prevented.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.\n\nTrace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Issued to revoked under authority; preserve number, document and audit. Reissue new record, not overwrite; invalid public access prevented.",
+        "tags": [
+          "TR-06-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-07",
+        "x-permission": "clinical.certificate.issue",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Version target aggregate candidate; P15 uses Encounter version; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reason": "Klarifikasi sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CertificateView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "62000000-0000-4000-8000-000000000030",
+                    "encounterId": "62000000-0000-4000-8000-000000000031",
+                    "certificateType": "demo",
+                    "templateVersionId": "62000000-0000-4000-8000-000000000032",
+                    "reason": "Klarifikasi sintetis",
+                    "content": {},
+                    "status": "revoked",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-closure"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_CERTIFICATE_STATE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encounters/{id}/followups": {
+      "post": {
+        "operationId": "holistikCreateFollowup",
+        "summary": "holistikCreateFollowup",
+        "description": "Izin: clinical.followup.write. Owner valid, clinical trigger and instructions; scheduled requires dueAt per SOP, result_pending linked to appropriate source/owner; refs same context. Authorized followup can remain active after closure; no reopen.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.\n\nTrace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Owner valid, clinical trigger and instructions; scheduled requires dueAt per SOP, result_pending linked to appropriate source/owner; refs same context. Authorized followup can remain active after closure; no reopen.",
+        "tags": [
+          "TR-06-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-07",
+        "x-permission": "clinical.followup.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Version target aggregate candidate; P15 uses Encounter version; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "carePlanId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "referralId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "assignedPractitionerId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "triggerType": {
+                    "type": "string",
+                    "enum": [
+                      "scheduled",
+                      "symptom",
+                      "result_pending"
+                    ]
+                  },
+                  "dueAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "instructionText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "redFlagInstruction": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "assignedPractitionerId",
+                  "triggerType",
+                  "instructionText"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "assignedPractitionerId": "62000000-0000-4000-8000-000000000033",
+                "triggerType": "scheduled",
+                "instructionText": "Instruksi sintetis",
+                "dueAt": "2026-12-01T02:00:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ClinicalFollowupView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "62000000-0000-4000-8000-000000000034",
+                    "encounterId": "62000000-0000-4000-8000-000000000035",
+                    "assignedPractitionerId": "62000000-0000-4000-8000-000000000036",
+                    "triggerType": "scheduled",
+                    "instructionText": "Instruksi sintetis",
+                    "status": "planned",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-closure"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FOLLOWUP_OWNER_INVALID",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clinical/followups/{id}/complete": {
+      "post": {
+        "operationId": "holistikCompleteFollowup",
+        "summary": "holistikCompleteFollowup",
+        "description": "Izin: clinical.followup.write. Actual completion evidence and time required; same-patient authorized ref; no fake completion and no reopen; clinical followup distinct from transport ACK.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.\n\nTrace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Actual completion evidence and time required; same-patient authorized ref; no fake completion and no reopen; clinical followup distinct from transport ACK.",
+        "tags": [
+          "TR-06-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-07",
+        "x-permission": "clinical.followup.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Version target aggregate candidate; P15 uses Encounter version; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "completionRef": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "completedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "completionRef",
+                  "completedAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "completionRef": "62000000-0000-4000-8000-000000000037",
+                "completedAt": "2026-11-29T02:00:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ClinicalFollowupView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "62000000-0000-4000-8000-000000000038",
+                    "encounterId": "62000000-0000-4000-8000-000000000039",
+                    "assignedPractitionerId": "62000000-0000-4000-8000-000000000040",
+                    "triggerType": "scheduled",
+                    "instructionText": "Instruksi sintetis",
+                    "status": "done",
+                    "version": 1,
+                    "completionRef": "62000000-0000-4000-8000-000000000037",
+                    "completedAt": "2026-11-29T02:00:00Z"
+                  },
+                  "meta": {
+                    "traceId": "demo-closure"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FOLLOWUP_EVIDENCE_REQUIRED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encounters/{id}/closure-check": {
+      "get": {
+        "operationId": "holistikPreviewEncounterClosure",
+        "summary": "holistikPreviewEncounterClosure",
+        "description": "Izin: encounter.complete. Advisory only; ruleVersion, blocking/warnings, inputVersionHash from canonical source revisions and encounterVersion. Clinical blockers include identity, applicable assessment/diagnosis, signed note/summary, order disposition, consent exceptions, unresolved unsafe risk and actual handover/follow-up. Payment/claim/FHIR not blockers.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Read-only scoped.\n\nTrace Doc16/17/18/38/39 TR-06-08; C26 M02/M05; FR-067/068/079/032; Encounter finished, diagnosis refs, statusHistory, discharge; Composition after exact remote dependencies; BPJS claim independent; PKP5#03 PKP12#02; EA episode/outbox; UAT-C08. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, scope, actual source and masking correct. Advisory only; ruleVersion, blocking/warnings, inputVersionHash from canonical source revisions and encounterVersion. Clinical blockers include identity, applicable assessment/diagnosis, signed note/summary, order disposition, consent exceptions, unresolved unsafe risk and actual handover/follow-up. Payment/claim/FHIR not blockers.",
+        "tags": [
+          "TR-06-08"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-08",
+        "x-permission": "encounter.complete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ClosurePreview"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "blocking": [],
+                    "warnings": [],
+                    "ruleVersion": "demo-v1",
+                    "inputVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                    "encounterVersion": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-closure"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encounters/{id}/complete": {
+      "post": {
+        "operationId": "completeOutpatientEncounter",
+        "summary": "completeOutpatientEncounter",
+        "description": "Izin: encounter.complete. P15 candidate DTO, baseline operationId retained. Lock Encounter and coordinate all clinical child writes; re-evaluate current input hash, rule version and dependencies under lock. Stale preview 409 CLOSURE_INPUT_CHANGED; clinical blockers 422 CLINICAL_CLOSE_BLOCKED. Current signed summary and safe actual disposition/handovers required; pending external results allowed only with assigned safe followup; no blanket override. Set clinicalStatus finished, registration completed, applicable unit/queue based on actual care; no-show not served; actual end server-authoritative, supplied completedAt subject to approved policy. Audit/status event atomic. Payment, claim, FHIR ACK not gates; no fake remote ACK, no reopen.\n\nOrg/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.\n\nTrace Doc16/17/18/38/39 TR-06-08; C26 M02/M05; FR-067/068/079/032; Encounter finished, diagnosis refs, statusHistory, discharge; Composition after exact remote dependencies; BPJS claim independent; PKP5#03 PKP12#02; EA episode/outbox; UAT-C08. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. P15 candidate DTO, baseline operationId retained. Lock Encounter and coordinate all clinical child writes; re-evaluate current input hash, rule version and dependencies under lock. Stale preview 409 CLOSURE_INPUT_CHANGED; clinical blockers 422 CLINICAL_CLOSE_BLOCKED. Current signed summary and safe actual disposition/handovers required; pending external results allowed only with assigned safe followup; no blanket override. Set clinicalStatus finished, registration completed, applicable unit/queue based on actual care; no-show not served; actual end server-authoritative, supplied completedAt subject to approved policy. Audit/status event atomic. Payment, claim, FHIR ACK not gates; no fake remote ACK, no reopen.",
+        "tags": [
+          "TR-06-08"
+        ],
+        "x-status": "draft",
+        "x-source-document": "18",
+        "x-traceability": "TR-06-08",
+        "x-permission": "encounter.complete",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Version target aggregate candidate; P15 uses Encounter version; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "summaryId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "dispositionCode": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "completedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "inputVersionHash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "summaryId",
+                  "dispositionCode",
+                  "inputVersionHash"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "summaryId": "62000000-0000-4000-8000-000000000041",
+                "dispositionCode": "home",
+                "inputVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"13\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/EncounterCompletion"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "encounterId": "62000000-0000-4000-8000-000000000042",
+                    "clinicalStatus": "finished",
+                    "registrationStatus": "completed",
+                    "version": 13,
+                    "billingStatus": "unpaid",
+                    "integration": {
+                      "satusehat": "queued",
+                      "bpjs": "not_applicable"
+                    }
+                  },
+                  "meta": {
+                    "traceId": "demo-closure"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CLOSURE_INPUT_CHANGED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CLINICAL_CLOSE_BLOCKED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [
+                    {
+                      "field": "summaryId",
+                      "code": "SIGNED_SUMMARY_REQUIRED"
+                    }
+                  ],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closure"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -9244,6 +12108,439 @@
             "additionalProperties": false
           }
         ]
+      },
+      "SummarySourceRef": {
+        "type": "object",
+        "properties": {
+          "sectionCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "minLength": 1
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "applicabilityStatus": {
+            "type": "string",
+            "enum": [
+              "included",
+              "not_applicable",
+              "pending"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "sectionCode",
+          "applicabilityStatus"
+        ],
+        "additionalProperties": false
+      },
+      "SummaryPreview": {
+        "type": "object",
+        "properties": {
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SummarySourceRef"
+            }
+          },
+          "missingSections": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "narrativeSnapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Candidate structured content; server canonicalizes and validates template, references and applicability. Not client authority."
+          },
+          "encounterVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "encounterId",
+          "sourceRefs",
+          "missingSections",
+          "narrativeSnapshot",
+          "encounterVersion"
+        ],
+        "additionalProperties": false
+      },
+      "SummaryView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "templateVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/SummarySourceRef"
+            }
+          },
+          "dischargeConditionConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dispositionCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "prognosisText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "followupInstruction": {
+            "type": "string",
+            "minLength": 1
+          },
+          "narrativeSnapshot": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Candidate structured content; server canonicalizes and validates template, references and applicability. Not client authority."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft_generated",
+              "reviewed",
+              "signed",
+              "amended"
+            ]
+          },
+          "contentHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "signatureId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "signedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "supersedesSummaryId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "encounterId",
+          "revisionNo",
+          "templateVersionId",
+          "sourceRefs",
+          "dispositionCode",
+          "narrativeSnapshot",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "CertificateView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "certificateType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "templateVersionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "validFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "validTo": {
+            "type": "string",
+            "format": "date"
+          },
+          "content": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Candidate structured content; server canonicalizes and validates template, references and applicability. Not client authority."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "signed",
+              "issued",
+              "revoked"
+            ]
+          },
+          "certificateNumber": {
+            "type": "string",
+            "minLength": 1
+          },
+          "signatureId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "encounterId",
+          "certificateType",
+          "templateVersionId",
+          "reason",
+          "content",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ClinicalFollowupView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "carePlanId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "referralId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "assignedPractitionerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "triggerType": {
+            "type": "string",
+            "enum": [
+              "scheduled",
+              "symptom",
+              "result_pending"
+            ]
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "instructionText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "redFlagInstruction": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "planned",
+              "due",
+              "done",
+              "cancelled",
+              "overdue"
+            ]
+          },
+          "completedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "completionRef": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "encounterId",
+          "assignedPractitionerId",
+          "triggerType",
+          "instructionText",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ClosureFinding": {
+        "type": "object",
+        "properties": {
+          "ruleCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "correctiveAction": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "ruleCode",
+          "message",
+          "correctiveAction"
+        ],
+        "additionalProperties": false
+      },
+      "ClosurePreview": {
+        "type": "object",
+        "properties": {
+          "blocking": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClosureFinding"
+            }
+          },
+          "warnings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClosureFinding"
+            }
+          },
+          "ruleVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "inputVersionHash": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "encounterVersion": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "blocking",
+          "warnings",
+          "ruleVersion",
+          "inputVersionHash",
+          "encounterVersion"
+        ],
+        "additionalProperties": false
+      },
+      "EncounterCompletion": {
+        "type": "object",
+        "properties": {
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clinicalStatus": {
+            "type": "string",
+            "enum": [
+              "finished"
+            ]
+          },
+          "registrationStatus": {
+            "type": "string",
+            "enum": [
+              "completed"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "billingStatus": {
+            "type": "string",
+            "minLength": 1
+          },
+          "integration": {
+            "type": "object",
+            "properties": {
+              "satusehat": {
+                "type": "string",
+                "minLength": 1
+              },
+              "bpjs": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "satusehat",
+              "bpjs"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "encounterId",
+          "clinicalStatus",
+          "registrationStatus",
+          "version",
+          "billingStatus",
+          "integration"
+        ],
+        "additionalProperties": false
       }
     }
   }

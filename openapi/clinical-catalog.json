@@ -249,11 +249,106 @@
       "trace": "TR-06-06",
       "permission": "clinical.read",
       "status": "draft"
+    },
+    {
+      "operationId": "holistikPreviewClinicalSummary",
+      "method": "POST",
+      "path": "/encounters/{id}/summaries/preview",
+      "trace": "TR-06-07",
+      "permission": "clinical.summary.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateClinicalSummary",
+      "method": "POST",
+      "path": "/encounters/{id}/summaries",
+      "trace": "TR-06-07",
+      "permission": "clinical.summary.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSignClinicalSummary",
+      "method": "POST",
+      "path": "/clinical/summaries/{id}/sign",
+      "trace": "TR-06-07",
+      "permission": "clinical.summary.sign",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikAmendClinicalSummary",
+      "method": "POST",
+      "path": "/clinical/summaries/{id}/amendments",
+      "trace": "TR-06-07",
+      "permission": "clinical.summary.amend",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListClinicalSummaries",
+      "method": "GET",
+      "path": "/encounters/{id}/summaries",
+      "trace": "TR-06-07",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateMedicalCertificate",
+      "method": "POST",
+      "path": "/encounters/{id}/certificates",
+      "trace": "TR-06-07",
+      "permission": "clinical.certificate.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikIssueMedicalCertificate",
+      "method": "POST",
+      "path": "/clinical/certificates/{id}/issue",
+      "trace": "TR-06-07",
+      "permission": "clinical.certificate.issue",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRevokeMedicalCertificate",
+      "method": "POST",
+      "path": "/clinical/certificates/{id}/revoke",
+      "trace": "TR-06-07",
+      "permission": "clinical.certificate.issue",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateFollowup",
+      "method": "POST",
+      "path": "/encounters/{id}/followups",
+      "trace": "TR-06-07",
+      "permission": "clinical.followup.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCompleteFollowup",
+      "method": "POST",
+      "path": "/clinical/followups/{id}/complete",
+      "trace": "TR-06-07",
+      "permission": "clinical.followup.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikPreviewEncounterClosure",
+      "method": "GET",
+      "path": "/encounters/{id}/closure-check",
+      "trace": "TR-06-08",
+      "permission": "encounter.complete",
+      "status": "draft"
+    },
+    {
+      "operationId": "completeOutpatientEncounter",
+      "method": "POST",
+      "path": "/encounters/{id}/complete",
+      "trace": "TR-06-08",
+      "permission": "encounter.complete",
+      "status": "draft"
     }
   ],
   "deferred": [
-    "TR-06-07/08 summary/certificate/followup/P15",
-    "P11 consent-record provisioning, actual incident/correction workflow, protocol and clinical freeze"
+    "Baseline DTO reconciliation; P11 provisioning; actual incident/correction; certificate signature acquisition; summary snapshot and closure rule policy; referral/result followup dependencies stage 07; clinical freeze"
   ],
   "reuse": [
     "createConsentActionProposed — canonical openapi/visit-extension.json"

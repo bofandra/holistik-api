@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HOLISTIK — Visit extension",
-    "version": "0.5.1-draft",
-    "description": "Doc12: booking, antrean, Encounter start/transfer, screening, coverage, consent dan koreksi. P11 kandidat; P15 ditunda ke klinis. P03, GET queue, GET Encounter reuse baseline. Tidak ada mock/server. P11 procedure-specific candidate fields added; canonical owner unchanged."
+    "version": "0.5.2-draft",
+    "description": "Doc12: booking, antrean, Encounter start/transfer, screening, coverage, consent dan koreksi. P11 kandidat; P15 ditunda ke klinis. P03, GET queue, GET Encounter reuse baseline. Tidak ada mock/server. P11 procedure-specific candidate fields added; canonical owner unchanged. Worklist clinicalStatus aligned to Doc10/38; P15 owned by Clinical Extension."
   },
   "servers": [
     {
@@ -2470,7 +2470,7 @@
       "get": {
         "operationId": "holistikListEncounterWorklist",
         "summary": "holistikListEncounterWorklist",
-        "description": "Izin: encounter.read. Filter unit/role/purpose efektif; tidak membuka PHI lintas unit.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-02, Doc10/11/38/39. B06 M01/M02; FR-006/067/068, US-CORE-09, WF-01; Encounter mapping kandidat; PCare sesuai kontrak; PKP3#01–02, PMKP2#01; EA encounter/MPI; UAT-V02. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Filter unit/role/purpose efektif; tidak membuka PHI lintas unit. Enum/permission/SOP/field kandidat belum freeze.",
+        "description": "Izin: encounter.read. Filter unit/role/purpose efektif; tidak membuka PHI lintas unit.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-02, Doc10/11/38/39. B06 M01/M02; FR-006/067/068, US-CORE-09, WF-01; Encounter mapping kandidat; PCare sesuai kontrak; PKP3#01–02, PMKP2#01; EA encounter/MPI; UAT-V02. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Filter unit/role/purpose efektif; tidak membuka PHI lintas unit. Enum/permission/SOP/field kandidat belum freeze.\n\nCanonical local clinicalStatus (Doc10/38): arrived/in_progress/finished/cancelled. Previous completed and entered_in_error in worklist enum were draft mismatches; registration completed separate. FHIR entered-in-error mapping/correction workflow requires review, not local status default. P15 canonical Clinical Extension.",
         "tags": [
           "TR-04-02"
         ],
@@ -2497,9 +2497,8 @@
               "enum": [
                 "arrived",
                 "in_progress",
-                "completed",
-                "cancelled",
-                "entered_in_error"
+                "finished",
+                "cancelled"
               ]
             }
           },
@@ -6666,9 +6665,8 @@
             "enum": [
               "arrived",
               "in_progress",
-              "completed",
-              "cancelled",
-              "entered_in_error"
+              "finished",
+              "cancelled"
             ]
           },
           "version": {

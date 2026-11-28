@@ -234,10 +234,10 @@
   "reuse": [
     "createRegistration",
     "holistikListQueueTickets",
-    "holistikGetEncounter"
+    "holistikGetEncounter",
+    "completeOutpatientEncounter — canonical openapi/clinical-extension.json"
   ],
   "deferred": [
-    "P15 completeOutpatientEncounter — Doc18",
     "P03 appointment/non-self-pay DTO reconciliation"
   ]
 }

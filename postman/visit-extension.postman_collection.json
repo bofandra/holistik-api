@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "HOLISTIK Visit Extension v0.5.1-draft",
+    "name": "HOLISTIK Visit Extension v0.5.2-draft",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Kontrak dan contoh sintetis saja, bukan mock."
   },
@@ -581,7 +581,7 @@
       "name": "holistikListEncounterWorklist",
       "request": {
         "method": "GET",
-        "description": "Izin: encounter.read. Filter unit/role/purpose efektif; tidak membuka PHI lintas unit.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-02, Doc10/11/38/39. B06 M01/M02; FR-006/067/068, US-CORE-09, WF-01; Encounter mapping kandidat; PCare sesuai kontrak; PKP3#01–02, PMKP2#01; EA encounter/MPI; UAT-V02. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Filter unit/role/purpose efektif; tidak membuka PHI lintas unit. Enum/permission/SOP/field kandidat belum freeze.",
+        "description": "Izin: encounter.read. Filter unit/role/purpose efektif; tidak membuka PHI lintas unit.\n\nScope organisasi/actor dari server, no-store dan audit aman. Read-only, hasil scoped. \n\nTrace Doc12/TR-04-02, Doc10/11/38/39. B06 M01/M02; FR-006/067/068, US-CORE-09, WF-01; Encounter mapping kandidat; PCare sesuai kontrak; PKP3#01–02, PMKP2#01; EA encounter/MPI; UAT-V02. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; scope dan masking valid. Filter unit/role/purpose efektif; tidak membuka PHI lintas unit. Enum/permission/SOP/field kandidat belum freeze.\n\nCanonical status: arrived/in_progress/finished/cancelled. P15 in Clinical Extension.",
         "header": [],
         "url": {
           "raw": "{{baseUrl}}/encounters",

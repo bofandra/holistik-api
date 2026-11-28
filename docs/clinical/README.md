@@ -1,10 +1,10 @@
-# Clinical care extension v0.9.0-draft
+# Clinical care extension v0.10.0-draft
 
-31 operasi Doc18 TR-06-01–06 (18 + 13). P06–P10 IDs baseline; DTO kandidat. [OpenAPI](../../openapi/clinical-extension.json) | [Registry](../../openapi/clinical-catalog.json) | [Postman](../../postman/clinical-extension.postman_collection.json) | [Konvensi](../contract-conventions.md).
+43 operasi Doc18 TR-06-01–08 (31 + 12). P06–P10 IDs baseline; DTO kandidat. [OpenAPI](../../openapi/clinical-extension.json) | [Registry](../../openapi/clinical-catalog.json) | [Postman](../../postman/clinical-extension.postman_collection.json) | [Konvensi](../contract-conventions.md).
 
 ## Alur
 
-SOAP/CPPT draft → link exact source revision → sign exact snapshot → addendum signed bila perlu koreksi. Diagnosis working tidak otomatis confirmed; primary confirmed unik, switch atomik. CarePlan goal → activity planned → actual evidence → evaluation, bukan order dianggap performed. Semua child mutation berkoordinasi dengan Encounter close. P11 existing visit candidate tidak diduplikasi; procedure, P12, safety dan edukasi ditambahkan. Resume dan P15 batch berikutnya.
+SOAP/CPPT draft → link exact source revision → sign exact snapshot → addendum signed bila perlu koreksi. Diagnosis working tidak otomatis confirmed; primary confirmed unik, switch atomik. CarePlan goal → activity planned → actual evidence → evaluation, bukan order dianggap performed. Semua child mutation berkoordinasi dengan Encounter close. P11 existing visit candidate tidak diduplikasi; procedure, P12, safety dan edukasi ditambahkan. Resume, certificate, followup dan P15 ditambahkan pada batch 3.
 
 | Method | Path | Operation ID |
 |---|---|---|
@@ -756,7 +756,7 @@ Response example:
 
 ## Freeze blockers
 
-DTO P06–P10 baseline, author/signer role, attestation vs legally valid TTE, provider callback, note template/completeness, terminology/diagnosis certainty, primary switch guard, plan goalRef temporary vs persisted ID, care activity outcome, approval, after-close amendment policy, 409 vs 412/428. Procedure and consent contracts are drafts; resume and P15 not included yet. Examples synthetic independent; UAT not run.
+DTO P06–P10 baseline, author/signer role, attestation vs legally valid TTE, provider callback, note template/completeness, terminology/diagnosis certainty, primary switch guard, plan goalRef temporary vs persisted ID, care activity outcome, approval, after-close amendment policy, 409 vs 412/428. Procedure and consent contracts are drafts; resume and P15 now covered in batch 3. Examples synthetic independent; UAT not run.
 
 
 ## Batch 2 — C11–C17
@@ -1304,3 +1304,481 @@ Response example:
 ## Freeze blockers batch 2
 
 Consent record provisioning and category discriminator, consent/order lock and in-progress refusal, protocol/privilege, actual incident/correction workflow, P12 baseline DTO, inventory/billing transaction boundary and compensation, escalation transition enum and referral stage 07, evidence/teach-back and clinical approval. No implementation, no UAT.
+
+## Batch 3 — C20–C22/C26
+
+Clinical state canonical Doc10/38: arrived/in_progress/finished/cancelled. Visit v0.5.2-draft aligns worklist and query. Registration completed separate. P15 only here. Preview POST read-only, no mutation or idempotency. Hash sample placeholder synthetic; FE must use current server preview, not fixed value. 
+
+| Method | Path | Operation ID |
+|---|---|---|
+| POST | `/encounters/{id}/summaries/preview` | holistikPreviewClinicalSummary |
+| POST | `/encounters/{id}/summaries` | holistikCreateClinicalSummary |
+| POST | `/clinical/summaries/{id}/sign` | holistikSignClinicalSummary |
+| POST | `/clinical/summaries/{id}/amendments` | holistikAmendClinicalSummary |
+| GET | `/encounters/{id}/summaries` | holistikListClinicalSummaries |
+| POST | `/encounters/{id}/certificates` | holistikCreateMedicalCertificate |
+| POST | `/clinical/certificates/{id}/issue` | holistikIssueMedicalCertificate |
+| POST | `/clinical/certificates/{id}/revoke` | holistikRevokeMedicalCertificate |
+| POST | `/encounters/{id}/followups` | holistikCreateFollowup |
+| POST | `/clinical/followups/{id}/complete` | holistikCompleteFollowup |
+| GET | `/encounters/{id}/closure-check` | holistikPreviewEncounterClosure |
+| POST | `/encounters/{id}/complete` | completeOutpatientEncounter |
+
+### holistikPreviewClinicalSummary
+
+`POST /encounters/{id}/summaries/preview` → 200. Izin: clinical.summary.write. Read-only preview using actual source versions and applicability; missing/pending explicit, no fabricated values; no mutation or idempotency key needed; never signs.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Read-only scoped.
+
+Trace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, scope, actual source and masking correct. Read-only preview using actual source versions and applicability; missing/pending explicit, no fabricated values; no mutation or idempotency key needed; never signs.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "encounterId": "62000000-0000-4000-8000-000000000001",
+    "sourceRefs": [],
+    "missingSections": [],
+    "narrativeSnapshot": {},
+    "encounterVersion": 1
+  },
+  "meta": {
+    "traceId": "demo-closure"
+  }
+}
+```
+
+### holistikCreateClinicalSummary
+
+`POST /encounters/{id}/summaries` → 201. Izin: clinical.summary.write. Server validates exact source refs, authorized same-encounter or longitudinal context, applicability and template; builds canonical snapshot. Included requires kind/id/version, pending or N/A requires reason. Narrative not client authority. Draft only; own lifecycle.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.
+
+Trace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Server validates exact source refs, authorized same-encounter or longitudinal context, applicability and template; builds canonical snapshot. Included requires kind/id/version, pending or N/A requires reason. Narrative not client authority. Draft only; own lifecycle.
+
+Request example:
+```json
+{
+  "templateVersionId": "62000000-0000-4000-8000-000000000002",
+  "sourceRefs": [
+    {
+      "sectionCode": "diagnosis",
+      "kind": "diagnosis",
+      "id": "62000000-0000-4000-8000-000000000006",
+      "version": 1,
+      "applicabilityStatus": "included"
+    }
+  ],
+  "dispositionCode": "home",
+  "narrativeSnapshot": {}
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "62000000-0000-4000-8000-000000000003",
+    "encounterId": "62000000-0000-4000-8000-000000000004",
+    "revisionNo": 1,
+    "templateVersionId": "62000000-0000-4000-8000-000000000005",
+    "sourceRefs": [
+      {
+        "sectionCode": "diagnosis",
+        "kind": "diagnosis",
+        "id": "62000000-0000-4000-8000-000000000006",
+        "version": 1,
+        "applicabilityStatus": "included"
+      }
+    ],
+    "dispositionCode": "home",
+    "narrativeSnapshot": {},
+    "status": "draft_generated",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-closure"
+  }
+}
+```
+
+### holistikSignClinicalSummary
+
+`POST /clinical/summaries/{id}/sign` → 200. Izin: clinical.summary.sign. Exact current source versions, authorized signer, completeness and canonical snapshot; local attestation only per approved policy; external TTE 202 intent candidate, no signed state until verified exact hash/revision/identity. One current signed summary per episode; prior preserved.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.
+
+Trace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Exact current source versions, authorized signer, completeness and canonical snapshot; local attestation only per approved policy; external TTE 202 intent candidate, no signed state until verified exact hash/revision/identity. One current signed summary per episode; prior preserved.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "62000000-0000-4000-8000-000000000007",
+    "encounterId": "62000000-0000-4000-8000-000000000008",
+    "revisionNo": 1,
+    "templateVersionId": "62000000-0000-4000-8000-000000000009",
+    "sourceRefs": [],
+    "dispositionCode": "home",
+    "narrativeSnapshot": {},
+    "status": "signed",
+    "version": 1,
+    "contentHash": "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb",
+    "signedAt": "2026-11-29T02:00:00Z",
+    "signatureId": "62000000-0000-4000-8000-000000000010"
+  },
+  "meta": {
+    "traceId": "demo-closure"
+  }
+}
+```
+
+### holistikAmendClinicalSummary
+
+`POST /clinical/summaries/{id}/amendments` → 201. Izin: clinical.summary.amend. Original signed immutable; new draft version, re-sign, reconcile source revisions and external delivery. After finished do not silently reopen or change actual end; reason and evidence required.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.
+
+Trace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Original signed immutable; new draft version, re-sign, reconcile source revisions and external delivery. After finished do not silently reopen or change actual end; reason and evidence required.
+
+Request example:
+```json
+{
+  "reason": "Klarifikasi sintetis",
+  "sourceRefs": [
+    {
+      "sectionCode": "diagnosis",
+      "kind": "diagnosis",
+      "id": "62000000-0000-4000-8000-000000000016",
+      "version": 1,
+      "applicabilityStatus": "included"
+    }
+  ],
+  "changes": {
+    "followupInstruction": "Instruksi sintetis diperbarui"
+  }
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "62000000-0000-4000-8000-000000000013",
+    "encounterId": "62000000-0000-4000-8000-000000000014",
+    "revisionNo": 2,
+    "templateVersionId": "62000000-0000-4000-8000-000000000015",
+    "sourceRefs": [
+      {
+        "sectionCode": "diagnosis",
+        "kind": "diagnosis",
+        "id": "62000000-0000-4000-8000-000000000016",
+        "version": 1,
+        "applicabilityStatus": "included"
+      }
+    ],
+    "dispositionCode": "home",
+    "narrativeSnapshot": {},
+    "status": "draft_generated",
+    "version": 1,
+    "supersedesSummaryId": "62000000-0000-4000-8000-000000000017"
+  },
+  "meta": {
+    "traceId": "demo-closure"
+  }
+}
+```
+
+### holistikListClinicalSummaries
+
+`GET /encounters/{id}/summaries` → 200. Izin: clinical.read. Scoped versions and signed snapshot provenance; no arbitrary latest remote references.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Read-only scoped.
+
+Trace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, scope, actual source and masking correct. Scoped versions and signed snapshot provenance; no arbitrary latest remote references.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": [
+    {
+      "id": "62000000-0000-4000-8000-000000000018",
+      "encounterId": "62000000-0000-4000-8000-000000000019",
+      "revisionNo": 1,
+      "templateVersionId": "62000000-0000-4000-8000-000000000020",
+      "sourceRefs": [],
+      "dispositionCode": "home",
+      "narrativeSnapshot": {},
+      "status": "draft_generated",
+      "version": 1
+    }
+  ],
+  "meta": {
+    "traceId": "demo-closure",
+    "nextCursor": null
+  }
+}
+```
+
+### holistikCreateMedicalCertificate
+
+`POST /encounters/{id}/certificates` → 201. Izin: clinical.certificate.write. Draft only, clinical evidence and template, authorized doctor; validity range consistent; content canonicalized, no public file.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.
+
+Trace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Draft only, clinical evidence and template, authorized doctor; validity range consistent; content canonicalized, no public file.
+
+Request example:
+```json
+{
+  "certificateType": "demo",
+  "templateVersionId": "62000000-0000-4000-8000-000000000021",
+  "reason": "Klarifikasi sintetis",
+  "content": {}
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "62000000-0000-4000-8000-000000000022",
+    "encounterId": "62000000-0000-4000-8000-000000000023",
+    "certificateType": "demo",
+    "templateVersionId": "62000000-0000-4000-8000-000000000024",
+    "reason": "Klarifikasi sintetis",
+    "content": {},
+    "status": "draft",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-closure"
+  }
+}
+```
+
+### holistikIssueMedicalCertificate
+
+`POST /clinical/certificates/{id}/issue` → 200. Izin: clinical.certificate.issue. Issue only after verified signature on exact snapshot; allocate unique number and private file reference; repeat does not create duplicate. Signature acquisition/shared document engine workflow still candidate, no client ACK.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.
+
+Trace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Issue only after verified signature on exact snapshot; allocate unique number and private file reference; repeat does not create duplicate. Signature acquisition/shared document engine workflow still candidate, no client ACK.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "62000000-0000-4000-8000-000000000025",
+    "encounterId": "62000000-0000-4000-8000-000000000026",
+    "certificateType": "demo",
+    "templateVersionId": "62000000-0000-4000-8000-000000000027",
+    "reason": "Klarifikasi sintetis",
+    "content": {},
+    "status": "issued",
+    "version": 1,
+    "signatureId": "62000000-0000-4000-8000-000000000028",
+    "fileId": "62000000-0000-4000-8000-000000000029",
+    "certificateNumber": "DEMO-0001"
+  },
+  "meta": {
+    "traceId": "demo-closure"
+  }
+}
+```
+
+### holistikRevokeMedicalCertificate
+
+`POST /clinical/certificates/{id}/revoke` → 200. Izin: clinical.certificate.issue. Issued to revoked under authority; preserve number, document and audit. Reissue new record, not overwrite; invalid public access prevented.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.
+
+Trace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Issued to revoked under authority; preserve number, document and audit. Reissue new record, not overwrite; invalid public access prevented.
+
+Request example:
+```json
+{
+  "reason": "Klarifikasi sintetis"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "62000000-0000-4000-8000-000000000030",
+    "encounterId": "62000000-0000-4000-8000-000000000031",
+    "certificateType": "demo",
+    "templateVersionId": "62000000-0000-4000-8000-000000000032",
+    "reason": "Klarifikasi sintetis",
+    "content": {},
+    "status": "revoked",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-closure"
+  }
+}
+```
+
+### holistikCreateFollowup
+
+`POST /encounters/{id}/followups` → 201. Izin: clinical.followup.write. Owner valid, clinical trigger and instructions; scheduled requires dueAt per SOP, result_pending linked to appropriate source/owner; refs same context. Authorized followup can remain active after closure; no reopen.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.
+
+Trace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Owner valid, clinical trigger and instructions; scheduled requires dueAt per SOP, result_pending linked to appropriate source/owner; refs same context. Authorized followup can remain active after closure; no reopen.
+
+Request example:
+```json
+{
+  "assignedPractitionerId": "62000000-0000-4000-8000-000000000033",
+  "triggerType": "scheduled",
+  "instructionText": "Instruksi sintetis",
+  "dueAt": "2026-12-01T02:00:00Z"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "62000000-0000-4000-8000-000000000034",
+    "encounterId": "62000000-0000-4000-8000-000000000035",
+    "assignedPractitionerId": "62000000-0000-4000-8000-000000000036",
+    "triggerType": "scheduled",
+    "instructionText": "Instruksi sintetis",
+    "status": "planned",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-closure"
+  }
+}
+```
+
+### holistikCompleteFollowup
+
+`POST /clinical/followups/{id}/complete` → 200. Izin: clinical.followup.write. Actual completion evidence and time required; same-patient authorized ref; no fake completion and no reopen; clinical followup distinct from transport ACK.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.
+
+Trace Doc16/17/18/38/39 TR-06-07; C20/C21/C22 M05/M02; FR-060/013/012/014; Composition resume 88645-7, CarePlan/ServiceRequest followup if applicable; certificate not automatically Composition; BPJS sesuai kontrak; PKP5#03 PKP12#02/#03 PKP10 kandidat; EA document/workflow; UAT-C07. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. Actual completion evidence and time required; same-patient authorized ref; no fake completion and no reopen; clinical followup distinct from transport ACK.
+
+Request example:
+```json
+{
+  "completionRef": "62000000-0000-4000-8000-000000000037",
+  "completedAt": "2026-11-29T02:00:00Z"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "62000000-0000-4000-8000-000000000038",
+    "encounterId": "62000000-0000-4000-8000-000000000039",
+    "assignedPractitionerId": "62000000-0000-4000-8000-000000000040",
+    "triggerType": "scheduled",
+    "instructionText": "Instruksi sintetis",
+    "status": "done",
+    "version": 1,
+    "completionRef": "62000000-0000-4000-8000-000000000037",
+    "completedAt": "2026-11-29T02:00:00Z"
+  },
+  "meta": {
+    "traceId": "demo-closure"
+  }
+}
+```
+
+### holistikPreviewEncounterClosure
+
+`GET /encounters/{id}/closure-check` → 200. Izin: encounter.complete. Advisory only; ruleVersion, blocking/warnings, inputVersionHash from canonical source revisions and encounterVersion. Clinical blockers include identity, applicable assessment/diagnosis, signed note/summary, order disposition, consent exceptions, unresolved unsafe risk and actual handover/follow-up. Payment/claim/FHIR not blockers.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Read-only scoped.
+
+Trace Doc16/17/18/38/39 TR-06-08; C26 M02/M05; FR-067/068/079/032; Encounter finished, diagnosis refs, statusHistory, discharge; Composition after exact remote dependencies; BPJS claim independent; PKP5#03 PKP12#02; EA episode/outbox; UAT-C08. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, scope, actual source and masking correct. Advisory only; ruleVersion, blocking/warnings, inputVersionHash from canonical source revisions and encounterVersion. Clinical blockers include identity, applicable assessment/diagnosis, signed note/summary, order disposition, consent exceptions, unresolved unsafe risk and actual handover/follow-up. Payment/claim/FHIR not blockers.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "blocking": [],
+    "warnings": [],
+    "ruleVersion": "demo-v1",
+    "inputVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+    "encounterVersion": 1
+  },
+  "meta": {
+    "traceId": "demo-closure"
+  }
+}
+```
+
+### completeOutpatientEncounter
+
+`POST /encounters/{id}/complete` → 200. Izin: encounter.complete. P15 candidate DTO, baseline operationId retained. Lock Encounter and coordinate all clinical child writes; re-evaluate current input hash, rule version and dependencies under lock. Stale preview 409 CLOSURE_INPUT_CHANGED; clinical blockers 422 CLINICAL_CLOSE_BLOCKED. Current signed summary and safe actual disposition/handovers required; pending external results allowed only with assigned safe followup; no blanket override. Set clinicalStatus finished, registration completed, applicable unit/queue based on actual care; no-show not served; actual end server-authoritative, supplied completedAt subject to approved policy. Audit/status event atomic. Payment, claim, FHIR ACK not gates; no fake remote ACK, no reopen.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose, no-store. Lock coordination Encounter, idempotency, audit/outbox atomik; after finished only authorized amendment/followup. If-Match candidate, 409 baseline; 412/428 not frozen.
+
+Trace Doc16/17/18/38/39 TR-06-08; C26 M02/M05; FR-067/068/079/032; Encounter finished, diagnosis refs, statusHistory, discharge; Composition after exact remote dependencies; BPJS claim independent; PKP5#03 PKP12#02; EA episode/outbox; UAT-C08. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry without duplication, state/version guard, rollback and preserve history. P15 candidate DTO, baseline operationId retained. Lock Encounter and coordinate all clinical child writes; re-evaluate current input hash, rule version and dependencies under lock. Stale preview 409 CLOSURE_INPUT_CHANGED; clinical blockers 422 CLINICAL_CLOSE_BLOCKED. Current signed summary and safe actual disposition/handovers required; pending external results allowed only with assigned safe followup; no blanket override. Set clinicalStatus finished, registration completed, applicable unit/queue based on actual care; no-show not served; actual end server-authoritative, supplied completedAt subject to approved policy. Audit/status event atomic. Payment, claim, FHIR ACK not gates; no fake remote ACK, no reopen.
+
+Request example:
+```json
+{
+  "summaryId": "62000000-0000-4000-8000-000000000041",
+  "dispositionCode": "home",
+  "inputVersionHash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "encounterId": "62000000-0000-4000-8000-000000000042",
+    "clinicalStatus": "finished",
+    "registrationStatus": "completed",
+    "version": 13,
+    "billingStatus": "unpaid",
+    "integration": {
+      "satusehat": "queued",
+      "bpjs": "not_applicable"
+    }
+  },
+  "meta": {
+    "traceId": "demo-closure"
+  }
+}
+```
+
+## Freeze blockers batch 3
+
+Summary sourceRefs discriminator and template/snapshot schema, signature acquisition and certificate issue, exact current source policy after amendment, closure rule version/hash and exception SOP, completedAt policy, clinical blocker code and correction action, FHIR/BPJS binding and referral/external result linkage. No full validator or UAT run.
