@@ -184,7 +184,11 @@
       "path": "/consents/actions",
       "trace": "TR-04-06",
       "status": "draft",
-      "permission": "clinical.consent.write"
+      "permission": "clinical.consent.write",
+      "relatedTrace": [
+        "TR-06-05"
+      ],
+      "relatedSource": "Doc18"
     },
     {
       "operationId": "holistikListPatientConsents",

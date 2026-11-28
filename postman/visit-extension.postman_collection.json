@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "HOLISTIK Visit Extension v0.5.0-draft",
+    "name": "HOLISTIK Visit Extension v0.5.1-draft",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Kontrak dan contoh sintetis saja, bukan mock."
   },
@@ -1140,7 +1140,7 @@
       "name": "createConsentActionProposed",
       "request": {
         "method": "POST",
-        "description": "Izin: clinical.consent.write. P11 kandidat; accept/decline perlu templateId,purpose,scope; revoke perlu consentId,reason dan If-Match; wali wajib scope/periode sah; evidence/legal basis sesuai SOP. Consent tujuan berbeda tidak blanket. Penolakan sekunder tidak menghambat layanan yang tidak memerlukan consent tersebut.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. \n\nTrace Doc12/TR-04-06, Doc10/11/38/39. B10/B11 M21/M01; FR-008/061/074; Consent jika profil mengharuskan; BPJS internal kecuali kontrak; PKP1#01–04, PKP2#01, PKP12#03; EA consent/security; UAT-V06. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. P11 kandidat; accept/decline perlu templateId,purpose,scope; revoke perlu consentId,reason dan If-Match; wali wajib scope/periode sah; evidence/legal basis sesuai SOP. Consent tujuan berbeda tidak blanket. Penolakan sekunder tidak menghambat layanan yang tidak memerlukan consent tersebut. Enum/permission/SOP/field kandidat belum freeze.",
+        "description": "Izin: clinical.consent.write. P11 kandidat; accept/decline perlu templateId,purpose,scope; revoke perlu consentId,reason dan If-Match; wali wajib scope/periode sah; evidence/legal basis sesuai SOP. Consent tujuan berbeda tidak blanket. Penolakan sekunder tidak menghambat layanan yang tidak memerlukan consent tersebut.\n\nScope organisasi/actor dari server, no-store dan audit aman. Idempotency-Key; mutasi + audit/outbox atomik sesuai kebijakan, replay identik tidak menggandakan efek. \n\nTrace Doc12/TR-04-06, Doc10/11/38/39. B10/B11 M21/M01; FR-008/061/074; Consent jika profil mengharuskan; BPJS internal kecuali kontrak; PKP1#01–04, PKP2#01, PKP12#03; EA consent/security; UAT-V06. EP internal kandidat, evidence GAP.\n\nAcceptance (belum diuji): skenario valid; akses lintas tenant ditolak; retry identik, payload berbeda konflik, state/version guard, rollback tanpa efek parsial. P11 kandidat; accept/decline perlu templateId,purpose,scope; revoke perlu consentId,reason dan If-Match; wali wajib scope/periode sah; evidence/legal basis sesuai SOP. Consent tujuan berbeda tidak blanket. Penolakan sekunder tidak menghambat layanan yang tidak memerlukan consent tersebut. Enum/permission/SOP/field kandidat belum freeze.\n\nProcedure consent extension (Doc18/TR-06-05): for procedure category/purpose, require procedureOrderId, orderVersion, explanationId and exact template/scope/authority. Existing general-service request unchanged. For revoke, consentId, reason and If-Match required; verify existing procedure binding and coordinate order/consent lock. Refusal/revoke blocks prospective action; in-progress outcome follows safety SOP, do not erase actual. Explanation is not consent decision. How consentRecordId is provisioned before explanation and category discriminator need freeze. No generic override.\n\nProcedure request example:\n{\n  \"patientId\": \"40000000-0000-4000-8000-000000000040\",\n  \"action\": \"accept\",\n  \"signerType\": \"patient\",\n  \"decisionAt\": \"2026-11-29T02:00:00Z\",\n  \"templateId\": \"40000000-0000-4000-8000-000000000041\",\n  \"purpose\": \"procedure\",\n  \"scope\": \"specific_order\",\n  \"procedureOrderId\": \"61000000-0000-4000-8000-000000000060\",\n  \"orderVersion\": 1,\n  \"explanationId\": \"61000000-0000-4000-8000-000000000061\"\n}",
         "header": [
           {
             "key": "Idempotency-Key",
@@ -1190,6 +1190,18 @@
             }
           ],
           "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000038\",\n    \"consentId\": \"40000000-0000-4000-8000-000000000039\",\n    \"action\": \"accept\",\n    \"effectiveState\": \"accepted\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-visit-trace\"\n  }\n}"
+        },
+        {
+          "name": "Procedure consent synthetic success",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000038\",\n    \"consentId\": \"40000000-0000-4000-8000-000000000039\",\n    \"action\": \"accept\",\n    \"effectiveState\": \"accepted\",\n    \"version\": 1,\n    \"procedureOrderId\": \"61000000-0000-4000-8000-000000000060\",\n    \"orderVersion\": 1,\n    \"explanationId\": \"61000000-0000-4000-8000-000000000061\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-visit-trace\"\n  }\n}"
         }
       ]
     },

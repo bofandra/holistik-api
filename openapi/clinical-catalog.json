@@ -145,11 +145,117 @@
       "trace": "TR-06-03",
       "permission": "clinical.read",
       "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateProcedureOrder",
+      "method": "POST",
+      "path": "/clinical/procedures/orders",
+      "trace": "TR-06-04",
+      "permission": "procedure.order",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSignProcedureOrder",
+      "method": "POST",
+      "path": "/procedures/{id}/order",
+      "trace": "TR-06-04",
+      "permission": "procedure.order.sign",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikAcceptProcedureOrder",
+      "method": "POST",
+      "path": "/procedures/{id}/accept",
+      "trace": "TR-06-04",
+      "permission": "procedure.perform",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCancelProcedureOrder",
+      "method": "POST",
+      "path": "/procedures/{id}/cancel",
+      "trace": "TR-06-04",
+      "permission": "procedure.order",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordProcedureConsentExplanation",
+      "method": "POST",
+      "path": "/procedures/{id}/consent-explanations",
+      "trace": "TR-06-05",
+      "permission": "clinical.consent.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikStartProcedure",
+      "method": "POST",
+      "path": "/procedures/{id}/start",
+      "trace": "TR-06-04",
+      "permission": "procedure.perform",
+      "status": "draft"
+    },
+    {
+      "operationId": "recordPerformedProcedureProposed",
+      "method": "POST",
+      "path": "/procedures/{id}/perform",
+      "trace": "TR-06-04",
+      "permission": "procedure.perform",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListProcedures",
+      "method": "GET",
+      "path": "/encounters/{id}/procedures",
+      "trace": "TR-06-04",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateEscalation",
+      "method": "POST",
+      "path": "/encounters/{id}/escalations",
+      "trace": "TR-06-06",
+      "permission": "clinical.escalate",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikUpdateEscalation",
+      "method": "POST",
+      "path": "/clinical/escalations/{id}/transitions",
+      "trace": "TR-06-06",
+      "permission": "clinical.escalate",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordEducation",
+      "method": "POST",
+      "path": "/encounters/{id}/educations",
+      "trace": "TR-06-06",
+      "permission": "clinical.education.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordCounseling",
+      "method": "POST",
+      "path": "/encounters/{id}/counseling",
+      "trace": "TR-06-06",
+      "permission": "clinical.counseling.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListEducationHistory",
+      "method": "GET",
+      "path": "/encounters/{id}/education-history",
+      "trace": "TR-06-06",
+      "permission": "clinical.read",
+      "status": "draft"
     }
   ],
   "deferred": [
-    "TR-06-04/05 procedure/consent extension P12/P11",
-    "TR-06-06 safety/education/counseling",
-    "TR-06-07/08 summary/certificate/followup/P15"
+    "TR-06-07/08 summary/certificate/followup/P15",
+    "P11 consent-record provisioning, actual incident/correction workflow, protocol and clinical freeze"
+  ],
+  "reuse": [
+    "createConsentActionProposed — canonical openapi/visit-extension.json"
   ]
 }

@@ -1,10 +1,10 @@
-# Clinical care extension v0.8.0-draft
+# Clinical care extension v0.9.0-draft
 
-18 operasi Doc18 TR-06-01/02/03. P06–P10 IDs baseline; DTO kandidat. [OpenAPI](../../openapi/clinical-extension.json) | [Registry](../../openapi/clinical-catalog.json) | [Postman](../../postman/clinical-extension.postman_collection.json) | [Konvensi](../contract-conventions.md).
+31 operasi Doc18 TR-06-01–06 (18 + 13). P06–P10 IDs baseline; DTO kandidat. [OpenAPI](../../openapi/clinical-extension.json) | [Registry](../../openapi/clinical-catalog.json) | [Postman](../../postman/clinical-extension.postman_collection.json) | [Konvensi](../contract-conventions.md).
 
 ## Alur
 
-SOAP/CPPT draft → link exact source revision → sign exact snapshot → addendum signed bila perlu koreksi. Diagnosis working tidak otomatis confirmed; primary confirmed unik, switch atomik. CarePlan goal → activity planned → actual evidence → evaluation, bukan order dianggap performed. Semua child mutation berkoordinasi dengan Encounter close. P11 existing visit candidate tidak diduplikasi; procedure extension dan P12, safety, resume, P15 batch berikutnya.
+SOAP/CPPT draft → link exact source revision → sign exact snapshot → addendum signed bila perlu koreksi. Diagnosis working tidak otomatis confirmed; primary confirmed unik, switch atomik. CarePlan goal → activity planned → actual evidence → evaluation, bukan order dianggap performed. Semua child mutation berkoordinasi dengan Encounter close. P11 existing visit candidate tidak diduplikasi; procedure, P12, safety dan edukasi ditambahkan. Resume dan P15 batch berikutnya.
 
 | Method | Path | Operation ID |
 |---|---|---|
@@ -756,4 +756,551 @@ Response example:
 
 ## Freeze blockers
 
-DTO P06–P10 baseline, author/signer role, attestation vs legally valid TTE, provider callback, note template/completeness, terminology/diagnosis certainty, primary switch guard, plan goalRef temporary vs persisted ID, care activity outcome, approval, after-close amendment policy, 409 vs 412/428. Consent procedure and actual procedure, resume and P15 not implemented in this batch. Examples synthetic independent; UAT not run.
+DTO P06–P10 baseline, author/signer role, attestation vs legally valid TTE, provider callback, note template/completeness, terminology/diagnosis certainty, primary switch guard, plan goalRef temporary vs persisted ID, care activity outcome, approval, after-close amendment policy, 409 vs 412/428. Procedure and consent contracts are drafts; resume and P15 not included yet. Examples synthetic independent; UAT not run.
+
+
+## Batch 2 — C11–C17
+
+P11 canonical [Visit Extension](../../openapi/visit-extension.json), now v0.5.1-draft. Tidak ada duplikasi endpoint. Procedure consent extension (Doc18/TR-06-05): for procedure category/purpose, require procedureOrderId, orderVersion, explanationId and exact template/scope/authority. Existing general-service request unchanged. For revoke, consentId, reason and If-Match required; verify existing procedure binding and coordinate order/consent lock. Refusal/revoke blocks prospective action; in-progress outcome follows safety SOP, do not erase actual. Explanation is not consent decision. How consentRecordId is provisioned before explanation and category discriminator need freeze. No generic override.
+
+| Method | Path | Operation ID |
+|---|---|---|
+| POST | `/clinical/procedures/orders` | holistikCreateProcedureOrder |
+| POST | `/procedures/{id}/order` | holistikSignProcedureOrder |
+| POST | `/procedures/{id}/accept` | holistikAcceptProcedureOrder |
+| POST | `/procedures/{id}/cancel` | holistikCancelProcedureOrder |
+| POST | `/procedures/{id}/consent-explanations` | holistikRecordProcedureConsentExplanation |
+| POST | `/procedures/{id}/start` | holistikStartProcedure |
+| POST | `/procedures/{id}/perform` | recordPerformedProcedureProposed |
+| GET | `/encounters/{id}/procedures` | holistikListProcedures |
+| POST | `/encounters/{id}/escalations` | holistikCreateEscalation |
+| POST | `/clinical/escalations/{id}/transitions` | holistikUpdateEscalation |
+| POST | `/encounters/{id}/educations` | holistikRecordEducation |
+| POST | `/encounters/{id}/counseling` | holistikRecordCounseling |
+| GET | `/encounters/{id}/education-history` | holistikListEducationHistory |
+
+### holistikCreateProcedureOrder
+
+`POST /clinical/procedures/orders` → 201. Izin: procedure.order. Draft order, service active/licensed, privilege, site and terminology according to approved master. Server derives consent and protocol; no charge or stock effect.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Koordinasi Encounter lock, idempotency, audit/outbox atomik, after finished hanya authorized amendment/follow-up. 
+
+Trace Doc16/17/18/38/39 TR-06-04; C11/C12 M05/M02; FR-016/025/074; ServiceRequest order, Procedure actual ICD-9-CM sesuai profil, usedCode KFA jika berlaku; BPJS actual sesuai kontrak; PKP5#02 PMKP2#01/#04/#05; EA procedure/inventory/billing; UAT-C04. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry tanpa duplikasi, state/version guard, rollback, preserve actual. Draft order, service active/licensed, privilege, site and terminology according to approved master. Server derives consent and protocol; no charge or stock effect.
+
+Request example:
+```json
+{
+  "encounterId": "61000000-0000-4000-8000-000000000001",
+  "serviceId": "61000000-0000-4000-8000-000000000002",
+  "indicationText": "Contoh sintetis",
+  "priorityCode": "routine"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "61000000-0000-4000-8000-000000000003",
+    "encounterId": "61000000-0000-4000-8000-000000000001",
+    "serviceId": "61000000-0000-4000-8000-000000000002",
+    "indicationText": "Contoh sintetis",
+    "priorityCode": "routine",
+    "status": "draft",
+    "requiresConsent": true,
+    "version": 1,
+    "ordererId": "61000000-0000-4000-8000-000000000006"
+  },
+  "meta": {
+    "traceId": "demo-procedure"
+  }
+}
+```
+
+### holistikSignProcedureOrder
+
+`POST /procedures/{id}/order` → 200. Izin: procedure.order.sign. Draft to ordered; verify active service, orderer privilege and exact version/signature under Encounter lock; no actual event.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Koordinasi Encounter lock, idempotency, audit/outbox atomik, after finished hanya authorized amendment/follow-up. If-Match kandidat, 409 baseline; 412/428 belum freeze.
+
+Trace Doc16/17/18/38/39 TR-06-04; C11/C12 M05/M02; FR-016/025/074; ServiceRequest order, Procedure actual ICD-9-CM sesuai profil, usedCode KFA jika berlaku; BPJS actual sesuai kontrak; PKP5#02 PMKP2#01/#04/#05; EA procedure/inventory/billing; UAT-C04. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry tanpa duplikasi, state/version guard, rollback, preserve actual. Draft to ordered; verify active service, orderer privilege and exact version/signature under Encounter lock; no actual event.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "61000000-0000-4000-8000-000000000007",
+    "encounterId": "61000000-0000-4000-8000-000000000008",
+    "serviceId": "61000000-0000-4000-8000-000000000009",
+    "indicationText": "Contoh sintetis",
+    "priorityCode": "routine",
+    "status": "ordered",
+    "requiresConsent": true,
+    "version": 1,
+    "ordererId": "61000000-0000-4000-8000-000000000010"
+  },
+  "meta": {
+    "traceId": "demo-procedure"
+  }
+}
+```
+
+### holistikAcceptProcedureOrder
+
+`POST /procedures/{id}/accept` → 200. Izin: procedure.perform. Ordered to accepted; assigned authorized role/unit, current version; acceptance not performed.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Koordinasi Encounter lock, idempotency, audit/outbox atomik, after finished hanya authorized amendment/follow-up. If-Match kandidat, 409 baseline; 412/428 belum freeze.
+
+Trace Doc16/17/18/38/39 TR-06-04; C11/C12 M05/M02; FR-016/025/074; ServiceRequest order, Procedure actual ICD-9-CM sesuai profil, usedCode KFA jika berlaku; BPJS actual sesuai kontrak; PKP5#02 PMKP2#01/#04/#05; EA procedure/inventory/billing; UAT-C04. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry tanpa duplikasi, state/version guard, rollback, preserve actual. Ordered to accepted; assigned authorized role/unit, current version; acceptance not performed.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "61000000-0000-4000-8000-000000000011",
+    "encounterId": "61000000-0000-4000-8000-000000000012",
+    "serviceId": "61000000-0000-4000-8000-000000000013",
+    "indicationText": "Contoh sintetis",
+    "priorityCode": "routine",
+    "status": "accepted",
+    "requiresConsent": true,
+    "version": 1,
+    "ordererId": "61000000-0000-4000-8000-000000000014"
+  },
+  "meta": {
+    "traceId": "demo-procedure"
+  }
+}
+```
+
+### holistikCancelProcedureOrder
+
+`POST /procedures/{id}/cancel` → 200. Izin: procedure.order. Before actual start only per SOP; no delete; in progress must document actual/aborted outcome and safety response, not cancel as if never occurred.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Koordinasi Encounter lock, idempotency, audit/outbox atomik, after finished hanya authorized amendment/follow-up. If-Match kandidat, 409 baseline; 412/428 belum freeze.
+
+Trace Doc16/17/18/38/39 TR-06-04; C11/C12 M05/M02; FR-016/025/074; ServiceRequest order, Procedure actual ICD-9-CM sesuai profil, usedCode KFA jika berlaku; BPJS actual sesuai kontrak; PKP5#02 PMKP2#01/#04/#05; EA procedure/inventory/billing; UAT-C04. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry tanpa duplikasi, state/version guard, rollback, preserve actual. Before actual start only per SOP; no delete; in progress must document actual/aborted outcome and safety response, not cancel as if never occurred.
+
+Request example:
+```json
+{
+  "reason": "Alasan sintetis"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "61000000-0000-4000-8000-000000000015",
+    "encounterId": "61000000-0000-4000-8000-000000000016",
+    "serviceId": "61000000-0000-4000-8000-000000000017",
+    "indicationText": "Contoh sintetis",
+    "priorityCode": "routine",
+    "status": "cancelled",
+    "requiresConsent": true,
+    "version": 1,
+    "ordererId": "61000000-0000-4000-8000-000000000018"
+  },
+  "meta": {
+    "traceId": "demo-procedure"
+  }
+}
+```
+
+### holistikRecordProcedureConsentExplanation
+
+`POST /procedures/{id}/consent-explanations` → 201. Izin: clinical.consent.write. Explanation refers to same patient, order revision, consent record and active template. Guardian authority checked. Explanation is not decision. P11 is owned by Visit Extension, reused without duplicate endpoint. How pending consent record is created before explanation needs freeze.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Koordinasi Encounter lock, idempotency, audit/outbox atomik, after finished hanya authorized amendment/follow-up. If-Match kandidat, 409 baseline; 412/428 belum freeze.
+
+Trace Doc16/17/18/38/39 TR-06-05; C13/C14 M21/M05; FR-008/074; Consent jika profil meminta; BPJS internal kecuali kontrak/hukum; PKP2#01 PKP12#03; EA consent; UAT-C05. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry tanpa duplikasi, state/version guard, rollback, preserve actual. Explanation refers to same patient, order revision, consent record and active template. Guardian authority checked. Explanation is not decision. P11 is owned by Visit Extension, reused without duplicate endpoint. How pending consent record is created before explanation needs freeze.
+
+Request example:
+```json
+{
+  "consentRecordId": "61000000-0000-4000-8000-000000000019",
+  "templateVersionId": "61000000-0000-4000-8000-000000000020",
+  "indicationText": "Contoh sintetis",
+  "procedureText": "Contoh sintetis",
+  "benefitText": "Contoh sintetis",
+  "riskText": "Contoh sintetis",
+  "alternativeText": "Contoh sintetis",
+  "noTreatmentConsequence": "Contoh sintetis",
+  "explainedAt": "2026-11-29T02:00:00Z",
+  "recipientType": "patient",
+  "comprehensionStatus": "acknowledged"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "61000000-0000-4000-8000-000000000021",
+    "procedureOrderId": "61000000-0000-4000-8000-000000000022",
+    "orderVersion": 1,
+    "consentRecordId": "61000000-0000-4000-8000-000000000019",
+    "templateVersionId": "61000000-0000-4000-8000-000000000020",
+    "explainedAt": "2026-11-29T02:00:00Z",
+    "recipientType": "patient",
+    "comprehensionStatus": "acknowledged",
+    "explainedBy": "61000000-0000-4000-8000-000000000025",
+    "version": 1,
+    "indicationText": "Contoh sintetis",
+    "procedureText": "Contoh sintetis",
+    "benefitText": "Contoh sintetis",
+    "riskText": "Contoh sintetis",
+    "alternativeText": "Contoh sintetis",
+    "noTreatmentConsequence": "Contoh sintetis"
+  },
+  "meta": {
+    "traceId": "demo-procedure"
+  }
+}
+```
+
+### holistikStartProcedure
+
+`POST /procedures/{id}/start` → 200. Izin: procedure.perform. Accepted to in_progress; lock order and effective consent plus Encounter, privilege, identity, site/checklist per approved protocol. Refusal/revocation before start blocks prospective act; general consent not enough. No UI bypass; emergency exception separate lawful SOP.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Koordinasi Encounter lock, idempotency, audit/outbox atomik, after finished hanya authorized amendment/follow-up. If-Match kandidat, 409 baseline; 412/428 belum freeze.
+
+Trace Doc16/17/18/38/39 TR-06-04; C11/C12 M05/M02; FR-016/025/074; ServiceRequest order, Procedure actual ICD-9-CM sesuai profil, usedCode KFA jika berlaku; BPJS actual sesuai kontrak; PKP5#02 PMKP2#01/#04/#05; EA procedure/inventory/billing; UAT-C04. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry tanpa duplikasi, state/version guard, rollback, preserve actual. Accepted to in_progress; lock order and effective consent plus Encounter, privilege, identity, site/checklist per approved protocol. Refusal/revocation before start blocks prospective act; general consent not enough. No UI bypass; emergency exception separate lawful SOP.
+
+Request example:
+```json
+{
+  "identityConfirmed": true,
+  "performedStart": "2026-11-29T02:00:00Z"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "61000000-0000-4000-8000-000000000026",
+    "encounterId": "61000000-0000-4000-8000-000000000027",
+    "serviceId": "61000000-0000-4000-8000-000000000028",
+    "indicationText": "Contoh sintetis",
+    "priorityCode": "routine",
+    "status": "in_progress",
+    "requiresConsent": true,
+    "version": 1,
+    "ordererId": "61000000-0000-4000-8000-000000000029"
+  },
+  "meta": {
+    "traceId": "demo-procedure"
+  }
+}
+```
+
+### recordPerformedProcedureProposed
+
+`POST /procedures/{id}/perform` → 201. Izin: procedure.perform. P12 candidate. One terminal actual per order (initial policy); require started order, actual times, outcome, complication status and evidence; performedEnd conditional per SOP. Revoke after start requires safety handling and truthful actual outcome; not blind authorization bypass. If unauthorized actual already happened, separate incident/correction workflow (not defined here). Positive quantity, valid unit and unique sourceLineKey; actual consumption even aborted if real. Clinical event/audit/outbox atomic; inventory/billing idempotent downstream, posting failure never erases clinical fact.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Koordinasi Encounter lock, idempotency, audit/outbox atomik, after finished hanya authorized amendment/follow-up. If-Match kandidat, 409 baseline; 412/428 belum freeze.
+
+Trace Doc16/17/18/38/39 TR-06-04; C11/C12 M05/M02; FR-016/025/074; ServiceRequest order, Procedure actual ICD-9-CM sesuai profil, usedCode KFA jika berlaku; BPJS actual sesuai kontrak; PKP5#02 PMKP2#01/#04/#05; EA procedure/inventory/billing; UAT-C04. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry tanpa duplikasi, state/version guard, rollback, preserve actual. P12 candidate. One terminal actual per order (initial policy); require started order, actual times, outcome, complication status and evidence; performedEnd conditional per SOP. Revoke after start requires safety handling and truthful actual outcome; not blind authorization bypass. If unauthorized actual already happened, separate incident/correction workflow (not defined here). Positive quantity, valid unit and unique sourceLineKey; actual consumption even aborted if real. Clinical event/audit/outbox atomic; inventory/billing idempotent downstream, posting failure never erases clinical fact.
+
+Request example:
+```json
+{
+  "outcomeStatus": "performed",
+  "performedStart": "2026-11-29T02:00:00Z",
+  "complicationStatus": "none",
+  "identityVerified": true,
+  "consumptions": [
+    {
+      "itemId": "61000000-0000-4000-8000-000000000035",
+      "quantity": "1",
+      "unitConceptId": "61000000-0000-4000-8000-000000000036",
+      "sourceLineKey": "demo-line-1"
+    }
+  ],
+  "performedEnd": "2026-11-29T02:10:00Z"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "61000000-0000-4000-8000-000000000030",
+    "procedureOrderId": "61000000-0000-4000-8000-000000000031",
+    "encounterId": "61000000-0000-4000-8000-000000000032",
+    "performerId": "61000000-0000-4000-8000-000000000033",
+    "outcomeStatus": "performed",
+    "performedStart": "2026-11-29T02:00:00Z",
+    "complicationStatus": "none",
+    "identityVerified": true,
+    "consumptions": [
+      {
+        "itemId": "61000000-0000-4000-8000-000000000035",
+        "quantity": "1",
+        "unitConceptId": "61000000-0000-4000-8000-000000000036",
+        "sourceLineKey": "demo-line-1"
+      }
+    ],
+    "eventRevision": 1,
+    "sourceEventId": "61000000-0000-4000-8000-000000000034",
+    "inventoryPostingStatus": "pending",
+    "billingPostingStatus": "pending",
+    "version": 1,
+    "performedEnd": "2026-11-29T02:10:00Z"
+  },
+  "meta": {
+    "traceId": "demo-procedure"
+  }
+}
+```
+
+### holistikListProcedures
+
+`GET /encounters/{id}/procedures` → 200. Izin: clinical.read. Separate order, actual and posting status; scope/role/purpose; no inference that order is performed.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Read-only scoped. 
+
+Trace Doc16/17/18/38/39 TR-06-04; C11/C12 M05/M02; FR-016/025/074; ServiceRequest order, Procedure actual ICD-9-CM sesuai profil, usedCode KFA jika berlaku; BPJS actual sesuai kontrak; PKP5#02 PMKP2#01/#04/#05; EA procedure/inventory/billing; UAT-C04. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, scope dan masking benar. Separate order, actual and posting status; scope/role/purpose; no inference that order is performed.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": [
+    {
+      "order": {
+        "id": "61000000-0000-4000-8000-000000000037",
+        "encounterId": "61000000-0000-4000-8000-000000000038",
+        "serviceId": "61000000-0000-4000-8000-000000000039",
+        "indicationText": "Contoh sintetis",
+        "priorityCode": "routine",
+        "status": "draft",
+        "requiresConsent": true,
+        "version": 1,
+        "ordererId": "61000000-0000-4000-8000-000000000040"
+      }
+    }
+  ],
+  "meta": {
+    "traceId": "demo-procedure",
+    "nextCursor": null
+  }
+}
+```
+
+### holistikCreateEscalation
+
+`POST /encounters/{id}/escalations` → 201. Izin: clinical.escalate. Source B07/C03/CDS or authorized clinical finding same Encounter; owner and urgency validate; immediate safety path never waits for BPJS/billing. No duplicate escalation from retry.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Koordinasi Encounter lock, idempotency, audit/outbox atomik, after finished hanya authorized amendment/follow-up. If-Match kandidat, 409 baseline; 412/428 belum freeze.
+
+Trace Doc16/17/18/38/39 TR-06-06; C15/C16/C17 M02/M05/M12; FR-014/012/055/074; Procedure edukasi, NutritionOrder jika applicable; BPJS internal kecuali kontrak; PKP7#02 PKP2#02 PKP6#01/#02; EA safety/care; UAT-C06. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry tanpa duplikasi, state/version guard, rollback, preserve actual. Source B07/C03/CDS or authorized clinical finding same Encounter; owner and urgency validate; immediate safety path never waits for BPJS/billing. No duplicate escalation from retry.
+
+Request example:
+```json
+{
+  "sourceKind": "screening",
+  "sourceId": "61000000-0000-4000-8000-000000000041",
+  "urgencyCode": "urgent",
+  "triggerText": "Contoh sintetis",
+  "assignedPractitionerId": "61000000-0000-4000-8000-000000000042",
+  "flaggedAt": "2026-11-29T02:00:00Z"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "61000000-0000-4000-8000-000000000043",
+    "encounterId": "61000000-0000-4000-8000-000000000044",
+    "sourceKind": "screening",
+    "sourceId": "61000000-0000-4000-8000-000000000045",
+    "urgencyCode": "urgent",
+    "triggerText": "Contoh sintetis",
+    "assignedPractitionerId": "61000000-0000-4000-8000-000000000046",
+    "flaggedAt": "2026-11-29T02:00:00Z",
+    "status": "flagged",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-procedure"
+  }
+}
+```
+
+### holistikUpdateEscalation
+
+`POST /clinical/escalations/{id}/transitions` → 200. Izin: clinical.escalate. State transitions according to approved SOP flagged/assessed/stabilizing/referred/resolved; actual action and handover evidence required as applicable. Acknowledgement alone not resolution. Referral integration in stage 07.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Koordinasi Encounter lock, idempotency, audit/outbox atomik, after finished hanya authorized amendment/follow-up. If-Match kandidat, 409 baseline; 412/428 belum freeze.
+
+Trace Doc16/17/18/38/39 TR-06-06; C15/C16/C17 M02/M05/M12; FR-014/012/055/074; Procedure edukasi, NutritionOrder jika applicable; BPJS internal kecuali kontrak; PKP7#02 PKP2#02 PKP6#01/#02; EA safety/care; UAT-C06. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry tanpa duplikasi, state/version guard, rollback, preserve actual. State transitions according to approved SOP flagged/assessed/stabilizing/referred/resolved; actual action and handover evidence required as applicable. Acknowledgement alone not resolution. Referral integration in stage 07.
+
+Request example:
+```json
+{
+  "action": "assess",
+  "evidenceRefs": [],
+  "assessedAt": "2026-11-29T02:00:00Z"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "61000000-0000-4000-8000-000000000047",
+    "encounterId": "61000000-0000-4000-8000-000000000048",
+    "sourceKind": "screening",
+    "sourceId": "61000000-0000-4000-8000-000000000049",
+    "urgencyCode": "urgent",
+    "triggerText": "Contoh sintetis",
+    "assignedPractitionerId": "61000000-0000-4000-8000-000000000050",
+    "flaggedAt": "2026-11-29T02:00:00Z",
+    "status": "assessed",
+    "version": 1,
+    "assessedAt": "2026-11-29T02:00:00Z"
+  },
+  "meta": {
+    "traceId": "demo-procedure"
+  }
+}
+```
+
+### holistikRecordEducation
+
+`POST /encounters/{id}/educations` → 201. Izin: clinical.education.write. Actual education delivered; concept or text required, guardian authority if guardian, language/material version and comprehension. Follow-up if not understood/unable as SOP; not automatic proof of understanding.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Koordinasi Encounter lock, idempotency, audit/outbox atomik, after finished hanya authorized amendment/follow-up. If-Match kandidat, 409 baseline; 412/428 belum freeze.
+
+Trace Doc16/17/18/38/39 TR-06-06; C15/C16/C17 M02/M05/M12; FR-014/012/055/074; Procedure edukasi, NutritionOrder jika applicable; BPJS internal kecuali kontrak; PKP7#02 PKP2#02 PKP6#01/#02; EA safety/care; UAT-C06. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry tanpa duplikasi, state/version guard, rollback, preserve actual. Actual education delivered; concept or text required, guardian authority if guardian, language/material version and comprehension. Follow-up if not understood/unable as SOP; not automatic proof of understanding.
+
+Request example:
+```json
+{
+  "recipientType": "patient",
+  "methodCode": "Contoh sintetis",
+  "languageCode": "id",
+  "deliveredAt": "2026-11-29T02:00:00Z",
+  "understandingStatus": "acknowledged",
+  "topicText": "Topik sintetis"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "61000000-0000-4000-8000-000000000051",
+    "encounterId": "61000000-0000-4000-8000-000000000052",
+    "recipientType": "patient",
+    "methodCode": "Contoh sintetis",
+    "languageCode": "id",
+    "deliveredAt": "2026-11-29T02:00:00Z",
+    "understandingStatus": "acknowledged",
+    "educatorId": "61000000-0000-4000-8000-000000000053",
+    "version": 1,
+    "topicText": "Topik sintetis"
+  },
+  "meta": {
+    "traceId": "demo-procedure"
+  }
+}
+```
+
+### holistikRecordCounseling
+
+`POST /encounters/{id}/counseling` → 201. Izin: clinical.counseling.write. Actual preventive/promotive/nutrition advice, link valid goal/followup; no inpatient diet delivery, no auto NutritionOrder unless applicable.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Koordinasi Encounter lock, idempotency, audit/outbox atomik, after finished hanya authorized amendment/follow-up. If-Match kandidat, 409 baseline; 412/428 belum freeze.
+
+Trace Doc16/17/18/38/39 TR-06-06; C15/C16/C17 M02/M05/M12; FR-014/012/055/074; Procedure edukasi, NutritionOrder jika applicable; BPJS internal kecuali kontrak; PKP7#02 PKP2#02 PKP6#01/#02; EA safety/care; UAT-C06. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, retry tanpa duplikasi, state/version guard, rollback, preserve actual. Actual preventive/promotive/nutrition advice, link valid goal/followup; no inpatient diet delivery, no auto NutritionOrder unless applicable.
+
+Request example:
+```json
+{
+  "type": "preventive",
+  "needText": "Contoh sintetis",
+  "recommendationText": "Contoh sintetis",
+  "deliveredAt": "2026-11-29T02:00:00Z"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "61000000-0000-4000-8000-000000000054",
+    "encounterId": "61000000-0000-4000-8000-000000000055",
+    "type": "preventive",
+    "needText": "Contoh sintetis",
+    "recommendationText": "Contoh sintetis",
+    "deliveredAt": "2026-11-29T02:00:00Z",
+    "counselorId": "61000000-0000-4000-8000-000000000056",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-procedure"
+  }
+}
+```
+
+### holistikListEducationHistory
+
+`GET /encounters/{id}/education-history` → 200. Izin: clinical.read. History typed education/counseling, scope/role/purpose; actual versus planned distinct.
+
+Org/actor/practitioner dari sesi, privilege, same-org FK, purpose dan no-store. Read-only scoped. 
+
+Trace Doc16/17/18/38/39 TR-06-06; C15/C16/C17 M02/M05/M12; FR-014/012/055/074; Procedure edukasi, NutritionOrder jika applicable; BPJS internal kecuali kontrak; PKP7#02 PKP2#02 PKP6#01/#02; EA safety/care; UAT-C06. EP kandidat, evidence GAP. Acceptance belum diuji: scoped success, cross-tenant denied, scope dan masking benar. History typed education/counseling, scope/role/purpose; actual versus planned distinct.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": [
+    {
+      "kind": "education",
+      "record": {
+        "id": "61000000-0000-4000-8000-000000000057",
+        "encounterId": "61000000-0000-4000-8000-000000000058",
+        "recipientType": "patient",
+        "methodCode": "Contoh sintetis",
+        "languageCode": "id",
+        "deliveredAt": "2026-11-29T02:00:00Z",
+        "understandingStatus": "acknowledged",
+        "educatorId": "61000000-0000-4000-8000-000000000059",
+        "version": 1
+      }
+    }
+  ],
+  "meta": {
+    "traceId": "demo-procedure",
+    "nextCursor": null
+  }
+}
+```
+
+## Freeze blockers batch 2
+
+Consent record provisioning and category discriminator, consent/order lock and in-progress refusal, protocol/privilege, actual incident/correction workflow, P12 baseline DTO, inventory/billing transaction boundary and compensation, escalation transition enum and referral stage 07, evidence/teach-back and clinical approval. No implementation, no UAT.

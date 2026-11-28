@@ -388,3 +388,24 @@ Request: tanpa body. Response: `CorrectionView`.
 ## Batas freeze batch 2
 
 P11 tetap kandidat, conditional fields dan legal basis harus ditinjau. P15 belum dimasukkan. P03 appointment/non-self-pay belum berubah. DTO response, enum, patch allowlist, display credential, eligibility contract, evidence, maker-checker SOP, 409 vs 412/428 perlu freeze. Tidak ada implementasi atau eksekusi.
+
+
+## P11 procedure-specific extension (v0.5.1-draft)
+
+Procedure consent extension (Doc18/TR-06-05): for procedure category/purpose, require procedureOrderId, orderVersion, explanationId and exact template/scope/authority. Existing general-service request unchanged. For revoke, consentId, reason and If-Match required; verify existing procedure binding and coordinate order/consent lock. Refusal/revoke blocks prospective action; in-progress outcome follows safety SOP, do not erase actual. Explanation is not consent decision. How consentRecordId is provisioned before explanation and category discriminator need freeze. No generic override.
+
+Clinical counterpart: [Clinical extension](../../openapi/clinical-extension.json). Synthetic example:
+```json
+{
+  "patientId": "40000000-0000-4000-8000-000000000040",
+  "action": "accept",
+  "signerType": "patient",
+  "decisionAt": "2026-11-29T02:00:00Z",
+  "templateId": "40000000-0000-4000-8000-000000000041",
+  "purpose": "procedure",
+  "scope": "specific_order",
+  "procedureOrderId": "61000000-0000-4000-8000-000000000060",
+  "orderVersion": 1,
+  "explanationId": "61000000-0000-4000-8000-000000000061"
+}
+```
