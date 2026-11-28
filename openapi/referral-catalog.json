@@ -1,0 +1,358 @@
+{
+  "status": "draft",
+  "source": "Doc21",
+  "operations": [
+    {
+      "operationId": "holistikListReferralPartners",
+      "method": "GET",
+      "path": "/referral-partners",
+      "trace": "TR-07-01",
+      "permission": "referral.partner.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateReferralPartner",
+      "method": "POST",
+      "path": "/referral-partners",
+      "trace": "TR-07-01",
+      "permission": "referral.partner.manage",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikUpdateReferralPartner",
+      "method": "PATCH",
+      "path": "/referral-partners/{id}",
+      "trace": "TR-07-01",
+      "permission": "referral.partner.manage",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikVerifyReferralPartner",
+      "method": "POST",
+      "path": "/referral-partners/{id}/verify",
+      "trace": "TR-07-01",
+      "permission": "referral.partner.approve",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikActivateReferralPartner",
+      "method": "POST",
+      "path": "/referral-partners/{id}/activate",
+      "trace": "TR-07-01",
+      "permission": "referral.partner.approve",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSuspendReferralPartner",
+      "method": "POST",
+      "path": "/referral-partners/{id}/suspend",
+      "trace": "TR-07-01",
+      "permission": "referral.partner.approve",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreatePartnerCapability",
+      "method": "POST",
+      "path": "/referral-partners/{id}/capabilities",
+      "trace": "TR-07-01",
+      "permission": "referral.partner.manage",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreatePartnerAgreement",
+      "method": "POST",
+      "path": "/referral-partners/{id}/agreements",
+      "trace": "TR-07-01",
+      "permission": "referral.partner.manage",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikPublishPartnerAgreement",
+      "method": "POST",
+      "path": "/referral-partner-agreements/{id}/publish",
+      "trace": "TR-07-01",
+      "permission": "referral.partner.approve",
+      "status": "draft"
+    },
+    {
+      "operationId": "createReferral",
+      "method": "POST",
+      "path": "/referrals",
+      "trace": "TR-07-02",
+      "permission": "referral.create",
+      "status": "draft"
+    },
+    {
+      "operationId": "getReferral",
+      "method": "GET",
+      "path": "/referrals/{id}",
+      "trace": "TR-07-02",
+      "permission": "referral.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListEncounterReferrals",
+      "method": "GET",
+      "path": "/encounters/{id}/referrals",
+      "trace": "TR-07-02",
+      "permission": "referral.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikUpdateReferralDraft",
+      "method": "PATCH",
+      "path": "/referrals/{id}",
+      "trace": "TR-07-02",
+      "permission": "referral.create",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikIssueReferral",
+      "method": "POST",
+      "path": "/referrals/{id}/issue",
+      "trace": "TR-07-02",
+      "permission": "referral.issue",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordReferralCommunication",
+      "method": "POST",
+      "path": "/referrals/{id}/communications",
+      "trace": "TR-07-03",
+      "permission": "referral.communicate",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikTransitionReferral",
+      "method": "POST",
+      "path": "/referrals/{id}/transitions",
+      "trace": "TR-07-03",
+      "permission": "referral.manage",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReviseReferral",
+      "method": "POST",
+      "path": "/referrals/{id}/revisions",
+      "trace": "TR-07-02",
+      "permission": "referral.amend",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCloseReferral",
+      "method": "POST",
+      "path": "/referrals/{id}/close",
+      "trace": "TR-07-03",
+      "permission": "referral.close",
+      "status": "draft",
+      "relatedTrace": [
+        "TR-07-06"
+      ]
+    },
+    {
+      "operationId": "holistikCreateReferralCandidateSession",
+      "method": "POST",
+      "path": "/referrals/{id}/candidate-sessions",
+      "trace": "TR-07-02",
+      "permission": "referral.candidate.request",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetReferralCandidateSession",
+      "method": "GET",
+      "path": "/referrals/{id}/candidate-sessions/{sessionId}",
+      "trace": "TR-07-02",
+      "permission": "referral.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSubmitReferralCriteria",
+      "method": "POST",
+      "path": "/referral-candidate-sessions/{id}/criteria-responses",
+      "trace": "TR-07-02",
+      "permission": "referral.candidate.request",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListReferralCandidates",
+      "method": "GET",
+      "path": "/referral-candidate-sessions/{id}/candidates",
+      "trace": "TR-07-02",
+      "permission": "referral.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSelectReferralCandidate",
+      "method": "POST",
+      "path": "/referral-candidate-sessions/{id}/select",
+      "trace": "TR-07-02",
+      "permission": "referral.candidate.select",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikQueueReferralDelivery",
+      "method": "POST",
+      "path": "/referrals/{id}/deliveries",
+      "trace": "TR-07-07",
+      "permission": "integration.referral.send",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListReferralDeliveries",
+      "method": "GET",
+      "path": "/referrals/{id}/deliveries",
+      "trace": "TR-07-07",
+      "permission": "integration.referral.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateExternalExamRequest",
+      "method": "POST",
+      "path": "/referrals/{id}/exam-requests",
+      "trace": "TR-07-04",
+      "permission": "referral.exam.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikOrderExternalExam",
+      "method": "POST",
+      "path": "/external-exam-requests/{id}/order",
+      "trace": "TR-07-04",
+      "permission": "referral.exam.order",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListExternalExamRequests",
+      "method": "GET",
+      "path": "/referrals/{id}/exam-requests",
+      "trace": "TR-07-04",
+      "permission": "referral.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateClinicalFileUploadIntent",
+      "method": "POST",
+      "path": "/clinical/files/upload-intents",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikFinalizeClinicalFileUpload",
+      "method": "POST",
+      "path": "/clinical/files/{id}/finalize",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetClinicalFileStatus",
+      "method": "GET",
+      "path": "/clinical/files/{id}/status",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "recordExternalResultProposed",
+      "method": "POST",
+      "path": "/referrals/{id}/external-results",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikVerifyExternalResultIdentity",
+      "method": "POST",
+      "path": "/external-results/{id}/verify-identity",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.verify",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListExternalResults",
+      "method": "GET",
+      "path": "/referrals/{id}/external-results",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikAccessExternalResultDocument",
+      "method": "GET",
+      "path": "/external-results/{id}/document",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReviseExternalResult",
+      "method": "POST",
+      "path": "/external-results/{id}/revisions",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordExternalResultTranscription",
+      "method": "POST",
+      "path": "/external-results/{id}/transcriptions",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikVerifyExternalResultItem",
+      "method": "POST",
+      "path": "/external-result-items/{id}/verify",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.verify",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReviewExternalResult",
+      "method": "POST",
+      "path": "/external-results/{id}/reviews",
+      "trace": "TR-07-06",
+      "permission": "referral.external-result.review",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSignExternalResultReview",
+      "method": "POST",
+      "path": "/external-result-reviews/{id}/sign",
+      "trace": "TR-07-06",
+      "permission": "referral.external-result.review",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListExternalResultReviews",
+      "method": "GET",
+      "path": "/external-results/{id}/reviews",
+      "trace": "TR-07-06",
+      "permission": "referral.external-result.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordExternalResultAction",
+      "method": "POST",
+      "path": "/external-results/{id}/actions",
+      "trace": "TR-07-06",
+      "permission": "referral.external-result.review",
+      "status": "draft"
+    }
+  ],
+  "reuse": [
+    "createConsentActionProposed",
+    "holistikCreateEscalation",
+    "holistikCreateFollowup",
+    "completeOutpatientEncounter",
+    "P26 shared integration job retry — candidate, pending canonical integration contract",
+    "holistikCompleteFollowup",
+    "holistikUpdateEscalation",
+    "holistikSignClinicalSummary"
+  ],
+  "deferred": [
+    "Baseline DTO and external adapter/P26 freeze; shared file ownership/retention/scan; unsolicited C25; critical SLA; exact review/action signature and evidence schema; action persistence/event authority; late correction after referral closure; no-feedback SOP; full validator and UAT"
+  ]
+}

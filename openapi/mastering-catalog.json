@@ -1,0 +1,705 @@
+{
+  "version": "0.2.1-draft",
+  "new": 62,
+  "reuse": 7,
+  "unfrozen": 0,
+  "command": 0,
+  "acceptance": 275,
+  "operations": [
+    {
+      "method": "GET",
+      "path": "/organizations/current",
+      "operationId": "holistikGetOrganization",
+      "group": "org",
+      "source": "03",
+      "status": "reuse-sprint-01",
+      "responseDto": "existing",
+      "acceptance": 3
+    },
+    {
+      "method": "PATCH",
+      "path": "/organizations/current",
+      "operationId": "holistikPatchOrganization",
+      "group": "org",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/organizations/current/profile-versions/{id}/approve",
+      "operationId": "holistikApproveProfile",
+      "group": "org",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/facility-licenses",
+      "operationId": "holistikCreateLicense",
+      "group": "org",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "GET",
+      "path": "/locations",
+      "operationId": "holistikListLocations",
+      "group": "unit",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/locations",
+      "operationId": "holistikCreateLocation",
+      "group": "unit",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "PATCH",
+      "path": "/locations/{id}",
+      "operationId": "holistikPatchLocation",
+      "group": "unit",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "GET",
+      "path": "/service-units",
+      "operationId": "holistikListUnits",
+      "group": "unit",
+      "source": "03",
+      "status": "reuse-sprint-01",
+      "responseDto": "existing",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/service-units",
+      "operationId": "holistikCreateUnit",
+      "group": "unit",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "PATCH",
+      "path": "/service-units/{id}",
+      "operationId": "holistikPatchUnit",
+      "group": "unit",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "GET",
+      "path": "/me/contexts",
+      "operationId": "holistikListContexts",
+      "group": "iam",
+      "source": "03",
+      "status": "reuse-sprint-01",
+      "responseDto": "existing",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/session/context",
+      "operationId": "holistikSwitchContext",
+      "group": "iam",
+      "source": "03",
+      "status": "reuse-sprint-01",
+      "responseDto": "existing",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/users",
+      "operationId": "holistikCreateUser",
+      "group": "iam",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/role-assignments",
+      "operationId": "holistikAssignRole",
+      "group": "iam",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/role-assignments/{id}/approve",
+      "operationId": "holistikApproveRole",
+      "group": "iam",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/role-assignments/{id}/revoke",
+      "operationId": "holistikRevokeRole",
+      "group": "iam",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "GET",
+      "path": "/practitioners",
+      "operationId": "holistikListPractitioners",
+      "group": "staff",
+      "source": "03",
+      "status": "reuse-sprint-01",
+      "responseDto": "existing",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/practitioners",
+      "operationId": "holistikCreatePractitioner",
+      "group": "staff",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/staff-members",
+      "operationId": "holistikCreateStaffMember",
+      "group": "staff",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/practitioners/{id}/credentials",
+      "operationId": "holistikCreateCredential",
+      "group": "staff",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/credentials/{id}/verify",
+      "operationId": "holistikVerifyCredential",
+      "group": "staff",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/clinical-privileges",
+      "operationId": "holistikCreatePrivilege",
+      "group": "staff",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "GET",
+      "path": "/schedules",
+      "operationId": "holistikListSchedules",
+      "group": "schedule",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/operating-hours",
+      "operationId": "holistikCreateOperatingHours",
+      "group": "schedule",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/calendar-exceptions",
+      "operationId": "holistikCreateCalendarException",
+      "group": "schedule",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/practitioner-schedules",
+      "operationId": "holistikCreateSchedule",
+      "group": "schedule",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/practitioner-schedules/{id}/publish",
+      "operationId": "holistikPublishSchedule",
+      "group": "schedule",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/schedule-exceptions",
+      "operationId": "holistikCreateException",
+      "group": "schedule",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "GET",
+      "path": "/integration/deliveries",
+      "operationId": "holistikListDelivery",
+      "group": "delivery",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "blocked-reconciliation",
+      "acceptance": 3,
+      "freezeBlocker": "P25/P26 canonical delivery_item"
+    },
+    {
+      "method": "POST",
+      "path": "/integration/deliveries/{eventId}/retry",
+      "operationId": "holistikRetryDelivery",
+      "group": "delivery",
+      "source": "03",
+      "status": "draft-extension",
+      "responseDto": "blocked-reconciliation",
+      "acceptance": 4,
+      "freezeBlocker": "P25/P26 canonical delivery_item"
+    },
+    {
+      "method": "GET",
+      "path": "/service-catalog",
+      "operationId": "holistikListServiceCatalog",
+      "group": "service",
+      "source": "06",
+      "status": "reuse-sprint-01",
+      "responseDto": "existing",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/service-catalog",
+      "operationId": "holistikCreateService",
+      "group": "service",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "PATCH",
+      "path": "/service-catalog/{id}",
+      "operationId": "holistikPatchService",
+      "group": "service",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/service-catalog/{id}/activate",
+      "operationId": "holistikActivateService",
+      "group": "service",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/service-catalog/{id}/deactivate",
+      "operationId": "holistikDeactivateService",
+      "group": "service",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "GET",
+      "path": "/observation-types",
+      "operationId": "holistikListObservationTypes",
+      "group": "observation",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/observation-types",
+      "operationId": "holistikCreateObservationType",
+      "group": "observation",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/observation-types/{id}/activate",
+      "operationId": "holistikActivateObservationType",
+      "group": "observation",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "GET",
+      "path": "/terminology/releases",
+      "operationId": "holistikListTerminologyReleases",
+      "group": "terminology",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "GET",
+      "path": "/terminology/concepts",
+      "operationId": "holistikSearchConcepts",
+      "group": "terminology",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/terminology/validate",
+      "operationId": "holistikValidateConcept",
+      "group": "terminology",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "GET",
+      "path": "/terminology/mappings",
+      "operationId": "holistikListMappings",
+      "group": "terminology",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/terminology/mappings",
+      "operationId": "holistikCreateMapping",
+      "group": "terminology",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/terminology/mappings/{id}/validate",
+      "operationId": "holistikValidateMapping",
+      "group": "terminology",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/terminology/mappings/{id}/activate",
+      "operationId": "holistikActivateMapping",
+      "group": "terminology",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/terminology/mappings/{id}/retire",
+      "operationId": "holistikRetireMapping",
+      "group": "terminology",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/master-imports",
+      "operationId": "holistikCreateMasterImport",
+      "group": "import",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "GET",
+      "path": "/master-imports/{id}",
+      "operationId": "holistikGetMasterImport",
+      "group": "import",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "GET",
+      "path": "/master-imports/{id}/rows",
+      "operationId": "holistikListImportRows",
+      "group": "import",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/master-imports/{id}/validate",
+      "operationId": "holistikValidateImport",
+      "group": "import",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/master-imports/{id}/publish",
+      "operationId": "holistikPublishImport",
+      "group": "import",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "GET",
+      "path": "/drug-products",
+      "operationId": "holistikListDrugProducts",
+      "group": "drug",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/drug-products",
+      "operationId": "holistikCreateDrugProduct",
+      "group": "drug",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "PATCH",
+      "path": "/drug-products/{id}",
+      "operationId": "holistikPatchDrugProduct",
+      "group": "drug",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/drug-products/{id}/activate",
+      "operationId": "holistikActivateDrugProduct",
+      "group": "drug",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/drug-products/{id}/deactivate",
+      "operationId": "holistikDeactivateDrugProduct",
+      "group": "drug",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "GET",
+      "path": "/formularies",
+      "operationId": "holistikListFormularies",
+      "group": "formulary",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/formularies",
+      "operationId": "holistikCreateFormulary",
+      "group": "formulary",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/formularies/{id}/approve",
+      "operationId": "holistikApproveFormulary",
+      "group": "formulary",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/formularies/{id}/publish",
+      "operationId": "holistikPublishFormulary",
+      "group": "formulary",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "GET",
+      "path": "/payers",
+      "operationId": "holistikListPayers",
+      "group": "payer",
+      "source": "06",
+      "status": "reuse-sprint-01",
+      "responseDto": "existing",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/payers",
+      "operationId": "holistikCreatePayer",
+      "group": "payer",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/payers/{id}/activate",
+      "operationId": "holistikActivatePayer",
+      "group": "payer",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "POST",
+      "path": "/payer-contracts",
+      "operationId": "holistikCreatePayerContract",
+      "group": "payer",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/payer-contracts/{id}/publish",
+      "operationId": "holistikPublishPayerContract",
+      "group": "payer",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "GET",
+      "path": "/tariff-versions",
+      "operationId": "holistikListTariffs",
+      "group": "tariff",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    },
+    {
+      "method": "POST",
+      "path": "/tariff-versions",
+      "operationId": "holistikCreateTariff",
+      "group": "tariff",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 4
+    },
+    {
+      "method": "POST",
+      "path": "/tariff-versions/{id}/publish",
+      "operationId": "holistikPublishTariff",
+      "group": "tariff",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 5
+    },
+    {
+      "method": "GET",
+      "path": "/tariffs/resolve",
+      "operationId": "holistikResolveTariff",
+      "group": "tariff",
+      "source": "06",
+      "status": "draft-extension",
+      "responseDto": "proposed-review",
+      "acceptance": 3
+    }
+  ],
+  "proposedDto": 60,
+  "blocked": 2,
+  "proposedCommand": 14
+}

@@ -1,0 +1,243 @@
+{
+  "status": "draft",
+  "source": "Doc12",
+  "operations": [
+    {
+      "operationId": "holistikListAppointmentSlots",
+      "method": "GET",
+      "path": "/appointment-slots",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.read"
+    },
+    {
+      "operationId": "holistikCreateAppointment",
+      "method": "POST",
+      "path": "/appointments",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.create"
+    },
+    {
+      "operationId": "holistikGetAppointment",
+      "method": "GET",
+      "path": "/appointments/{id}",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.read"
+    },
+    {
+      "operationId": "holistikRescheduleAppointment",
+      "method": "POST",
+      "path": "/appointments/{id}/reschedule",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.update"
+    },
+    {
+      "operationId": "holistikCancelAppointment",
+      "method": "POST",
+      "path": "/appointments/{id}/cancel",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.cancel"
+    },
+    {
+      "operationId": "holistikMarkAppointmentNoShow",
+      "method": "POST",
+      "path": "/appointments/{id}/no-show",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.update"
+    },
+    {
+      "operationId": "holistikCallQueue",
+      "method": "POST",
+      "path": "/queue-tickets/{id}/call",
+      "trace": "TR-04-04",
+      "status": "draft",
+      "permission": "queue.manage"
+    },
+    {
+      "operationId": "holistikDelayQueue",
+      "method": "POST",
+      "path": "/queue-tickets/{id}/delay",
+      "trace": "TR-04-04",
+      "status": "draft",
+      "permission": "queue.manage"
+    },
+    {
+      "operationId": "holistikRecallQueue",
+      "method": "POST",
+      "path": "/queue-tickets/{id}/recall",
+      "trace": "TR-04-04",
+      "status": "draft",
+      "permission": "queue.manage"
+    },
+    {
+      "operationId": "holistikMarkQueueNoShow",
+      "method": "POST",
+      "path": "/queue-tickets/{id}/no-show",
+      "trace": "TR-04-04",
+      "status": "draft",
+      "permission": "queue.manage"
+    },
+    {
+      "operationId": "holistikGetRegistration",
+      "method": "GET",
+      "path": "/registrations/{id}",
+      "trace": "TR-04-02",
+      "status": "draft",
+      "permission": "registration.read"
+    },
+    {
+      "operationId": "holistikListEncounterWorklist",
+      "method": "GET",
+      "path": "/encounters",
+      "trace": "TR-04-02",
+      "status": "draft",
+      "permission": "encounter.read"
+    },
+    {
+      "operationId": "holistikStartEncounter",
+      "method": "POST",
+      "path": "/encounters/{id}/start",
+      "trace": "TR-04-02",
+      "status": "draft",
+      "permission": "encounter.start"
+    },
+    {
+      "operationId": "holistikCreateUnitVisit",
+      "method": "POST",
+      "path": "/encounters/{id}/unit-visits",
+      "trace": "TR-04-02",
+      "status": "draft",
+      "permission": "encounter.transfer"
+    },
+    {
+      "operationId": "holistikRecordInitialScreening",
+      "method": "POST",
+      "path": "/registrations/{id}/initial-screenings",
+      "trace": "TR-04-03",
+      "status": "draft",
+      "permission": "screening.write"
+    },
+    {
+      "operationId": "holistikGetQueueDisplay",
+      "method": "GET",
+      "path": "/queue-display",
+      "trace": "TR-04-04",
+      "status": "draft",
+      "permission": "display scoped credential"
+    },
+    {
+      "operationId": "holistikGetCoverage",
+      "method": "GET",
+      "path": "/registrations/{id}/coverage",
+      "trace": "TR-04-05",
+      "status": "draft",
+      "permission": "coverage.read"
+    },
+    {
+      "operationId": "holistikRequestEligibility",
+      "method": "POST",
+      "path": "/registrations/{id}/coverage/verifications",
+      "trace": "TR-04-05",
+      "status": "draft",
+      "permission": "coverage.verify"
+    },
+    {
+      "operationId": "holistikGetEligibility",
+      "method": "GET",
+      "path": "/registrations/{id}/coverage/verifications/{checkId}",
+      "trace": "TR-04-05",
+      "status": "draft",
+      "permission": "coverage.read"
+    },
+    {
+      "operationId": "holistikChangeCoverage",
+      "method": "POST",
+      "path": "/registrations/{id}/coverage/change",
+      "trace": "TR-04-05",
+      "status": "draft",
+      "permission": "coverage.manage"
+    },
+    {
+      "operationId": "holistikListConsentTemplates",
+      "method": "GET",
+      "path": "/consent-templates",
+      "trace": "TR-04-06",
+      "status": "draft",
+      "permission": "consent.read"
+    },
+    {
+      "operationId": "holistikRecordRightsCommunication",
+      "method": "POST",
+      "path": "/registrations/{id}/rights-communications",
+      "trace": "TR-04-06",
+      "status": "draft",
+      "permission": "rights.write"
+    },
+    {
+      "operationId": "createConsentActionProposed",
+      "method": "POST",
+      "path": "/consents/actions",
+      "trace": "TR-04-06",
+      "status": "draft",
+      "permission": "clinical.consent.write",
+      "relatedTrace": [
+        "TR-06-05"
+      ],
+      "relatedSource": "Doc18"
+    },
+    {
+      "operationId": "holistikListPatientConsents",
+      "method": "GET",
+      "path": "/patients/{id}/consents",
+      "trace": "TR-04-06",
+      "status": "draft",
+      "permission": "consent.read"
+    },
+    {
+      "operationId": "holistikPreviewRegistrationCancellation",
+      "method": "GET",
+      "path": "/registrations/{id}/cancellation-impact",
+      "trace": "TR-04-07",
+      "status": "draft",
+      "permission": "registration.cancel"
+    },
+    {
+      "operationId": "holistikRequestRegistrationCorrection",
+      "method": "POST",
+      "path": "/registrations/{id}/corrections",
+      "trace": "TR-04-07",
+      "status": "draft",
+      "permission": "registration.correct"
+    },
+    {
+      "operationId": "holistikApproveRegistrationCorrection",
+      "method": "POST",
+      "path": "/registration-corrections/{id}/approve",
+      "trace": "TR-04-07",
+      "status": "draft",
+      "permission": "registration.approve"
+    },
+    {
+      "operationId": "holistikApplyRegistrationCorrection",
+      "method": "POST",
+      "path": "/registration-corrections/{id}/apply",
+      "trace": "TR-04-07",
+      "status": "draft",
+      "permission": "registration.correct"
+    }
+  ],
+  "reuse": [
+    "createRegistration",
+    "holistikListQueueTickets",
+    "holistikGetEncounter",
+    "completeOutpatientEncounter — canonical openapi/clinical-extension.json"
+  ],
+  "deferred": [
+    "P03 appointment/non-self-pay DTO reconciliation"
+  ]
+}

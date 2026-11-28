@@ -1,0 +1,356 @@
+{
+  "status": "draft",
+  "source": "Doc18",
+  "operations": [
+    {
+      "operationId": "createClinicalNote",
+      "method": "POST",
+      "path": "/clinical/notes",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikUpdateClinicalNote",
+      "method": "PATCH",
+      "path": "/clinical/notes/{id}",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetClinicalNote",
+      "method": "GET",
+      "path": "/clinical/notes/{id}",
+      "trace": "TR-06-01",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListClinicalNotes",
+      "method": "GET",
+      "path": "/encounters/{id}/notes",
+      "trace": "TR-06-01",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "recordDiagnosis",
+      "method": "POST",
+      "path": "/clinical/diagnoses",
+      "trace": "TR-06-02",
+      "permission": "clinical.diagnosis.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReviseDiagnosis",
+      "method": "POST",
+      "path": "/clinical/diagnoses/{id}/revisions",
+      "trace": "TR-06-02",
+      "permission": "clinical.diagnosis.amend",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSetPrimaryDiagnosis",
+      "method": "POST",
+      "path": "/encounters/{id}/diagnoses/set-primary",
+      "trace": "TR-06-02",
+      "permission": "clinical.diagnosis.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListDiagnoses",
+      "method": "GET",
+      "path": "/encounters/{id}/diagnoses",
+      "trace": "TR-06-02",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "signClinicalNote",
+      "method": "POST",
+      "path": "/clinical/notes/{id}/sign",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.sign",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetSignatureIntent",
+      "method": "GET",
+      "path": "/clinical/signature-intents/{id}",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "addClinicalAddendum",
+      "method": "POST",
+      "path": "/clinical/notes/{id}/addenda",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.amend",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSignClinicalAddendum",
+      "method": "POST",
+      "path": "/clinical/note-addenda/{id}/sign",
+      "trace": "TR-06-01",
+      "permission": "clinical.note.sign",
+      "status": "draft"
+    },
+    {
+      "operationId": "createCarePlan",
+      "method": "POST",
+      "path": "/clinical/care-plans",
+      "trace": "TR-06-03",
+      "permission": "careplan.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikActivateCarePlan",
+      "method": "POST",
+      "path": "/clinical/care-plans/{id}/activate",
+      "trace": "TR-06-03",
+      "permission": "careplan.approve",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReviseCarePlan",
+      "method": "POST",
+      "path": "/clinical/care-plans/{id}/revisions",
+      "trace": "TR-06-03",
+      "permission": "careplan.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCompleteCareActivity",
+      "method": "POST",
+      "path": "/care-activities/{id}/complete",
+      "trace": "TR-06-03",
+      "permission": "careplan.perform",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikEvaluateCarePlan",
+      "method": "POST",
+      "path": "/clinical/care-plans/{id}/evaluations",
+      "trace": "TR-06-03",
+      "permission": "careplan.evaluate",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListCarePlans",
+      "method": "GET",
+      "path": "/encounters/{id}/care-plans",
+      "trace": "TR-06-03",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateProcedureOrder",
+      "method": "POST",
+      "path": "/clinical/procedures/orders",
+      "trace": "TR-06-04",
+      "permission": "procedure.order",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSignProcedureOrder",
+      "method": "POST",
+      "path": "/procedures/{id}/order",
+      "trace": "TR-06-04",
+      "permission": "procedure.order.sign",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikAcceptProcedureOrder",
+      "method": "POST",
+      "path": "/procedures/{id}/accept",
+      "trace": "TR-06-04",
+      "permission": "procedure.perform",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCancelProcedureOrder",
+      "method": "POST",
+      "path": "/procedures/{id}/cancel",
+      "trace": "TR-06-04",
+      "permission": "procedure.order",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordProcedureConsentExplanation",
+      "method": "POST",
+      "path": "/procedures/{id}/consent-explanations",
+      "trace": "TR-06-05",
+      "permission": "clinical.consent.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikStartProcedure",
+      "method": "POST",
+      "path": "/procedures/{id}/start",
+      "trace": "TR-06-04",
+      "permission": "procedure.perform",
+      "status": "draft"
+    },
+    {
+      "operationId": "recordPerformedProcedureProposed",
+      "method": "POST",
+      "path": "/procedures/{id}/perform",
+      "trace": "TR-06-04",
+      "permission": "procedure.perform",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListProcedures",
+      "method": "GET",
+      "path": "/encounters/{id}/procedures",
+      "trace": "TR-06-04",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateEscalation",
+      "method": "POST",
+      "path": "/encounters/{id}/escalations",
+      "trace": "TR-06-06",
+      "permission": "clinical.escalate",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikUpdateEscalation",
+      "method": "POST",
+      "path": "/clinical/escalations/{id}/transitions",
+      "trace": "TR-06-06",
+      "permission": "clinical.escalate",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordEducation",
+      "method": "POST",
+      "path": "/encounters/{id}/educations",
+      "trace": "TR-06-06",
+      "permission": "clinical.education.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordCounseling",
+      "method": "POST",
+      "path": "/encounters/{id}/counseling",
+      "trace": "TR-06-06",
+      "permission": "clinical.counseling.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListEducationHistory",
+      "method": "GET",
+      "path": "/encounters/{id}/education-history",
+      "trace": "TR-06-06",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikPreviewClinicalSummary",
+      "method": "POST",
+      "path": "/encounters/{id}/summaries/preview",
+      "trace": "TR-06-07",
+      "permission": "clinical.summary.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateClinicalSummary",
+      "method": "POST",
+      "path": "/encounters/{id}/summaries",
+      "trace": "TR-06-07",
+      "permission": "clinical.summary.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSignClinicalSummary",
+      "method": "POST",
+      "path": "/clinical/summaries/{id}/sign",
+      "trace": "TR-06-07",
+      "permission": "clinical.summary.sign",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikAmendClinicalSummary",
+      "method": "POST",
+      "path": "/clinical/summaries/{id}/amendments",
+      "trace": "TR-06-07",
+      "permission": "clinical.summary.amend",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListClinicalSummaries",
+      "method": "GET",
+      "path": "/encounters/{id}/summaries",
+      "trace": "TR-06-07",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateMedicalCertificate",
+      "method": "POST",
+      "path": "/encounters/{id}/certificates",
+      "trace": "TR-06-07",
+      "permission": "clinical.certificate.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikIssueMedicalCertificate",
+      "method": "POST",
+      "path": "/clinical/certificates/{id}/issue",
+      "trace": "TR-06-07",
+      "permission": "clinical.certificate.issue",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRevokeMedicalCertificate",
+      "method": "POST",
+      "path": "/clinical/certificates/{id}/revoke",
+      "trace": "TR-06-07",
+      "permission": "clinical.certificate.issue",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateFollowup",
+      "method": "POST",
+      "path": "/encounters/{id}/followups",
+      "trace": "TR-06-07",
+      "permission": "clinical.followup.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCompleteFollowup",
+      "method": "POST",
+      "path": "/clinical/followups/{id}/complete",
+      "trace": "TR-06-07",
+      "permission": "clinical.followup.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikPreviewEncounterClosure",
+      "method": "GET",
+      "path": "/encounters/{id}/closure-check",
+      "trace": "TR-06-08",
+      "permission": "encounter.complete",
+      "status": "draft"
+    },
+    {
+      "operationId": "completeOutpatientEncounter",
+      "method": "POST",
+      "path": "/encounters/{id}/complete",
+      "trace": "TR-06-08",
+      "permission": "encounter.complete",
+      "status": "draft"
+    }
+  ],
+  "deferred": [
+    "Baseline DTO reconciliation; P11 provisioning; actual incident/correction; certificate signature acquisition; summary snapshot and closure rule policy; referral/result followup dependencies stage 07; clinical freeze"
+  ],
+  "reuse": [
+    "createConsentActionProposed — canonical openapi/visit-extension.json"
+  ]
+}

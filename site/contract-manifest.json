@@ -1,0 +1,50 @@
+[
+  {
+    "id": "sprint-01",
+    "label": "Fondasi & pendaftaran",
+    "openapi": "openapi/sprint-01.json",
+    "postman": "postman/sprint-01.postman_collection.json"
+  },
+  {
+    "id": "mastering-extension",
+    "label": "Mastering",
+    "openapi": "openapi/mastering-extension.json",
+    "postman": "postman/mastering-extension.postman_collection.json"
+  },
+  {
+    "id": "patient-extension",
+    "label": "Patient & MPI",
+    "openapi": "openapi/patient-extension.json",
+    "postman": "postman/patient-extension.postman_collection.json"
+  },
+  {
+    "id": "visit-extension",
+    "label": "Kunjungan & operasional poli",
+    "openapi": "openapi/visit-extension.json",
+    "postman": "postman/visit-extension.postman_collection.json"
+  },
+  {
+    "id": "assessment-extension",
+    "label": "Asesmen",
+    "openapi": "openapi/assessment-extension.json",
+    "postman": "postman/assessment-extension.postman_collection.json"
+  },
+  {
+    "id": "clinical-extension",
+    "label": "Dokumentasi klinis",
+    "openapi": "openapi/clinical-extension.json",
+    "postman": "postman/clinical-extension.postman_collection.json"
+  },
+  {
+    "id": "referral-extension",
+    "label": "Rujukan & hasil eksternal",
+    "openapi": "openapi/referral-extension.json",
+    "postman": "postman/referral-extension.postman_collection.json"
+  },
+  {
+    "id": "pharmacy-extension",
+    "label": "Resep & Farmasi",
+    "openapi": "openapi/pharmacy-extension.json",
+    "postman": "postman/pharmacy-extension.postman_collection.json"
+  }
+]
