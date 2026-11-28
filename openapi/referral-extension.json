@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HOLISTIK — Referral extension",
-    "version": "0.12.0-draft",
-    "description": "Doc21 TR-07-01/02/03/07: network, clinical referral, candidate orchestration and delivery. External exam/P14 and review next. No external endpoint assumption, all adapter profiles gated."
+    "version": "0.13.0-draft",
+    "description": "Doc21 TR-07-01–05/07: network, clinical referral, candidate/delivery, external exam, private file facade and P14 ingestion. Clinical review/action next. No LIS/RIS/PACS, no external endpoint assumption."
   },
   "servers": [
     {
@@ -6307,6 +6307,2965 @@
           }
         }
       }
+    },
+    "/referrals/{id}/exam-requests": {
+      "post": {
+        "operationId": "holistikCreateExternalExamRequest",
+        "summary": "holistikCreateExternalExamRequest",
+        "description": "Izin: referral.exam.write. Referral type external_exam only; actual provider, scope and approved capability; itemCode unique in request, category and terminology validated. Draft is not internal test, specimen, analyzer or charge.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.\n\nTrace Doc19/20/21/38/39 TR-07-04; C18/C25 M05; FR-014/016/035; ServiceRequest external exam per profile; Specimen only separate real workflow; BPJS not internal claim; PKP13#06 conditional, PKP14 internal N/A; EA external diagnostics; UAT-R04. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Referral type external_exam only; actual provider, scope and approved capability; itemCode unique in request, category and terminology validated. Draft is not internal test, specimen, analyzer or charge.",
+        "tags": [
+          "TR-07-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-04",
+        "x-permission": "referral.exam.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Candidate target aggregate version; 409 baseline, 412/428 pending freeze.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "examCategory": {
+                    "type": "string",
+                    "enum": [
+                      "laboratory",
+                      "radiology",
+                      "other"
+                    ]
+                  },
+                  "clinicalQuestion": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "priorityCode": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "targetPartnerId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ExamItemInput"
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "examCategory",
+                  "clinicalQuestion",
+                  "priorityCode",
+                  "targetPartnerId",
+                  "items"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "examCategory": "laboratory",
+                "clinicalQuestion": "Contoh sintetis",
+                "priorityCode": "routine",
+                "targetPartnerId": "65000000-0000-4000-8000-000000000001",
+                "items": [
+                  {
+                    "itemCode": "DEMO-EXAM",
+                    "requestDisplay": "Pemeriksaan luar sintetis"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExamRequestView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "65000000-0000-4000-8000-000000000002",
+                    "referralId": "65000000-0000-4000-8000-000000000003",
+                    "examCategory": "laboratory",
+                    "clinicalQuestion": "Contoh sintetis",
+                    "priorityCode": "routine",
+                    "targetPartnerId": "65000000-0000-4000-8000-000000000004",
+                    "items": [
+                      {
+                        "id": "65000000-0000-4000-8000-000000000006",
+                        "itemCode": "DEMO-EXAM",
+                        "requestDisplay": "Pemeriksaan luar sintetis",
+                        "itemStatus": "requested"
+                      }
+                    ],
+                    "requestedBy": "65000000-0000-4000-8000-000000000005",
+                    "authoredAt": "2026-11-29T02:00:00Z",
+                    "requestStatus": "draft",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-external-result"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "EXAM_CONTEXT_INVALID",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "holistikListExternalExamRequests",
+        "summary": "holistikListExternalExamRequests",
+        "description": "Izin: referral.read. Read scoped request and item statuses; order != result_received != reviewed.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-04; C18/C25 M05; FR-014/016/035; ServiceRequest external exam per profile; Specimen only separate real workflow; BPJS not internal claim; PKP13#06 conditional, PKP14 internal N/A; EA external diagnostics; UAT-R04. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, scope/masking/no public access. Read scoped request and item statuses; order != result_received != reviewed.",
+        "tags": [
+          "TR-07-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-04",
+        "x-permission": "referral.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ExamRequestView"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "65000000-0000-4000-8000-000000000013",
+                      "referralId": "65000000-0000-4000-8000-000000000014",
+                      "examCategory": "laboratory",
+                      "clinicalQuestion": "Contoh sintetis",
+                      "priorityCode": "routine",
+                      "targetPartnerId": "65000000-0000-4000-8000-000000000015",
+                      "items": [],
+                      "requestedBy": "65000000-0000-4000-8000-000000000016",
+                      "authoredAt": "2026-11-29T02:00:00Z",
+                      "requestStatus": "draft",
+                      "version": 1
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-external-result",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external-exam-requests/{id}/order": {
+      "post": {
+        "operationId": "holistikOrderExternalExam",
+        "summary": "holistikOrderExternalExam",
+        "description": "Izin: referral.exam.order. Sign exact request version by authorized clinician; approved provider/mapping and referral context. No claim of performed, no specimen collection or internal test; delivery uses approved adapter only.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.\n\nTrace Doc19/20/21/38/39 TR-07-04; C18/C25 M05; FR-014/016/035; ServiceRequest external exam per profile; Specimen only separate real workflow; BPJS not internal claim; PKP13#06 conditional, PKP14 internal N/A; EA external diagnostics; UAT-R04. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Sign exact request version by authorized clinician; approved provider/mapping and referral context. No claim of performed, no specimen collection or internal test; delivery uses approved adapter only.",
+        "tags": [
+          "TR-07-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-04",
+        "x-permission": "referral.exam.order",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Candidate target aggregate version; 409 baseline, 412/428 pending freeze.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExamRequestView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "65000000-0000-4000-8000-000000000007",
+                    "referralId": "65000000-0000-4000-8000-000000000008",
+                    "examCategory": "laboratory",
+                    "clinicalQuestion": "Contoh sintetis",
+                    "priorityCode": "routine",
+                    "targetPartnerId": "65000000-0000-4000-8000-000000000009",
+                    "items": [
+                      {
+                        "id": "65000000-0000-4000-8000-000000000012",
+                        "itemCode": "DEMO-EXAM",
+                        "requestDisplay": "Pemeriksaan luar sintetis",
+                        "itemStatus": "requested"
+                      }
+                    ],
+                    "requestedBy": "65000000-0000-4000-8000-000000000010",
+                    "authoredAt": "2026-11-29T02:00:00Z",
+                    "requestStatus": "ordered",
+                    "version": 1,
+                    "signatureId": "65000000-0000-4000-8000-000000000011"
+                  },
+                  "meta": {
+                    "traceId": "demo-external-result"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "EXAM_ORDER_STATE_INVALID",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clinical/files/upload-intents": {
+      "post": {
+        "operationId": "holistikCreateClinicalFileUploadIntent",
+        "summary": "holistikCreateClinicalFileUploadIntent",
+        "description": "Izin: referral.external-result.write. Shared file service facade candidate, not separate registry. Bind organization, actor, referral, purpose, size and expiry. Private staging, allowlisted media and max size per approved config, one upload token, no arbitrary object path or URL. Claimed checksum is not trusted until server computes bytes. No PHI or token logging.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.\n\nTrace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Shared file service facade candidate, not separate registry. Bind organization, actor, referral, purpose, size and expiry. Private staging, allowlisted media and max size per approved config, one upload token, no arbitrary object path or URL. Claimed checksum is not trusted until server computes bytes. No PHI or token logging.",
+        "tags": [
+          "TR-07-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-05",
+        "x-permission": "referral.external-result.write",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "mediaType": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "byteSize": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "sha256": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}$"
+                  },
+                  "purpose": {
+                    "type": "string",
+                    "enum": [
+                      "external_result"
+                    ]
+                  },
+                  "referralId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "mediaType",
+                  "byteSize",
+                  "sha256",
+                  "purpose",
+                  "referralId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "mediaType": "application/pdf",
+                "byteSize": 12345,
+                "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+                "purpose": "external_result",
+                "referralId": "65000000-0000-4000-8000-000000000017"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ClinicalFileUploadIntent"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "65000000-0000-4000-8000-000000000018",
+                    "uploadUrl": "https://example.invalid/private-demo-token",
+                    "expiresAt": "2026-11-29T02:05:00Z",
+                    "requiredHeaders": {},
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-external-result"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UPLOAD_CONTEXT_INVALID",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FILE_NOT_CLEAN_OR_INVALID",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clinical/files/{id}/finalize": {
+      "post": {
+        "operationId": "holistikFinalizeClinicalFileUpload",
+        "summary": "holistikFinalizeClinicalFileUpload",
+        "description": "Izin: referral.external-result.write. Verify object ownership/expiry, actual byte size, MIME signature, server checksum and upload state; queue durable scan, no public URL. 202 pending not clean; failed/mismatch quarantine and deny reads. Retry returns same result, not duplicate scan.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.\n\nTrace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Verify object ownership/expiry, actual byte size, MIME signature, server checksum and upload state; queue durable scan, no public URL. 202 pending not clean; failed/mismatch quarantine and deny reads. Retry returns same result, not duplicate scan.",
+        "tags": [
+          "TR-07-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-05",
+        "x-permission": "referral.external-result.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Candidate target aggregate version; 409 baseline, 412/428 pending freeze.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Queued scan, not clean",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ClinicalFileStatus"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "65000000-0000-4000-8000-000000000019",
+                    "referralId": "65000000-0000-4000-8000-000000000020",
+                    "purpose": "external_result",
+                    "uploadStatus": "finalized",
+                    "scanStatus": "pending",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-external-result"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FILE_HASH_OR_STATE_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FILE_NOT_CLEAN_OR_INVALID",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/clinical/files/{id}/status": {
+      "get": {
+        "operationId": "holistikGetClinicalFileStatus",
+        "summary": "holistikGetClinicalFileStatus",
+        "description": "Izin: referral.external-result.read. Authorized scoped metadata only; no raw file bytes/token. Pending/rejected cannot be used as clean artifact; scan status server only.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, scope/masking/no public access. Authorized scoped metadata only; no raw file bytes/token. Pending/rejected cannot be used as clean artifact; scan status server only.",
+        "tags": [
+          "TR-07-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-05",
+        "x-permission": "referral.external-result.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ClinicalFileStatus"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "65000000-0000-4000-8000-000000000021",
+                    "referralId": "65000000-0000-4000-8000-000000000022",
+                    "purpose": "external_result",
+                    "uploadStatus": "awaiting_upload",
+                    "scanStatus": "pending",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-external-result"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FILE_NOT_CLEAN_OR_INVALID",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/referrals/{id}/external-results": {
+      "post": {
+        "operationId": "recordExternalResultProposed",
+        "summary": "recordExternalResultProposed",
+        "description": "Izin: referral.external-result.write. P14 baseline candidate ID retained. At least finalized private file or authorized verified remote reference; remoteResourceReference/sourceSystem verified from authenticated adapter context, not arbitrary FE URL or provider assertion. File belongs to org/referral/purpose, actual checksum from registry; clean file required for verified chart, scan pending/rejected stays restricted. Derive patient from referral but never attach result to chart until identity verified. Reliable issuer/report/version/hash dedupe; same version different hash conflict, hash alone not identity. Critical positive triggers urgent restricted safety task even if identity uncertain, no wrong-chart alert. Returns received/quarantined metadata; not reviewed.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.\n\nTrace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. P14 baseline candidate ID retained. At least finalized private file or authorized verified remote reference; remoteResourceReference/sourceSystem verified from authenticated adapter context, not arbitrary FE URL or provider assertion. File belongs to org/referral/purpose, actual checksum from registry; clean file required for verified chart, scan pending/rejected stays restricted. Derive patient from referral but never attach result to chart until identity verified. Reliable issuer/report/version/hash dedupe; same version different hash conflict, hash alone not identity. Critical positive triggers urgent restricted safety task even if identity uncertain, no wrong-chart alert. Returns received/quarantined metadata; not reviewed.",
+        "tags": [
+          "TR-07-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-05",
+        "x-permission": "referral.external-result.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Candidate target aggregate version; 409 baseline, 412/428 pending freeze.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalResultCreate"
+              },
+              "example": {
+                "resultType": "laboratory",
+                "sourceSystem": "manual_upload",
+                "issuedByOrganizationText": "Mitra sintetis",
+                "reportedCriticalFlag": "unknown",
+                "fileId": "65000000-0000-4000-8000-000000000025",
+                "externalReportIdentifier": "DEMO-REPORT-01",
+                "remoteVersion": "v1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExternalResultQuarantineView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "65000000-0000-4000-8000-000000000023",
+                    "referralId": "65000000-0000-4000-8000-000000000024",
+                    "revisionNo": 1,
+                    "ingestStatus": "received",
+                    "reviewStatus": "pending",
+                    "scanStatus": "pending",
+                    "receivedAt": "2026-11-29T02:00:00Z",
+                    "reportedCriticalFlag": "unknown",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-external-result"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "REPORT_VERSION_HASH_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "holistikListExternalResults",
+        "summary": "holistikListExternalResults",
+        "description": "Izin: referral.external-result.read. Chart exposes verified records only; restricted triage role may see minimal preverification metadata, never wrong patient's clinical content. Ingest/review/scan status distinct, safe masking.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, scope/masking/no public access. Chart exposes verified records only; restricted triage role may see minimal preverification metadata, never wrong patient's clinical content. Ingest/review/scan status distinct, safe masking.",
+        "tags": [
+          "TR-07-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-05",
+        "x-permission": "referral.external-result.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ExternalResultRestrictedView"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "65000000-0000-4000-8000-000000000034",
+                      "referralId": "65000000-0000-4000-8000-000000000035",
+                      "revisionNo": 1,
+                      "ingestStatus": "received",
+                      "reviewStatus": "pending",
+                      "scanStatus": "pending",
+                      "receivedAt": "2026-11-29T02:00:00Z",
+                      "reportedCriticalFlag": "positive",
+                      "version": 1
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-external-result",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external-results/{id}/verify-identity": {
+      "post": {
+        "operationId": "holistikVerifyExternalResultIdentity",
+        "summary": "holistikVerifyExternalResultIdentity",
+        "description": "Izin: referral.external-result.verify. Authorized reviewer and exact current revision; validate source identity and referral/request correlation, clean scan or trusted adapter evidence. No name-only match. Match -> identity_verified; uncertain -> quarantined; mismatch -> rejected/quarantined per SOP. Keep audit and restrict wrong-patient data. Critical escalation remains owned; not clinical review.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.\n\nTrace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Authorized reviewer and exact current revision; validate source identity and referral/request correlation, clean scan or trusted adapter evidence. No name-only match. Match -> identity_verified; uncertain -> quarantined; mismatch -> rejected/quarantined per SOP. Keep audit and restrict wrong-patient data. Critical escalation remains owned; not clinical review.",
+        "tags": [
+          "TR-07-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-05",
+        "x-permission": "referral.external-result.verify",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Candidate target aggregate version; 409 baseline, 412/428 pending freeze.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "matchEvidenceRef": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "match",
+                      "uncertain",
+                      "mismatch"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "matchEvidenceRef",
+                  "decision",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "matchEvidenceRef": "65000000-0000-4000-8000-000000000026",
+                "decision": "match",
+                "reason": "Bukti sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExternalResultRestrictedView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "65000000-0000-4000-8000-000000000029",
+                    "referralId": "65000000-0000-4000-8000-000000000030",
+                    "sourceEncounterId": "65000000-0000-4000-8000-000000000031",
+                    "patientId": "65000000-0000-4000-8000-000000000032",
+                    "resultType": "laboratory",
+                    "sourceSystem": "manual_upload",
+                    "issuedByOrganizationText": "Mitra sintetis",
+                    "reportedCriticalFlag": "unknown",
+                    "revisionNo": 1,
+                    "ingestStatus": "identity_verified",
+                    "reviewStatus": "pending",
+                    "scanStatus": "clean",
+                    "receivedAt": "2026-11-29T02:00:00Z",
+                    "version": 1,
+                    "fileId": "65000000-0000-4000-8000-000000000033"
+                  },
+                  "meta": {
+                    "traceId": "demo-external-result"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RESULT_IDENTITY_OR_SCAN_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external-results/{id}/document": {
+      "get": {
+        "operationId": "holistikAccessExternalResultDocument",
+        "summary": "holistikAccessExternalResultDocument",
+        "description": "Izin: referral.external-result.read. Identity verified and clean current file, scoped purpose/authorization, audit actual access; short-lived private URL only. Remote-only record uses approved reference retrieval path, not arbitrary URL fetch. Quarantine review requires separate restricted workflow; no public link.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, scope/masking/no public access. Identity verified and clean current file, scoped purpose/authorization, audit actual access; short-lived private URL only. Remote-only record uses approved reference retrieval path, not arbitrary URL fetch. Quarantine review requires separate restricted workflow; no public link.",
+        "tags": [
+          "TR-07-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-05",
+        "x-permission": "referral.external-result.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "revisionNo",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExternalDocumentAccess"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "fileId": "65000000-0000-4000-8000-000000000036",
+                    "revisionNo": 1,
+                    "accessUrl": "https://example.invalid/private-demo-token",
+                    "expiresAt": "2026-11-29T02:05:00Z"
+                  },
+                  "meta": {
+                    "traceId": "demo-external-result"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DOCUMENT_NOT_ACCESSIBLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external-results/{id}/revisions": {
+      "post": {
+        "operationId": "holistikReviseExternalResult",
+        "summary": "holistikReviseExternalResult",
+        "description": "Izin: referral.external-result.write. New immutable source version, correctionReason and trusted evidence; no patient/referral swap, reliable source report version conflict guard. Reset current identity verification and review pending; prior signed review retained, not current evidence. Route critical flag urgently; old file immutable. Re-review current revision; no reopen of finished Encounter.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.\n\nTrace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. New immutable source version, correctionReason and trusted evidence; no patient/referral swap, reliable source report version conflict guard. Reset current identity verification and review pending; prior signed review retained, not current evidence. Route critical flag urgently; old file immutable. Re-review current revision; no reopen of finished Encounter.",
+        "tags": [
+          "TR-07-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-05",
+        "x-permission": "referral.external-result.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Candidate target aggregate version; 409 baseline, 412/428 pending freeze.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalResultRevision"
+              },
+              "example": {
+                "correctionReason": "Laporan koreksi sintetis",
+                "issuedByOrganizationText": "Mitra sintetis",
+                "reportedCriticalFlag": "unknown",
+                "fileId": "65000000-0000-4000-8000-000000000039",
+                "externalReportIdentifier": "DEMO-REPORT-01",
+                "remoteVersion": "v2"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExternalResultQuarantineView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "65000000-0000-4000-8000-000000000037",
+                    "referralId": "65000000-0000-4000-8000-000000000038",
+                    "revisionNo": 2,
+                    "ingestStatus": "received",
+                    "reviewStatus": "pending",
+                    "scanStatus": "pending",
+                    "receivedAt": "2026-11-29T02:00:00Z",
+                    "reportedCriticalFlag": "unknown",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-external-result"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "REPORT_VERSION_HASH_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external-results/{id}/transcriptions": {
+      "post": {
+        "operationId": "holistikRecordExternalResultTranscription",
+        "summary": "holistikRecordExternalResultTranscription",
+        "description": "Izin: referral.external-result.write. Current identity_verified clean exact revision required. Preserve original source locator, values/range/units/code, typed XOR and verified UCUM only when mapped; no conversion or guessed missing values. Item belongs to actual request if specified. Draft transcription not internal Observation, diagnosis or clinical review.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.\n\nTrace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Current identity_verified clean exact revision required. Preserve original source locator, values/range/units/code, typed XOR and verified UCUM only when mapped; no conversion or guessed missing values. Item belongs to actual request if specified. Draft transcription not internal Observation, diagnosis or clinical review.",
+        "tags": [
+          "TR-07-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-05",
+        "x-permission": "referral.external-result.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Candidate target aggregate version; 409 baseline, 412/428 pending freeze.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "resultRevisionNo": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ExternalResultItemInput"
+                    },
+                    "minItems": 1
+                  }
+                },
+                "required": [
+                  "resultRevisionNo",
+                  "items"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "resultRevisionNo": 1,
+                "items": [
+                  {
+                    "originalDisplay": "Item sintetis",
+                    "valueType": "quantity",
+                    "valueDecimal": "12.5",
+                    "originalUnitText": "unit asli",
+                    "sourceLocator": "page 1 / row 2"
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExternalTranscriptionView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "resultId": "65000000-0000-4000-8000-000000000040",
+                    "resultRevisionNo": 1,
+                    "items": [
+                      {
+                        "id": "65000000-0000-4000-8000-000000000041",
+                        "resultId": "65000000-0000-4000-8000-000000000040",
+                        "resultRevisionNo": 1,
+                        "originalDisplay": "Item sintetis",
+                        "valueType": "quantity",
+                        "valueDecimal": "12.5",
+                        "originalUnitText": "unit asli",
+                        "sourceLocator": "page 1 / row 2",
+                        "transcriptionStatus": "draft",
+                        "version": 1
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "traceId": "demo-external-result"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RESULT_REVISION_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external-result-items/{id}/verify": {
+      "post": {
+        "operationId": "holistikVerifyExternalResultItem",
+        "summary": "holistikVerifyExternalResultItem",
+        "description": "Izin: referral.external-result.verify. Authorized verifier from session, exact source revision and locator/value comparison, original untouched; stale/identity-unverified denied. Verified transcription still not clinical review and not automatically posted as internal FHIR result.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.\n\nTrace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Authorized verifier from session, exact source revision and locator/value comparison, original untouched; stale/identity-unverified denied. Verified transcription still not clinical review and not automatically posted as internal FHIR result.",
+        "tags": [
+          "TR-07-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-05",
+        "x-permission": "referral.external-result.verify",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Candidate target aggregate version; 409 baseline, 412/428 pending freeze.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "resultRevisionNo": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "decision": {
+                    "type": "string",
+                    "enum": [
+                      "verify",
+                      "reject"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "resultRevisionNo",
+                  "decision",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "resultRevisionNo": 1,
+                "decision": "verify",
+                "reason": "Bukti sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExternalResultItemView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "65000000-0000-4000-8000-000000000042",
+                    "resultId": "65000000-0000-4000-8000-000000000043",
+                    "resultRevisionNo": 1,
+                    "originalDisplay": "Item sintetis",
+                    "valueType": "quantity",
+                    "sourceLocator": "page 1 / row 2",
+                    "transcriptionStatus": "verified",
+                    "version": 1,
+                    "valueDecimal": "12.5",
+                    "originalUnitText": "unit asli",
+                    "verifiedBy": "65000000-0000-4000-8000-000000000044",
+                    "verifiedAt": "2026-11-29T02:00:00Z"
+                  },
+                  "meta": {
+                    "traceId": "demo-external-result"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RESULT_REVISION_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-external-result"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -7350,6 +10309,888 @@
           "stage",
           "status",
           "updatedAt"
+        ],
+        "additionalProperties": false
+      },
+      "ExamItemInput": {
+        "type": "object",
+        "properties": {
+          "itemCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requestedConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestDisplay": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bodySiteConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instructionsText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expectedResultType": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "itemCode",
+          "requestDisplay"
+        ],
+        "additionalProperties": false
+      },
+      "ExamItemView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "itemCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "requestedConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestDisplay": {
+            "type": "string",
+            "minLength": 1
+          },
+          "bodySiteConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "instructionsText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "expectedResultType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "itemStatus": {
+            "type": "string",
+            "enum": [
+              "requested",
+              "result_received",
+              "reviewed",
+              "cancelled"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "itemCode",
+          "requestDisplay",
+          "itemStatus"
+        ],
+        "additionalProperties": false
+      },
+      "ExamRequestView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "referralId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "examCategory": {
+            "type": "string",
+            "enum": [
+              "laboratory",
+              "radiology",
+              "other"
+            ]
+          },
+          "clinicalQuestion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "priorityCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "targetPartnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExamItemView"
+            }
+          },
+          "requestedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "authoredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requestStatus": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "ordered",
+              "sent",
+              "cancelled",
+              "completed"
+            ]
+          },
+          "signatureId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "referralId",
+          "examCategory",
+          "clinicalQuestion",
+          "priorityCode",
+          "targetPartnerId",
+          "items",
+          "requestedBy",
+          "authoredAt",
+          "requestStatus",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ClinicalFileUploadIntent": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "uploadUrl": {
+            "type": "string",
+            "format": "uri",
+            "description": "Short-lived scoped private upload URL; do not log or expose publicly."
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "requiredHeaders": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "uploadUrl",
+          "expiresAt",
+          "requiredHeaders",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ClinicalFileStatus": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "referralId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "external_result"
+            ]
+          },
+          "uploadStatus": {
+            "type": "string",
+            "enum": [
+              "awaiting_upload",
+              "received",
+              "finalized",
+              "rejected",
+              "expired"
+            ]
+          },
+          "scanStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "clean",
+              "rejected"
+            ]
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "mediaType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "byteSize": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "referralId",
+          "purpose",
+          "uploadStatus",
+          "scanStatus",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ExternalResultCreate": {
+        "type": "object",
+        "properties": {
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourcePartnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resultType": {
+            "type": "string",
+            "enum": [
+              "laboratory",
+              "radiology",
+              "referral_feedback",
+              "other"
+            ]
+          },
+          "sourceSystem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "remoteResourceReference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceDocumentRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "externalReportIdentifier": {
+            "type": "string",
+            "minLength": 1
+          },
+          "remoteVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issuedByOrganizationText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "performedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reportedCriticalFlag": {
+            "type": "string",
+            "enum": [
+              "positive",
+              "negative",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "resultType",
+          "sourceSystem",
+          "issuedByOrganizationText",
+          "reportedCriticalFlag"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "fileId"
+            ]
+          },
+          {
+            "required": [
+              "remoteResourceReference"
+            ]
+          }
+        ]
+      },
+      "ExternalResultRevision": {
+        "type": "object",
+        "properties": {
+          "correctionReason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "remoteResourceReference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceDocumentRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "externalReportIdentifier": {
+            "type": "string",
+            "minLength": 1
+          },
+          "remoteVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issuedByOrganizationText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "performedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reportedCriticalFlag": {
+            "type": "string",
+            "enum": [
+              "positive",
+              "negative",
+              "unknown"
+            ]
+          }
+        },
+        "required": [
+          "correctionReason",
+          "issuedByOrganizationText",
+          "reportedCriticalFlag"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "fileId"
+            ]
+          },
+          {
+            "required": [
+              "remoteResourceReference"
+            ]
+          }
+        ]
+      },
+      "ExternalResultView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "referralId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceEncounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "requestId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourcePartnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resultType": {
+            "type": "string",
+            "enum": [
+              "laboratory",
+              "radiology",
+              "referral_feedback",
+              "other"
+            ]
+          },
+          "sourceSystem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "remoteResourceReference": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceDocumentRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "externalReportIdentifier": {
+            "type": "string",
+            "minLength": 1
+          },
+          "remoteVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "issuedByOrganizationText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "performedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reportedCriticalFlag": {
+            "type": "string",
+            "enum": [
+              "positive",
+              "negative",
+              "unknown"
+            ]
+          },
+          "revisionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ingestStatus": {
+            "type": "string",
+            "enum": [
+              "identity_verified"
+            ]
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "reviewed",
+              "action_required",
+              "actioned"
+            ]
+          },
+          "scanStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "clean",
+              "rejected"
+            ]
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "mediaType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "byteSize": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "referralId",
+          "sourceEncounterId",
+          "patientId",
+          "resultType",
+          "sourceSystem",
+          "issuedByOrganizationText",
+          "reportedCriticalFlag",
+          "revisionNo",
+          "ingestStatus",
+          "reviewStatus",
+          "scanStatus",
+          "receivedAt",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ExternalResultQuarantineView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "referralId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ingestStatus": {
+            "type": "string",
+            "enum": [
+              "received",
+              "quarantined",
+              "rejected"
+            ]
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "pending"
+            ]
+          },
+          "scanStatus": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "clean",
+              "rejected"
+            ]
+          },
+          "receivedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reportedCriticalFlag": {
+            "type": "string",
+            "enum": [
+              "positive",
+              "negative",
+              "unknown"
+            ]
+          },
+          "safeReasonCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "referralId",
+          "revisionNo",
+          "ingestStatus",
+          "reviewStatus",
+          "scanStatus",
+          "receivedAt",
+          "reportedCriticalFlag",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ExternalResultRestrictedView": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/ExternalResultQuarantineView"
+          },
+          {
+            "$ref": "#/components/schemas/ExternalResultView"
+          }
+        ],
+        "description": "Restricted quarantine metadata vs verified clinical chart record. Server authorization and ingest state govern response."
+      },
+      "ExternalDocumentAccess": {
+        "type": "object",
+        "properties": {
+          "fileId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revisionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "accessUrl": {
+            "type": "string",
+            "format": "uri"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "fileId",
+          "revisionNo",
+          "accessUrl",
+          "expiresAt"
+        ],
+        "additionalProperties": false
+      },
+      "ExternalResultItemInput": {
+        "type": "object",
+        "properties": {
+          "requestItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "originalCodeSystem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "originalCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "originalDisplay": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valueType": {
+            "type": "string",
+            "enum": [
+              "quantity",
+              "coded",
+              "text",
+              "absent"
+            ]
+          },
+          "valueDecimal": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+          },
+          "unitUcum": {
+            "type": "string",
+            "minLength": 1
+          },
+          "originalUnitText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valueText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valueConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "absentReason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceRangeText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceFlag": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceLocator": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "originalDisplay",
+          "valueType",
+          "sourceLocator"
+        ],
+        "additionalProperties": false
+      },
+      "ExternalResultItemView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resultId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resultRevisionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "requestItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "conceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "originalCodeSystem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "originalCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "originalDisplay": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valueType": {
+            "type": "string",
+            "enum": [
+              "quantity",
+              "coded",
+              "text",
+              "absent"
+            ]
+          },
+          "valueDecimal": {
+            "type": "string",
+            "pattern": "^-?[0-9]+(\\.[0-9]+)?$"
+          },
+          "unitUcum": {
+            "type": "string",
+            "minLength": 1
+          },
+          "originalUnitText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valueText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valueConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "absentReason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceRangeText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceFlag": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceLocator": {
+            "type": "string",
+            "minLength": 1
+          },
+          "transcriptionStatus": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "verified",
+              "rejected"
+            ]
+          },
+          "verifiedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "verifiedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "resultId",
+          "resultRevisionNo",
+          "originalDisplay",
+          "valueType",
+          "sourceLocator",
+          "transcriptionStatus",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ExternalTranscriptionView": {
+        "type": "object",
+        "properties": {
+          "resultId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resultRevisionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ExternalResultItemView"
+            }
+          }
+        },
+        "required": [
+          "resultId",
+          "resultRevisionNo",
+          "items"
         ],
         "additionalProperties": false
       }

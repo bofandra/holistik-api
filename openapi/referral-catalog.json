@@ -201,6 +201,110 @@
       "trace": "TR-07-07",
       "permission": "integration.referral.read",
       "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateExternalExamRequest",
+      "method": "POST",
+      "path": "/referrals/{id}/exam-requests",
+      "trace": "TR-07-04",
+      "permission": "referral.exam.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikOrderExternalExam",
+      "method": "POST",
+      "path": "/external-exam-requests/{id}/order",
+      "trace": "TR-07-04",
+      "permission": "referral.exam.order",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListExternalExamRequests",
+      "method": "GET",
+      "path": "/referrals/{id}/exam-requests",
+      "trace": "TR-07-04",
+      "permission": "referral.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateClinicalFileUploadIntent",
+      "method": "POST",
+      "path": "/clinical/files/upload-intents",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikFinalizeClinicalFileUpload",
+      "method": "POST",
+      "path": "/clinical/files/{id}/finalize",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetClinicalFileStatus",
+      "method": "GET",
+      "path": "/clinical/files/{id}/status",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "recordExternalResultProposed",
+      "method": "POST",
+      "path": "/referrals/{id}/external-results",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikVerifyExternalResultIdentity",
+      "method": "POST",
+      "path": "/external-results/{id}/verify-identity",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.verify",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListExternalResults",
+      "method": "GET",
+      "path": "/referrals/{id}/external-results",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikAccessExternalResultDocument",
+      "method": "GET",
+      "path": "/external-results/{id}/document",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReviseExternalResult",
+      "method": "POST",
+      "path": "/external-results/{id}/revisions",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordExternalResultTranscription",
+      "method": "POST",
+      "path": "/external-results/{id}/transcriptions",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikVerifyExternalResultItem",
+      "method": "POST",
+      "path": "/external-result-items/{id}/verify",
+      "trace": "TR-07-05",
+      "permission": "referral.external-result.verify",
+      "status": "draft"
     }
   ],
   "reuse": [
@@ -211,8 +315,7 @@
     "P26 shared integration job retry — candidate, pending canonical integration contract"
   ],
   "deferred": [
-    "TR-07-04/05 external exam and P14 result ingestion",
-    "TR-07-06 review and actions",
-    "P26 shared integration jobs and approved adapter/Questionnaire binding freeze"
+    "TR-07-06 review and action",
+    "Shared file service ownership/retention/scan policy, exact P14 DTO, unsolicited result C25 policy, critical alert SOP, adapter profile/P26 freeze"
   ]
 }

@@ -1,6 +1,6 @@
-# Referral extension v0.12.0-draft
+# Referral extension v0.13.0-draft
 
-25 operasi Doc21 (18 sebelumnya + 7 kandidat dan delivery). P13 baseline ID dipertahankan, DTO kandidat. [OpenAPI](../../openapi/referral-extension.json) | [Registry](../../openapi/referral-catalog.json) | [Postman](../../postman/referral-extension.postman_collection.json).
+38 operasi Doc21 (25 sebelumnya + 13 external exam/file/P14). P13 baseline ID dipertahankan, DTO kandidat. [OpenAPI](../../openapi/referral-extension.json) | [Registry](../../openapi/referral-catalog.json) | [Postman](../../postman/referral-extension.postman_collection.json).
 
 ## Batas domain
 
@@ -756,7 +756,7 @@ Response example:
 
 ## Freeze blockers
 
-DTO P13 baseline dan ID getReferral; verification evidence DTO, partner capability activation workflow, effective agreements, signature intent retrieval/reuse, legal disclosure, actual communication evidence, emergency SOP, closure no-feedback approvals, exact FHIR/BPJS profile. Candidate orchestration and deliveries added below; external exam/P14 and review/action next. No external call, no mock, no UAT.
+DTO P13 baseline dan ID getReferral; verification evidence DTO, partner capability activation workflow, effective agreements, signature intent retrieval/reuse, legal disclosure, actual communication evidence, emergency SOP, closure no-feedback approvals, exact FHIR/BPJS profile. Candidate orchestration and deliveries added below; external exam/P14 added in batch 3; review/action next. No external call, no mock, no UAT.
 
 
 ## Batch 2 — candidate orchestration and delivery
@@ -1018,3 +1018,535 @@ Response example:
 ## Freeze blockers batch 2
 
 Exact profile, adapter endpoints/scopes/headers and mapping; Questionnaire supported types/repetition, version and geography; candidate expiry, selection-to-revision binding, optional explicit decision Task, Bundle semantics, delivery stage statuses and P26 retry/reconciliation. Synthetic examples not live. No UAT or implementation.
+
+## Batch 3 — external exam, private file and P14
+
+3 exam request operations, 3 shared clinical file facade operations, 7 result/identity/document/revision/transcription operations. No pre-existing file endpoint found in baseline/extensions; file facade canonical candidate pending shared service ownership with document engine, not a second registry. No public storage or arbitrary fetch. Quarantine response omits patient and raw document data; verified clinical chart view requires identity_verified. P14 received is not verified or reviewed; corrected result resets review and re-verifies current revision. Critical reported flag immediately routes to authorized safety owner, including identity uncertainty without wrong-chart alert. No fake internal Observation/DiagnosticReport, no specimen or internal LIS/RIS/PACS. C25 unsolicited artifact path remains open, do not invent referral. URLs in examples use example.invalid.
+
+| Method | Path | Operation ID |
+|---|---|---|
+| POST | `/referrals/{id}/exam-requests` | holistikCreateExternalExamRequest |
+| POST | `/external-exam-requests/{id}/order` | holistikOrderExternalExam |
+| GET | `/referrals/{id}/exam-requests` | holistikListExternalExamRequests |
+| POST | `/clinical/files/upload-intents` | holistikCreateClinicalFileUploadIntent |
+| POST | `/clinical/files/{id}/finalize` | holistikFinalizeClinicalFileUpload |
+| GET | `/clinical/files/{id}/status` | holistikGetClinicalFileStatus |
+| POST | `/referrals/{id}/external-results` | recordExternalResultProposed |
+| POST | `/external-results/{id}/verify-identity` | holistikVerifyExternalResultIdentity |
+| GET | `/referrals/{id}/external-results` | holistikListExternalResults |
+| GET | `/external-results/{id}/document` | holistikAccessExternalResultDocument |
+| POST | `/external-results/{id}/revisions` | holistikReviseExternalResult |
+| POST | `/external-results/{id}/transcriptions` | holistikRecordExternalResultTranscription |
+| POST | `/external-result-items/{id}/verify` | holistikVerifyExternalResultItem |
+
+### holistikCreateExternalExamRequest
+
+`POST /referrals/{id}/exam-requests` → 201. Izin: referral.exam.write. Referral type external_exam only; actual provider, scope and approved capability; itemCode unique in request, category and terminology validated. Draft is not internal test, specimen, analyzer or charge.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.
+
+Trace Doc19/20/21/38/39 TR-07-04; C18/C25 M05; FR-014/016/035; ServiceRequest external exam per profile; Specimen only separate real workflow; BPJS not internal claim; PKP13#06 conditional, PKP14 internal N/A; EA external diagnostics; UAT-R04. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Referral type external_exam only; actual provider, scope and approved capability; itemCode unique in request, category and terminology validated. Draft is not internal test, specimen, analyzer or charge.
+
+Request example:
+```json
+{
+  "examCategory": "laboratory",
+  "clinicalQuestion": "Contoh sintetis",
+  "priorityCode": "routine",
+  "targetPartnerId": "65000000-0000-4000-8000-000000000001",
+  "items": [
+    {
+      "itemCode": "DEMO-EXAM",
+      "requestDisplay": "Pemeriksaan luar sintetis"
+    }
+  ]
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "65000000-0000-4000-8000-000000000002",
+    "referralId": "65000000-0000-4000-8000-000000000003",
+    "examCategory": "laboratory",
+    "clinicalQuestion": "Contoh sintetis",
+    "priorityCode": "routine",
+    "targetPartnerId": "65000000-0000-4000-8000-000000000004",
+    "items": [
+      {
+        "id": "65000000-0000-4000-8000-000000000006",
+        "itemCode": "DEMO-EXAM",
+        "requestDisplay": "Pemeriksaan luar sintetis",
+        "itemStatus": "requested"
+      }
+    ],
+    "requestedBy": "65000000-0000-4000-8000-000000000005",
+    "authoredAt": "2026-11-29T02:00:00Z",
+    "requestStatus": "draft",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-external-result"
+  }
+}
+```
+
+### holistikOrderExternalExam
+
+`POST /external-exam-requests/{id}/order` → 200. Izin: referral.exam.order. Sign exact request version by authorized clinician; approved provider/mapping and referral context. No claim of performed, no specimen collection or internal test; delivery uses approved adapter only.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.
+
+Trace Doc19/20/21/38/39 TR-07-04; C18/C25 M05; FR-014/016/035; ServiceRequest external exam per profile; Specimen only separate real workflow; BPJS not internal claim; PKP13#06 conditional, PKP14 internal N/A; EA external diagnostics; UAT-R04. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Sign exact request version by authorized clinician; approved provider/mapping and referral context. No claim of performed, no specimen collection or internal test; delivery uses approved adapter only.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "65000000-0000-4000-8000-000000000007",
+    "referralId": "65000000-0000-4000-8000-000000000008",
+    "examCategory": "laboratory",
+    "clinicalQuestion": "Contoh sintetis",
+    "priorityCode": "routine",
+    "targetPartnerId": "65000000-0000-4000-8000-000000000009",
+    "items": [
+      {
+        "id": "65000000-0000-4000-8000-000000000012",
+        "itemCode": "DEMO-EXAM",
+        "requestDisplay": "Pemeriksaan luar sintetis",
+        "itemStatus": "requested"
+      }
+    ],
+    "requestedBy": "65000000-0000-4000-8000-000000000010",
+    "authoredAt": "2026-11-29T02:00:00Z",
+    "requestStatus": "ordered",
+    "version": 1,
+    "signatureId": "65000000-0000-4000-8000-000000000011"
+  },
+  "meta": {
+    "traceId": "demo-external-result"
+  }
+}
+```
+
+### holistikListExternalExamRequests
+
+`GET /referrals/{id}/exam-requests` → 200. Izin: referral.read. Read scoped request and item statuses; order != result_received != reviewed.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Scoped read only.
+
+Trace Doc19/20/21/38/39 TR-07-04; C18/C25 M05; FR-014/016/035; ServiceRequest external exam per profile; Specimen only separate real workflow; BPJS not internal claim; PKP13#06 conditional, PKP14 internal N/A; EA external diagnostics; UAT-R04. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, scope/masking/no public access. Read scoped request and item statuses; order != result_received != reviewed.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": [
+    {
+      "id": "65000000-0000-4000-8000-000000000013",
+      "referralId": "65000000-0000-4000-8000-000000000014",
+      "examCategory": "laboratory",
+      "clinicalQuestion": "Contoh sintetis",
+      "priorityCode": "routine",
+      "targetPartnerId": "65000000-0000-4000-8000-000000000015",
+      "items": [],
+      "requestedBy": "65000000-0000-4000-8000-000000000016",
+      "authoredAt": "2026-11-29T02:00:00Z",
+      "requestStatus": "draft",
+      "version": 1
+    }
+  ],
+  "meta": {
+    "traceId": "demo-external-result",
+    "nextCursor": null
+  }
+}
+```
+
+### holistikCreateClinicalFileUploadIntent
+
+`POST /clinical/files/upload-intents` → 201. Izin: referral.external-result.write. Shared file service facade candidate, not separate registry. Bind organization, actor, referral, purpose, size and expiry. Private staging, allowlisted media and max size per approved config, one upload token, no arbitrary object path or URL. Claimed checksum is not trusted until server computes bytes. No PHI or token logging.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.
+
+Trace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Shared file service facade candidate, not separate registry. Bind organization, actor, referral, purpose, size and expiry. Private staging, allowlisted media and max size per approved config, one upload token, no arbitrary object path or URL. Claimed checksum is not trusted until server computes bytes. No PHI or token logging.
+
+Request example:
+```json
+{
+  "mediaType": "application/pdf",
+  "byteSize": 12345,
+  "sha256": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "purpose": "external_result",
+  "referralId": "65000000-0000-4000-8000-000000000017"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "65000000-0000-4000-8000-000000000018",
+    "uploadUrl": "https://example.invalid/private-demo-token",
+    "expiresAt": "2026-11-29T02:05:00Z",
+    "requiredHeaders": {},
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-external-result"
+  }
+}
+```
+
+### holistikFinalizeClinicalFileUpload
+
+`POST /clinical/files/{id}/finalize` → 202. Izin: referral.external-result.write. Verify object ownership/expiry, actual byte size, MIME signature, server checksum and upload state; queue durable scan, no public URL. 202 pending not clean; failed/mismatch quarantine and deny reads. Retry returns same result, not duplicate scan.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.
+
+Trace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Verify object ownership/expiry, actual byte size, MIME signature, server checksum and upload state; queue durable scan, no public URL. 202 pending not clean; failed/mismatch quarantine and deny reads. Retry returns same result, not duplicate scan.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "65000000-0000-4000-8000-000000000019",
+    "referralId": "65000000-0000-4000-8000-000000000020",
+    "purpose": "external_result",
+    "uploadStatus": "finalized",
+    "scanStatus": "pending",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-external-result"
+  }
+}
+```
+
+### holistikGetClinicalFileStatus
+
+`GET /clinical/files/{id}/status` → 200. Izin: referral.external-result.read. Authorized scoped metadata only; no raw file bytes/token. Pending/rejected cannot be used as clean artifact; scan status server only.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Scoped read only.
+
+Trace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, scope/masking/no public access. Authorized scoped metadata only; no raw file bytes/token. Pending/rejected cannot be used as clean artifact; scan status server only.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "65000000-0000-4000-8000-000000000021",
+    "referralId": "65000000-0000-4000-8000-000000000022",
+    "purpose": "external_result",
+    "uploadStatus": "awaiting_upload",
+    "scanStatus": "pending",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-external-result"
+  }
+}
+```
+
+### recordExternalResultProposed
+
+`POST /referrals/{id}/external-results` → 201. Izin: referral.external-result.write. P14 baseline candidate ID retained. At least finalized private file or authorized verified remote reference; remoteResourceReference/sourceSystem verified from authenticated adapter context, not arbitrary FE URL or provider assertion. File belongs to org/referral/purpose, actual checksum from registry; clean file required for verified chart, scan pending/rejected stays restricted. Derive patient from referral but never attach result to chart until identity verified. Reliable issuer/report/version/hash dedupe; same version different hash conflict, hash alone not identity. Critical positive triggers urgent restricted safety task even if identity uncertain, no wrong-chart alert. Returns received/quarantined metadata; not reviewed.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.
+
+Trace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. P14 baseline candidate ID retained. At least finalized private file or authorized verified remote reference; remoteResourceReference/sourceSystem verified from authenticated adapter context, not arbitrary FE URL or provider assertion. File belongs to org/referral/purpose, actual checksum from registry; clean file required for verified chart, scan pending/rejected stays restricted. Derive patient from referral but never attach result to chart until identity verified. Reliable issuer/report/version/hash dedupe; same version different hash conflict, hash alone not identity. Critical positive triggers urgent restricted safety task even if identity uncertain, no wrong-chart alert. Returns received/quarantined metadata; not reviewed.
+
+Request example:
+```json
+{
+  "resultType": "laboratory",
+  "sourceSystem": "manual_upload",
+  "issuedByOrganizationText": "Mitra sintetis",
+  "reportedCriticalFlag": "unknown",
+  "fileId": "65000000-0000-4000-8000-000000000025",
+  "externalReportIdentifier": "DEMO-REPORT-01",
+  "remoteVersion": "v1"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "65000000-0000-4000-8000-000000000023",
+    "referralId": "65000000-0000-4000-8000-000000000024",
+    "revisionNo": 1,
+    "ingestStatus": "received",
+    "reviewStatus": "pending",
+    "scanStatus": "pending",
+    "receivedAt": "2026-11-29T02:00:00Z",
+    "reportedCriticalFlag": "unknown",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-external-result"
+  }
+}
+```
+
+### holistikVerifyExternalResultIdentity
+
+`POST /external-results/{id}/verify-identity` → 200. Izin: referral.external-result.verify. Authorized reviewer and exact current revision; validate source identity and referral/request correlation, clean scan or trusted adapter evidence. No name-only match. Match -> identity_verified; uncertain -> quarantined; mismatch -> rejected/quarantined per SOP. Keep audit and restrict wrong-patient data. Critical escalation remains owned; not clinical review.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.
+
+Trace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Authorized reviewer and exact current revision; validate source identity and referral/request correlation, clean scan or trusted adapter evidence. No name-only match. Match -> identity_verified; uncertain -> quarantined; mismatch -> rejected/quarantined per SOP. Keep audit and restrict wrong-patient data. Critical escalation remains owned; not clinical review.
+
+Request example:
+```json
+{
+  "matchEvidenceRef": "65000000-0000-4000-8000-000000000026",
+  "decision": "match",
+  "reason": "Bukti sintetis"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "65000000-0000-4000-8000-000000000029",
+    "referralId": "65000000-0000-4000-8000-000000000030",
+    "sourceEncounterId": "65000000-0000-4000-8000-000000000031",
+    "patientId": "65000000-0000-4000-8000-000000000032",
+    "resultType": "laboratory",
+    "sourceSystem": "manual_upload",
+    "issuedByOrganizationText": "Mitra sintetis",
+    "reportedCriticalFlag": "unknown",
+    "revisionNo": 1,
+    "ingestStatus": "identity_verified",
+    "reviewStatus": "pending",
+    "scanStatus": "clean",
+    "receivedAt": "2026-11-29T02:00:00Z",
+    "version": 1,
+    "fileId": "65000000-0000-4000-8000-000000000033"
+  },
+  "meta": {
+    "traceId": "demo-external-result"
+  }
+}
+```
+
+### holistikListExternalResults
+
+`GET /referrals/{id}/external-results` → 200. Izin: referral.external-result.read. Chart exposes verified records only; restricted triage role may see minimal preverification metadata, never wrong patient's clinical content. Ingest/review/scan status distinct, safe masking.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Scoped read only.
+
+Trace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, scope/masking/no public access. Chart exposes verified records only; restricted triage role may see minimal preverification metadata, never wrong patient's clinical content. Ingest/review/scan status distinct, safe masking.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": [
+    {
+      "id": "65000000-0000-4000-8000-000000000034",
+      "referralId": "65000000-0000-4000-8000-000000000035",
+      "revisionNo": 1,
+      "ingestStatus": "received",
+      "reviewStatus": "pending",
+      "scanStatus": "pending",
+      "receivedAt": "2026-11-29T02:00:00Z",
+      "reportedCriticalFlag": "positive",
+      "version": 1
+    }
+  ],
+  "meta": {
+    "traceId": "demo-external-result",
+    "nextCursor": null
+  }
+}
+```
+
+### holistikAccessExternalResultDocument
+
+`GET /external-results/{id}/document` → 200. Izin: referral.external-result.read. Identity verified and clean current file, scoped purpose/authorization, audit actual access; short-lived private URL only. Remote-only record uses approved reference retrieval path, not arbitrary URL fetch. Quarantine review requires separate restricted workflow; no public link.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Scoped read only.
+
+Trace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, scope/masking/no public access. Identity verified and clean current file, scoped purpose/authorization, audit actual access; short-lived private URL only. Remote-only record uses approved reference retrieval path, not arbitrary URL fetch. Quarantine review requires separate restricted workflow; no public link.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "fileId": "65000000-0000-4000-8000-000000000036",
+    "revisionNo": 1,
+    "accessUrl": "https://example.invalid/private-demo-token",
+    "expiresAt": "2026-11-29T02:05:00Z"
+  },
+  "meta": {
+    "traceId": "demo-external-result"
+  }
+}
+```
+
+### holistikReviseExternalResult
+
+`POST /external-results/{id}/revisions` → 201. Izin: referral.external-result.write. New immutable source version, correctionReason and trusted evidence; no patient/referral swap, reliable source report version conflict guard. Reset current identity verification and review pending; prior signed review retained, not current evidence. Route critical flag urgently; old file immutable. Re-review current revision; no reopen of finished Encounter.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.
+
+Trace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. New immutable source version, correctionReason and trusted evidence; no patient/referral swap, reliable source report version conflict guard. Reset current identity verification and review pending; prior signed review retained, not current evidence. Route critical flag urgently; old file immutable. Re-review current revision; no reopen of finished Encounter.
+
+Request example:
+```json
+{
+  "correctionReason": "Laporan koreksi sintetis",
+  "issuedByOrganizationText": "Mitra sintetis",
+  "reportedCriticalFlag": "unknown",
+  "fileId": "65000000-0000-4000-8000-000000000039",
+  "externalReportIdentifier": "DEMO-REPORT-01",
+  "remoteVersion": "v2"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "65000000-0000-4000-8000-000000000037",
+    "referralId": "65000000-0000-4000-8000-000000000038",
+    "revisionNo": 2,
+    "ingestStatus": "received",
+    "reviewStatus": "pending",
+    "scanStatus": "pending",
+    "receivedAt": "2026-11-29T02:00:00Z",
+    "reportedCriticalFlag": "unknown",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-external-result"
+  }
+}
+```
+
+### holistikRecordExternalResultTranscription
+
+`POST /external-results/{id}/transcriptions` → 201. Izin: referral.external-result.write. Current identity_verified clean exact revision required. Preserve original source locator, values/range/units/code, typed XOR and verified UCUM only when mapped; no conversion or guessed missing values. Item belongs to actual request if specified. Draft transcription not internal Observation, diagnosis or clinical review.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.
+
+Trace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Current identity_verified clean exact revision required. Preserve original source locator, values/range/units/code, typed XOR and verified UCUM only when mapped; no conversion or guessed missing values. Item belongs to actual request if specified. Draft transcription not internal Observation, diagnosis or clinical review.
+
+Request example:
+```json
+{
+  "resultRevisionNo": 1,
+  "items": [
+    {
+      "originalDisplay": "Item sintetis",
+      "valueType": "quantity",
+      "valueDecimal": "12.5",
+      "originalUnitText": "unit asli",
+      "sourceLocator": "page 1 / row 2"
+    }
+  ]
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "resultId": "65000000-0000-4000-8000-000000000040",
+    "resultRevisionNo": 1,
+    "items": [
+      {
+        "id": "65000000-0000-4000-8000-000000000041",
+        "resultId": "65000000-0000-4000-8000-000000000040",
+        "resultRevisionNo": 1,
+        "originalDisplay": "Item sintetis",
+        "valueType": "quantity",
+        "valueDecimal": "12.5",
+        "originalUnitText": "unit asli",
+        "sourceLocator": "page 1 / row 2",
+        "transcriptionStatus": "draft",
+        "version": 1
+      }
+    ]
+  },
+  "meta": {
+    "traceId": "demo-external-result"
+  }
+}
+```
+
+### holistikVerifyExternalResultItem
+
+`POST /external-result-items/{id}/verify` → 200. Izin: referral.external-result.verify. Authorized verifier from session, exact source revision and locator/value comparison, original untouched; stale/identity-unverified denied. Verified transcription still not clinical review and not automatically posted as internal FHIR result.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and source context, no-store, safe audit without raw PHI or signed URL. Idempotency, version/lock, audit/outbox atomic; after finished authorized result workflow only.
+
+Trace Doc19/20/21/38/39 TR-07-05; C19/C25 M05; FR-014/012/042/032; authorized partner DiagnosticReport/Observation reference, DocumentReference only approved profile; BPJS no automatic claim evidence; PKP12#03 PKP13#05 conditional; EA document/clinical; UAT-R05. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate, stale/mismatch/unsafe artifact blocked, rollback, provenance preserved. Authorized verifier from session, exact source revision and locator/value comparison, original untouched; stale/identity-unverified denied. Verified transcription still not clinical review and not automatically posted as internal FHIR result.
+
+Request example:
+```json
+{
+  "resultRevisionNo": 1,
+  "decision": "verify",
+  "reason": "Bukti sintetis"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "65000000-0000-4000-8000-000000000042",
+    "resultId": "65000000-0000-4000-8000-000000000043",
+    "resultRevisionNo": 1,
+    "originalDisplay": "Item sintetis",
+    "valueType": "quantity",
+    "sourceLocator": "page 1 / row 2",
+    "transcriptionStatus": "verified",
+    "version": 1,
+    "valueDecimal": "12.5",
+    "originalUnitText": "unit asli",
+    "verifiedBy": "65000000-0000-4000-8000-000000000044",
+    "verifiedAt": "2026-11-29T02:00:00Z"
+  },
+  "meta": {
+    "traceId": "demo-external-result"
+  }
+}
+```
+
+## Freeze blockers batch 3
+
+P14 baseline DTO and source authorization, reliable report identity/version/hash conflict policy, quarantine triage workflow, file ownership/allowlist/limits/retention, signature order, actual receipt and partial date precision, source item discriminator/UCUM, critical alert routing/SLA, unsolicited C25, review/action next. Example success is illustrative, not tested. No API execution or real patient data.
