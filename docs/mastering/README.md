@@ -1,6 +1,6 @@
 # Mastering, IAM dan Jadwal — HOLISTIK API
 
-Draft v0.2.0. 69 operasi Doc03/06: 62 tambahan, 7 reuse Sprint 01. Tidak menambah scope implementasi Sprint 01. Acuan data model Doc01/04; rekonsiliasi Doc38 belum final. Base /api/v1, bearer token, scope dari sesi server; tidak menerima actor/organization dari body. Tidak ada mock API.
+Draft v0.2.1. 69 operasi Doc03/06: 62 tambahan, 7 reuse Sprint 01. Tidak menambah scope implementasi Sprint 01. Acuan data model Doc01/04; rekonsiliasi Doc38 belum final. Base /api/v1, bearer token, scope dari sesi server; tidak menerima actor/organization dari body. Tidak ada mock API.
 
 ## Cara membaca
 
@@ -27,8 +27,8 @@ CREATE menghasilkan draft/requested/pending sesuai domain; approval, activation 
 
 ## Batas dan gap freeze
 
-- 61 response DTO baru belum diketahui; schema UnfrozenObject sengaja terbuka. Tidak boleh dipakai sebagai DTO produksi.
-- 14 command body belum ditentukan. OpenAPI tidak mengasumsikan command bodyless.
+- 60 response DTO terstruktur telah diusulkan; 2 route legacy delivery tetap blocked. DTO tidak final.
+- 14 command body kini memiliki usulan reason wajib; bukti dan persetujuan tetap perlu review.
 - Nested ingredients dan unitConversions merupakan kandidat dari Doc04, belum final; enum registry, role names dan response field dictionary perlu persetujuan.
 - Login provisioning, profile history/detail, credential/schedule edit, approval privilege/exception, edit/deactivate payer/contract/observation, account suspension dan import upload belum dirinci sumber. Jangan mengarang operation ID; rekonsiliasi PRD 268 operasi.
 - Monitoring delivery legacy diblokir freeze sampai Doc36/38/39 direkonsiliasi: delivery_item otoritas tunggal, exact revision ACK, fenced lease, ambiguous response. Tidak ada otoritas pengiriman kedua.
@@ -37,3 +37,7 @@ CREATE menghasilkan draft/requested/pending sesuai domain; approval, activation 
 
 OpenAPI: [mastering-extension.json](../../openapi/mastering-extension.json). Registry: [mastering-catalog.json](../../openapi/mastering-catalog.json).
 
+
+## Pendetailan DTO dan contoh
+
+[DTO, enum dan contoh JSON](dto-reference.md) melengkapi dokumentasi kelompok v0.2.0 (catatan gap lama pada kelompok adalah historis dan digantikan oleh proposal, bukan keputusan final). [Postman mastering](../../postman/mastering-extension.postman_collection.json): 60 request dan 518 saved responses; 2 legacy routes tidak dimasukkan. 7 reuse tetap pada collection Sprint 01.
