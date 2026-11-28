@@ -1,0 +1,91 @@
+{
+  "status": "draft",
+  "source": "Doc12",
+  "operations": [
+    {
+      "operationId": "holistikListAppointmentSlots",
+      "method": "GET",
+      "path": "/appointment-slots",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.read"
+    },
+    {
+      "operationId": "holistikCreateAppointment",
+      "method": "POST",
+      "path": "/appointments",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.create"
+    },
+    {
+      "operationId": "holistikGetAppointment",
+      "method": "GET",
+      "path": "/appointments/{id}",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.read"
+    },
+    {
+      "operationId": "holistikRescheduleAppointment",
+      "method": "POST",
+      "path": "/appointments/{id}/reschedule",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.update"
+    },
+    {
+      "operationId": "holistikCancelAppointment",
+      "method": "POST",
+      "path": "/appointments/{id}/cancel",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.cancel"
+    },
+    {
+      "operationId": "holistikMarkAppointmentNoShow",
+      "method": "POST",
+      "path": "/appointments/{id}/no-show",
+      "trace": "TR-04-01",
+      "status": "draft",
+      "permission": "appointment.update"
+    },
+    {
+      "operationId": "holistikCallQueue",
+      "method": "POST",
+      "path": "/queue-tickets/{id}/call",
+      "trace": "TR-04-04",
+      "status": "draft",
+      "permission": "queue.manage"
+    },
+    {
+      "operationId": "holistikDelayQueue",
+      "method": "POST",
+      "path": "/queue-tickets/{id}/delay",
+      "trace": "TR-04-04",
+      "status": "draft",
+      "permission": "queue.manage"
+    },
+    {
+      "operationId": "holistikRecallQueue",
+      "method": "POST",
+      "path": "/queue-tickets/{id}/recall",
+      "trace": "TR-04-04",
+      "status": "draft",
+      "permission": "queue.manage"
+    },
+    {
+      "operationId": "holistikMarkQueueNoShow",
+      "method": "POST",
+      "path": "/queue-tickets/{id}/no-show",
+      "trace": "TR-04-04",
+      "status": "draft",
+      "permission": "queue.manage"
+    }
+  ],
+  "reuse": [
+    "createRegistration",
+    "holistikListQueueTickets",
+    "holistikGetEncounter"
+  ]
+}

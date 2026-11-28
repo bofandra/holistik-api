@@ -1,0 +1,2504 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HOLISTIK — Booking dan antrean extension",
+    "version": "0.4.0-draft",
+    "description": "Doc12 bagian 2 dan 4. Tidak mengganti P03, GET queue, GET Encounter, P11 atau P15. Tidak ada mock API. Kandidat di luar baseline Sprint 1."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api/v1",
+      "description": "Placeholder, tidak ada server"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "paths": {
+    "/appointment-slots": {
+      "get": {
+        "operationId": "holistikListAppointmentSlots",
+        "summary": "Daftar slot",
+        "description": "Izin: appointment.read. Kapasitas advisory; filter scope aktif; validasi from <= to; bukan reservasi.\n\nScope organisasi server-side, audit actor/version/trace. Read-only; no-store. \n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; hasil kosong atau detail scoped benar. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "tags": [
+          "Booking"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-01",
+        "x-permission": "appointment.read",
+        "parameters": [
+          {
+            "name": "unitId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "practitionerId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "serviceId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "to",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (contoh sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Slot"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "40000000-0000-4000-8000-000000000001",
+                      "unitId": "40000000-0000-4000-8000-000000000001",
+                      "practitionerId": "40000000-0000-4000-8000-000000000001",
+                      "serviceId": "40000000-0000-4000-8000-000000000001",
+                      "startAt": "2026-11-29T02:00:00Z",
+                      "endAt": "2026-11-29T02:00:00Z",
+                      "availableCapacity": 1
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-trace",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik bisnis atau versi; jangan auto-submit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_DATE_RANGE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/appointments": {
+      "post": {
+        "operationId": "holistikCreateAppointment",
+        "summary": "Buat booking",
+        "description": "Izin: appointment.create. Pasien canonical aktif; verifikasi jadwal, hari libur, privilege, kecocokan layanan dan kapasitas dengan lock. Slot terakhir hanya dapat dipesan sekali sesuai kapasitas.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. \n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "tags": [
+          "Booking"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-01",
+        "x-permission": "appointment.create",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry identik menggunakan key dan payload sama.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "patientId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "slotId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "serviceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "bookingChannel": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "patientId",
+                  "slotId",
+                  "serviceId",
+                  "bookingChannel"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "patientId": "40000000-0000-4000-8000-000000000001",
+                "slotId": "40000000-0000-4000-8000-000000000001",
+                "serviceId": "40000000-0000-4000-8000-000000000001",
+                "bookingChannel": "front_desk"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses (contoh sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Appointment"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "patientId": "40000000-0000-4000-8000-000000000001",
+                    "slotId": "40000000-0000-4000-8000-000000000001",
+                    "serviceId": "40000000-0000-4000-8000-000000000001",
+                    "bookingChannel": "front_desk",
+                    "status": "confirmed",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik bisnis atau versi; jangan auto-submit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SLOT_UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/appointments/{id}": {
+      "get": {
+        "operationId": "holistikGetAppointment",
+        "summary": "Detail booking",
+        "description": "Izin: appointment.read. Hanya booking dalam scope yang diizinkan; tidak mengembalikan PII tak diperlukan.\n\nScope organisasi server-side, audit actor/version/trace. Read-only; no-store. \n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; hasil kosong atau detail scoped benar. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "tags": [
+          "Booking"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-01",
+        "x-permission": "appointment.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (contoh sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Appointment"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "patientId": "40000000-0000-4000-8000-000000000001",
+                    "slotId": "40000000-0000-4000-8000-000000000001",
+                    "serviceId": "40000000-0000-4000-8000-000000000001",
+                    "bookingChannel": "front_desk",
+                    "status": "confirmed",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik bisnis atau versi; jangan auto-submit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/appointments/{id}/reschedule": {
+      "post": {
+        "operationId": "holistikRescheduleAppointment",
+        "summary": "Ubah jadwal",
+        "description": "Izin: appointment.update. Booking confirmed; kunci slot lama/baru dengan urutan konsisten. Reservasi pengganti dan pelepasan lama dalam satu transaksi; gagal berarti booking lama tetap utuh.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "tags": [
+          "Booking"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-01",
+        "x-permission": "appointment.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry identik menggunakan key dan payload sama.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi aggregate; stale 409 baseline, 412/428 masih usulan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "newSlotId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "newSlotId",
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "newSlotId": "40000000-0000-4000-8000-000000000001",
+                "reason": "Alasan sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sukses (contoh sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Appointment"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "patientId": "40000000-0000-4000-8000-000000000001",
+                    "slotId": "40000000-0000-4000-8000-000000000001",
+                    "serviceId": "40000000-0000-4000-8000-000000000001",
+                    "bookingChannel": "front_desk",
+                    "status": "confirmed",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik bisnis atau versi; jangan auto-submit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SLOT_UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/appointments/{id}/cancel": {
+      "post": {
+        "operationId": "holistikCancelAppointment",
+        "summary": "Batalkan booking",
+        "description": "Izin: appointment.cancel. Hanya sebelum check-in; lepas kapasitas tepat sekali, histori tetap ada.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "tags": [
+          "Booking"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-01",
+        "x-permission": "appointment.cancel",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry identik menggunakan key dan payload sama.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi aggregate; stale 409 baseline, 412/428 masih usulan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reason": "Alasan sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sukses (contoh sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Appointment"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "patientId": "40000000-0000-4000-8000-000000000001",
+                    "slotId": "40000000-0000-4000-8000-000000000001",
+                    "serviceId": "40000000-0000-4000-8000-000000000001",
+                    "bookingChannel": "front_desk",
+                    "status": "cancelled",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik bisnis atau versi; jangan auto-submit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BOOKING_ALREADY_USED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/appointments/{id}/no-show": {
+      "post": {
+        "operationId": "holistikMarkAppointmentNoShow",
+        "summary": "Tandai tidak hadir",
+        "description": "Izin: appointment.update. Hanya confirmed melewati ambang SOP; tolak checked_in; lepaskan kapasitas sesuai kebijakan yang belum freeze.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "tags": [
+          "Booking"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-01",
+        "x-permission": "appointment.update",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry identik menggunakan key dan payload sama.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi aggregate; stale 409 baseline, 412/428 masih usulan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reason": "Alasan sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sukses (contoh sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Appointment"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "patientId": "40000000-0000-4000-8000-000000000001",
+                    "slotId": "40000000-0000-4000-8000-000000000001",
+                    "serviceId": "40000000-0000-4000-8000-000000000001",
+                    "bookingChannel": "front_desk",
+                    "status": "no_show",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik bisnis atau versi; jangan auto-submit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "BOOKING_ALREADY_USED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/queue-tickets/{id}/call": {
+      "post": {
+        "operationId": "holistikCallQueue",
+        "summary": "Panggil antrean",
+        "description": "Izin: queue.manage. Waiting → called; panggilan ulang saat called perlu event terpisah dan firstCalledAt tetap; no-show/serving/served ditolak.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-04; Doc10/11/38/39. B08/M01; FR-007/068; EA queue; bukan status FHIR Encounter; BPJS mapping kondisional; PKP3#02 kandidat; UAT-V04.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "tags": [
+          "Antrean"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-04",
+        "x-permission": "queue.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry identik menggunakan key dan payload sama.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi aggregate; stale 409 baseline, 412/428 masih usulan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (contoh sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/QueueTicket"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "encounterId": "40000000-0000-4000-8000-000000000001",
+                    "unitVisitId": "40000000-0000-4000-8000-000000000001",
+                    "unitId": "40000000-0000-4000-8000-000000000001",
+                    "serviceDate": "2026-11-29",
+                    "queueNumber": 1,
+                    "status": "called",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik bisnis atau versi; jangan auto-submit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_QUEUE_TRANSITION",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/queue-tickets/{id}/delay": {
+      "post": {
+        "operationId": "holistikDelayQueue",
+        "summary": "Tunda antrean",
+        "description": "Izin: queue.manage. Waiting/called → delayed; alasan tercatat.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-04; Doc10/11/38/39. B08/M01; FR-007/068; EA queue; bukan status FHIR Encounter; BPJS mapping kondisional; PKP3#02 kandidat; UAT-V04.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "tags": [
+          "Antrean"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-04",
+        "x-permission": "queue.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry identik menggunakan key dan payload sama.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi aggregate; stale 409 baseline, 412/428 masih usulan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reason": "Alasan sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sukses (contoh sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/QueueTicket"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "encounterId": "40000000-0000-4000-8000-000000000001",
+                    "unitVisitId": "40000000-0000-4000-8000-000000000001",
+                    "unitId": "40000000-0000-4000-8000-000000000001",
+                    "serviceDate": "2026-11-29",
+                    "queueNumber": 1,
+                    "status": "delayed",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik bisnis atau versi; jangan auto-submit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_QUEUE_TRANSITION",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/queue-tickets/{id}/recall": {
+      "post": {
+        "operationId": "holistikRecallQueue",
+        "summary": "Panggil kembali",
+        "description": "Izin: queue.manage. Delayed → called; firstCalledAt hanya diisi jika belum pernah dipanggil.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-04; Doc10/11/38/39. B08/M01; FR-007/068; EA queue; bukan status FHIR Encounter; BPJS mapping kondisional; PKP3#02 kandidat; UAT-V04.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "tags": [
+          "Antrean"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-04",
+        "x-permission": "queue.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry identik menggunakan key dan payload sama.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi aggregate; stale 409 baseline, 412/428 masih usulan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses (contoh sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/QueueTicket"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "encounterId": "40000000-0000-4000-8000-000000000001",
+                    "unitVisitId": "40000000-0000-4000-8000-000000000001",
+                    "unitId": "40000000-0000-4000-8000-000000000001",
+                    "serviceDate": "2026-11-29",
+                    "queueNumber": 1,
+                    "status": "called",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik bisnis atau versi; jangan auto-submit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_QUEUE_TRANSITION",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/queue-tickets/{id}/no-show": {
+      "post": {
+        "operationId": "holistikMarkQueueNoShow",
+        "summary": "Tandai antrean tidak hadir",
+        "description": "Izin: queue.manage. Tolak jika pelayanan sudah dimulai; tidak otomatis membatalkan Encounter. Allowed source states belum freeze.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-04; Doc10/11/38/39. B08/M01; FR-007/068; EA queue; bukan status FHIR Encounter; BPJS mapping kondisional; PKP3#02 kandidat; UAT-V04.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "tags": [
+          "Antrean"
+        ],
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-traceability": "TR-04-04",
+        "x-permission": "queue.manage",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry identik menggunakan key dan payload sama.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi aggregate; stale 409 baseline, 412/428 masih usulan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reason": "Alasan sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Sukses (contoh sintetis)",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/QueueTicket"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "encounterId": "40000000-0000-4000-8000-000000000001",
+                    "unitVisitId": "40000000-0000-4000-8000-000000000001",
+                    "unitId": "40000000-0000-4000-8000-000000000001",
+                    "serviceDate": "2026-11-29",
+                    "queueNumber": 1,
+                    "status": "no_show",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik bisnis atau versi; jangan auto-submit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_QUEUE_TRANSITION",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error sesuai konvensi",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh error sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-trace"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "traceId"
+        ],
+        "additionalProperties": false
+      },
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string",
+            "minLength": 1
+          },
+          "message": {
+            "type": "string",
+            "minLength": 1
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "field",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "trace_id": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "field_errors",
+          "trace_id"
+        ],
+        "additionalProperties": false
+      },
+      "Slot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "practitionerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "startAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "availableCapacity": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "id",
+          "unitId",
+          "practitionerId",
+          "serviceId",
+          "startAt",
+          "endAt",
+          "availableCapacity"
+        ],
+        "additionalProperties": false
+      },
+      "Appointment": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slotId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "bookingChannel": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "confirmed",
+              "cancelled",
+              "no_show",
+              "checked_in"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "patientId",
+          "slotId",
+          "serviceId",
+          "bookingChannel",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "QueueTicket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitVisitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "queueNumber": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "waiting",
+              "called",
+              "delayed",
+              "no_show",
+              "serving",
+              "served"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "firstCalledAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          }
+        },
+        "required": [
+          "id",
+          "encounterId",
+          "unitVisitId",
+          "unitId",
+          "serviceDate",
+          "queueNumber",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

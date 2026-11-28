@@ -1,0 +1,540 @@
+{
+  "info": {
+    "name": "HOLISTIK Visit Extension (Draft)",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Kontrak dan contoh sintetis saja, bukan mock."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": "40000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "item": [
+    {
+      "name": "holistikListAppointmentSlots",
+      "request": {
+        "method": "GET",
+        "description": "Izin: appointment.read. Kapasitas advisory; filter scope aktif; validasi from <= to; bukan reservasi.\n\nScope organisasi server-side, audit actor/version/trace. Read-only; no-store. \n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; hasil kosong atau detail scoped benar. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/appointment-slots?from=2026-11-29&to=2026-11-29",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointment-slots"
+          ],
+          "query": [
+            {
+              "key": "unitId",
+              "value": "40000000-0000-4000-8000-000000000001",
+              "disabled": true
+            },
+            {
+              "key": "practitionerId",
+              "value": "40000000-0000-4000-8000-000000000001",
+              "disabled": true
+            },
+            {
+              "key": "serviceId",
+              "value": "40000000-0000-4000-8000-000000000001",
+              "disabled": true
+            },
+            {
+              "key": "from",
+              "value": "2026-11-29",
+              "disabled": false
+            },
+            {
+              "key": "to",
+              "value": "2026-11-29",
+              "disabled": false
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"40000000-0000-4000-8000-000000000001\",\n      \"unitId\": \"40000000-0000-4000-8000-000000000001\",\n      \"practitionerId\": \"40000000-0000-4000-8000-000000000001\",\n      \"serviceId\": \"40000000-0000-4000-8000-000000000001\",\n      \"startAt\": \"2026-11-29T02:00:00Z\",\n      \"endAt\": \"2026-11-29T02:00:00Z\",\n      \"availableCapacity\": 1\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-trace\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCreateAppointment",
+      "request": {
+        "method": "POST",
+        "description": "Izin: appointment.create. Pasien canonical aktif; verifikasi jadwal, hari libur, privilege, kecocokan layanan dan kapasitas dengan lock. Slot terakhir hanya dapat dipesan sekali sesuai kapasitas.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. \n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCreateAppointment"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/appointments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"patientId\": \"40000000-0000-4000-8000-000000000001\",\n  \"slotId\": \"40000000-0000-4000-8000-000000000001\",\n  \"serviceId\": \"40000000-0000-4000-8000-000000000001\",\n  \"bookingChannel\": \"front_desk\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000001\",\n    \"patientId\": \"40000000-0000-4000-8000-000000000001\",\n    \"slotId\": \"40000000-0000-4000-8000-000000000001\",\n    \"serviceId\": \"40000000-0000-4000-8000-000000000001\",\n    \"bookingChannel\": \"front_desk\",\n    \"status\": \"confirmed\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikGetAppointment",
+      "request": {
+        "method": "GET",
+        "description": "Izin: appointment.read. Hanya booking dalam scope yang diizinkan; tidak mengembalikan PII tak diperlukan.\n\nScope organisasi server-side, audit actor/version/trace. Read-only; no-store. \n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; hasil kosong atau detail scoped benar. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/appointments/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments",
+            "{{id}}"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000001\",\n    \"patientId\": \"40000000-0000-4000-8000-000000000001\",\n    \"slotId\": \"40000000-0000-4000-8000-000000000001\",\n    \"serviceId\": \"40000000-0000-4000-8000-000000000001\",\n    \"bookingChannel\": \"front_desk\",\n    \"status\": \"confirmed\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikRescheduleAppointment",
+      "request": {
+        "method": "POST",
+        "description": "Izin: appointment.update. Booking confirmed; kunci slot lama/baru dengan urutan konsisten. Reservasi pengganti dan pelepasan lama dalam satu transaksi; gagal berarti booking lama tetap utuh.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikRescheduleAppointment"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/appointments/{{id}}/reschedule",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments",
+            "{{id}}",
+            "reschedule"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"newSlotId\": \"40000000-0000-4000-8000-000000000001\",\n  \"reason\": \"Alasan sintetis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000001\",\n    \"patientId\": \"40000000-0000-4000-8000-000000000001\",\n    \"slotId\": \"40000000-0000-4000-8000-000000000001\",\n    \"serviceId\": \"40000000-0000-4000-8000-000000000001\",\n    \"bookingChannel\": \"front_desk\",\n    \"status\": \"confirmed\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCancelAppointment",
+      "request": {
+        "method": "POST",
+        "description": "Izin: appointment.cancel. Hanya sebelum check-in; lepas kapasitas tepat sekali, histori tetap ada.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCancelAppointment"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/appointments/{{id}}/cancel",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments",
+            "{{id}}",
+            "cancel"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Alasan sintetis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000001\",\n    \"patientId\": \"40000000-0000-4000-8000-000000000001\",\n    \"slotId\": \"40000000-0000-4000-8000-000000000001\",\n    \"serviceId\": \"40000000-0000-4000-8000-000000000001\",\n    \"bookingChannel\": \"front_desk\",\n    \"status\": \"cancelled\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikMarkAppointmentNoShow",
+      "request": {
+        "method": "POST",
+        "description": "Izin: appointment.update. Hanya confirmed melewati ambang SOP; tolak checked_in; lepaskan kapasitas sesuai kebijakan yang belum freeze.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-01; Doc10/11/38/39. B05/M01; FR-005/069; EA scheduling; FHIR Appointment/Slot bukan kiriman default; Mobile JKN kondisional; PKP3#01 kandidat; UAT-V01.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikMarkAppointmentNoShow"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/appointments/{{id}}/no-show",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "appointments",
+            "{{id}}",
+            "no-show"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Alasan sintetis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000001\",\n    \"patientId\": \"40000000-0000-4000-8000-000000000001\",\n    \"slotId\": \"40000000-0000-4000-8000-000000000001\",\n    \"serviceId\": \"40000000-0000-4000-8000-000000000001\",\n    \"bookingChannel\": \"front_desk\",\n    \"status\": \"no_show\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCallQueue",
+      "request": {
+        "method": "POST",
+        "description": "Izin: queue.manage. Waiting → called; panggilan ulang saat called perlu event terpisah dan firstCalledAt tetap; no-show/serving/served ditolak.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-04; Doc10/11/38/39. B08/M01; FR-007/068; EA queue; bukan status FHIR Encounter; BPJS mapping kondisional; PKP3#02 kandidat; UAT-V04.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCallQueue"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/queue-tickets/{{id}}/call",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "queue-tickets",
+            "{{id}}",
+            "call"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000001\",\n    \"encounterId\": \"40000000-0000-4000-8000-000000000001\",\n    \"unitVisitId\": \"40000000-0000-4000-8000-000000000001\",\n    \"unitId\": \"40000000-0000-4000-8000-000000000001\",\n    \"serviceDate\": \"2026-11-29\",\n    \"queueNumber\": 1,\n    \"status\": \"called\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikDelayQueue",
+      "request": {
+        "method": "POST",
+        "description": "Izin: queue.manage. Waiting/called → delayed; alasan tercatat.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-04; Doc10/11/38/39. B08/M01; FR-007/068; EA queue; bukan status FHIR Encounter; BPJS mapping kondisional; PKP3#02 kandidat; UAT-V04.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikDelayQueue"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/queue-tickets/{{id}}/delay",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "queue-tickets",
+            "{{id}}",
+            "delay"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Alasan sintetis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000001\",\n    \"encounterId\": \"40000000-0000-4000-8000-000000000001\",\n    \"unitVisitId\": \"40000000-0000-4000-8000-000000000001\",\n    \"unitId\": \"40000000-0000-4000-8000-000000000001\",\n    \"serviceDate\": \"2026-11-29\",\n    \"queueNumber\": 1,\n    \"status\": \"delayed\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikRecallQueue",
+      "request": {
+        "method": "POST",
+        "description": "Izin: queue.manage. Delayed → called; firstCalledAt hanya diisi jika belum pernah dipanggil.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-04; Doc10/11/38/39. B08/M01; FR-007/068; EA queue; bukan status FHIR Encounter; BPJS mapping kondisional; PKP3#02 kandidat; UAT-V04.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikRecallQueue"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/queue-tickets/{{id}}/recall",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "queue-tickets",
+            "{{id}}",
+            "recall"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000001\",\n    \"encounterId\": \"40000000-0000-4000-8000-000000000001\",\n    \"unitVisitId\": \"40000000-0000-4000-8000-000000000001\",\n    \"unitId\": \"40000000-0000-4000-8000-000000000001\",\n    \"serviceDate\": \"2026-11-29\",\n    \"queueNumber\": 1,\n    \"status\": \"called\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikMarkQueueNoShow",
+      "request": {
+        "method": "POST",
+        "description": "Izin: queue.manage. Tolak jika pelayanan sudah dimulai; tidak otomatis membatalkan Encounter. Allowed source states belum freeze.\n\nScope organisasi server-side, audit actor/version/trace. Idempotency-Key wajib; audit/outbox dalam transaksi sesuai kebijakan. If-Match wajib sebagai kandidat; baseline konflik 409; 412/428 belum disetujui.\n\nTrace: Doc12/TR-04-04; Doc10/11/38/39. B08/M01; FR-007/068; EA queue; bukan status FHIR Encounter; BPJS mapping kondisional; PKP3#02 kandidat; UAT-V04.\n\nAcceptance belum diuji: valid scope; cross-tenant ditolak; replay tidak menggandakan efek, konflik versi/state ditolak, rollback atomik. Enum, kebijakan waktu, permission dan EP belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikMarkQueueNoShow"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/queue-tickets/{{id}}/no-show",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "queue-tickets",
+            "{{id}}",
+            "no-show"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Alasan sintetis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000001\",\n    \"encounterId\": \"40000000-0000-4000-8000-000000000001\",\n    \"unitVisitId\": \"40000000-0000-4000-8000-000000000001\",\n    \"unitId\": \"40000000-0000-4000-8000-000000000001\",\n    \"serviceDate\": \"2026-11-29\",\n    \"queueNumber\": 1,\n    \"status\": \"no_show\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}"
+        }
+      ]
+    }
+  ]
+}
