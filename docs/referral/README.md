@@ -26,6 +26,30 @@ Mitra aktif bukan kapasitas real-time; daftar jejaring lokal bukan kandidat nasi
 | POST | `/referrals/{id}/transitions` | holistikTransitionReferral |
 | POST | `/referrals/{id}/revisions` | holistikReviseReferral |
 | POST | `/referrals/{id}/close` | holistikCloseReferral |
+| POST | `/referrals/{id}/candidate-sessions` | holistikCreateReferralCandidateSession |
+| GET | `/referrals/{id}/candidate-sessions/{sessionId}` | holistikGetReferralCandidateSession |
+| POST | `/referral-candidate-sessions/{id}/criteria-responses` | holistikSubmitReferralCriteria |
+| GET | `/referral-candidate-sessions/{id}/candidates` | holistikListReferralCandidates |
+| POST | `/referral-candidate-sessions/{id}/select` | holistikSelectReferralCandidate |
+| POST | `/referrals/{id}/deliveries` | holistikQueueReferralDelivery |
+| GET | `/referrals/{id}/deliveries` | holistikListReferralDeliveries |
+| POST | `/referrals/{id}/exam-requests` | holistikCreateExternalExamRequest |
+| POST | `/external-exam-requests/{id}/order` | holistikOrderExternalExam |
+| GET | `/referrals/{id}/exam-requests` | holistikListExternalExamRequests |
+| POST | `/clinical/files/upload-intents` | holistikCreateClinicalFileUploadIntent |
+| POST | `/clinical/files/{id}/finalize` | holistikFinalizeClinicalFileUpload |
+| GET | `/clinical/files/{id}/status` | holistikGetClinicalFileStatus |
+| POST | `/referrals/{id}/external-results` | recordExternalResultProposed |
+| POST | `/external-results/{id}/verify-identity` | holistikVerifyExternalResultIdentity |
+| GET | `/referrals/{id}/external-results` | holistikListExternalResults |
+| GET | `/external-results/{id}/document` | holistikAccessExternalResultDocument |
+| POST | `/external-results/{id}/revisions` | holistikReviseExternalResult |
+| POST | `/external-results/{id}/transcriptions` | holistikRecordExternalResultTranscription |
+| POST | `/external-result-items/{id}/verify` | holistikVerifyExternalResultItem |
+| POST | `/external-results/{id}/reviews` | holistikReviewExternalResult |
+| POST | `/external-result-reviews/{id}/sign` | holistikSignExternalResultReview |
+| GET | `/external-results/{id}/reviews` | holistikListExternalResultReviews |
+| POST | `/external-results/{id}/actions` | holistikRecordExternalResultAction |
 
 ### holistikListReferralPartners
 
