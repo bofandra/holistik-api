@@ -40,5 +40,11 @@
     "label": "Rujukan & hasil eksternal",
     "openapi": "openapi/referral-extension.json",
     "postman": "postman/referral-extension.postman_collection.json"
+  },
+  {
+    "id": "pharmacy-extension",
+    "label": "Resep & Farmasi",
+    "openapi": "openapi/pharmacy-extension.json",
+    "postman": "postman/pharmacy-extension.postman_collection.json"
   }
 ]
