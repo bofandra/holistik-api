@@ -16,6 +16,10 @@ python3 -m http.server 8080 --bind 127.0.0.1 --directory dist
 
 Buka http://127.0.0.1:8080/. Jangan buka index.html langsung dengan file:// karena fetch JSON memerlukan HTTP.
 
+## Pilih domain API
+
+Dropdown menyediakan tujuh kontrak terpisah: Sprint 01, Mastering, Patient & MPI, Visit, Assessment, Clinical, Referral. Pilihan domain mengubah spesifikasi, jumlah endpoint aktual dan tautan unduhan OpenAPI/Postman. URL `?domain=referral-extension` dapat dibagikan; nilai tidak dikenal kembali ke baseline. Kontrak tidak digabung untuk menghindari konflik operationId atau schema. Hanya tujuh pasangan artefak dan environment lokal dalam allowlist yang disalin; Markdown internal tidak diterbitkan oleh Pages.
+
 ## Preview PR
 
 Workflow membangun artifact holistik-portal-preview pada pull request. Unduh dari Actions, ekstrak, lalu jalankan server lokal pada direktori tersebut. Tidak melakukan deployment dari PR.
@@ -26,7 +30,7 @@ Workflow membangun artifact holistik-portal-preview pada pull request. Unduh dar
 2. Administrator buka Settings > Pages > Build and deployment > Source > GitHub Actions.
 3. Merge PR setelah persetujuan. Workflow API documentation portal akan berjalan di main. Bila perlu jalankan workflow_dispatch pada main.
 4. Verifikasi deploy job sukses dan buka URL dari output deployment. Target konvensional: https://bofandra.github.io/holistik-api/ (belum aktif sampai deploy sukses).
-5. Buka endpoint GET /patients dan POST /registrations; pastikan schema, sample, filter, dan tautan download berfungsi serta tombol Try it out tidak tersedia.
+5. Buka endpoint GET /patients dan POST /registrations; pilih setiap domain termasuk Referral dan cocokkan tautan unduhan; pastikan schema, sample, filter, dan tautan download berfungsi serta tombol Try it out tidak tersedia.
 
 Referensi resmi: https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages
 
