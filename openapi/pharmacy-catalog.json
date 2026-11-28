@@ -113,6 +113,94 @@
       "trace": "TR-08-02",
       "permission": "pharmacy.safety.check",
       "status": "draft"
+    },
+    {
+      "operationId": "holistikListFEFOOptions",
+      "method": "GET",
+      "path": "/pharmacy/prescriptions/{id}/lot-options",
+      "trace": "TR-08-03",
+      "permission": "dispense.prepare",
+      "status": "draft"
+    },
+    {
+      "operationId": "prepareRx",
+      "method": "POST",
+      "path": "/pharmacy/prescriptions/{id}/preparations",
+      "trace": "TR-08-03",
+      "permission": "dispense.prepare",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikVerifyPreparation",
+      "method": "POST",
+      "path": "/pharmacy/preparations/{id}/verify",
+      "trace": "TR-08-03",
+      "permission": "dispense.prepare.verify",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetDispenseLabel",
+      "method": "GET",
+      "path": "/pharmacy/preparations/{id}/label",
+      "trace": "TR-08-03",
+      "permission": "dispense.prepare",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCancelPreparation",
+      "method": "POST",
+      "path": "/pharmacy/preparations/{id}/cancel",
+      "trace": "TR-08-03",
+      "permission": "dispense.prepare",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateCompoundBatch",
+      "method": "POST",
+      "path": "/pharmacy/preparations/{id}/compound-batches",
+      "trace": "TR-08-03",
+      "permission": "pharmacy.compound",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordCompoundProduction",
+      "method": "POST",
+      "path": "/pharmacy/compound-batches/{id}/record-production",
+      "trace": "TR-08-03",
+      "permission": "pharmacy.compound",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReleaseCompoundBatch",
+      "method": "POST",
+      "path": "/pharmacy/compound-batches/{id}/release",
+      "trace": "TR-08-03",
+      "permission": "pharmacy.compound.verify",
+      "status": "draft"
+    },
+    {
+      "operationId": "dispensePrescription",
+      "method": "POST",
+      "path": "/pharmacy/dispenses",
+      "trace": "TR-08-04",
+      "permission": "pharmacy.dispense",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetDispense",
+      "method": "GET",
+      "path": "/pharmacy/dispenses/{id}",
+      "trace": "TR-08-04",
+      "permission": "pharmacy.dispense.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetPrescriptionFulfillment",
+      "method": "GET",
+      "path": "/pharmacy/prescriptions/{id}/fulfillment",
+      "trace": "TR-08-04",
+      "permission": "pharmacy.dispense.read",
+      "status": "draft"
     }
   ],
   "reuse": [
@@ -120,10 +208,9 @@
     "Allergy/CDS and shared clinical signing — existing assessment/clinical"
   ],
   "deferred": [
-    "TR-08-03 preparation/compound",
-    "TR-08-04 dispensing",
     "TR-08-05/06/07 counseling/return/MESO; P27/P31",
     "TR-08-08/09 stock safety and integration",
-    "DTO, policy, MIME, error/version semantics, baseline YAML parity and UAT freeze"
+    "DTO, policy, MIME, error/version semantics, baseline YAML parity and UAT freeze",
+    "Physical inventory reservation/ledger and compound output accounting, partial handover recovery, BUD/label/SOP, exact version/error semantics and baseline YAML P19/P20 require freeze"
   ]
 }
