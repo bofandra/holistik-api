@@ -17,3 +17,9 @@
 - [Panduan publikasi dan preview lokal](docs/portal.md).
 - GitHub Pages: `https://bofandra.github.io/holistik-api/` adalah alamat yang direncanakan, belum aktif/terverifikasi.
 - Portal read-only, menggunakan kontrak yang sama tanpa duplikasi schema; tidak ada Try it out, token atau API live.
+
+## Spesifikasi lengkap v0.1.1-draft
+
+- [API Reference per endpoint](docs/api-reference.md): 43 acceptance scenarios, 26 error cases, field dictionary, rules, mapping and traceability.
+- [Konvensi kontrak bersama](docs/contract-conventions.md).
+- Scope repo: kontrak/spesifikasi dan dokumentasi saja. Mock API/server tidak direncanakan. Tidak ada implementasi backend.

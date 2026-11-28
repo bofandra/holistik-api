@@ -37,3 +37,7 @@ Periode 29 Nov–5 Des 2026. Target demo internal walk-in self-pay. Tidak ada im
 | Lookup dan queue | Dok.03/06/12; rekonsiliasi FR belum lengkap | Tidak default | Self-pay saja | Bukti dan EP belum diverifikasi | Master/IAM/visit |
 
 Semua evidence GAP; bukan klaim kepatuhan. Data model utama: organization, service_unit, service_catalog, practitioner, user_account, role_assignment, payer, patient, patient_identifier, registration, encounter, unit_visit, queue_ticket, registration_coverage. Canonical model Dok.38 perlu review field-level sebelum freeze.
+
+## Pendetailan v0.1.1
+
+Lihat [API reference](api-reference.md) dan [konvensi](contract-conventions.md). Error codes tambahan adalah kandidat untuk review K09, bukan keputusan final. 43 acceptance scenarios belum dijalankan. Mock API dikeluarkan dari roadmap.
