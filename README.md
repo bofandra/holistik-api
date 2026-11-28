@@ -32,3 +32,8 @@
 
 - [DTO, enum dan contoh JSON](docs/mastering/dto-reference.md) · [Mastering Postman Collection](postman/mastering-extension.postman_collection.json).
 - Validasi contoh: `node scripts/check-mastering-examples.mjs`.
+
+## Patient & MPI extension v0.3.0-draft
+
+- [Patient API Reference](docs/patient/README.md), [OpenAPI](openapi/patient-extension.json), [catalog](openapi/patient-catalog.json), [Postman](postman/patient-extension.postman_collection.json).
+- 23 new candidate operations, 2 reuse (P01/P02), 251 saved response examples, 115 acceptance items. No backend/mock. DTO and privacy decisions require freeze.
