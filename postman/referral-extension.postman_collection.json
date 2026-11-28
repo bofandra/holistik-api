@@ -1,0 +1,940 @@
+{
+  "info": {
+    "name": "HOLISTIK Referral Extension v0.11.0-draft",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Independent synthetic examples only."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": "63000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "item": [
+    {
+      "name": "holistikListReferralPartners",
+      "request": {
+        "method": "GET",
+        "description": "Izin: referral.partner.read. Default active/effective at asOf; filters capability, status, search scoped; local network is not real-time national candidate/availability.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-01; A08/F16 M05/M21; FR-014/035/003; Organization/Location/HealthcareService references conditional; BPJS facility/poli code per contract; PKP11#01/#05, TKK4 candidate; EA MDM/referral; UAT-R01. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, filter and masking correct. Default active/effective at asOf; filters capability, status, search scoped; local network is not real-time national candidate/availability.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/referral-partners",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-partners"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"63000000-0000-4000-8000-000000000001\",\n      \"partnerCode\": \"DEMO-PARTNER\",\n      \"partnerName\": \"Fasilitas Contoh\",\n      \"partnerType\": \"hospital\",\n      \"networkType\": \"contracted\",\n      \"timezone\": \"Asia/Jakarta\",\n      \"status\": \"active\",\n      \"version\": 1\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-referral\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCreateReferralPartner",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.partner.manage. Unique stable partnerCode per org; verified contacts/region reference and valid IANA timezone; local ID not remote IHS; draft only.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-01; A08/F16 M05/M21; FR-014/035/003; Organization/Location/HealthcareService references conditional; BPJS facility/poli code per contract; PKP11#01/#05, TKK4 candidate; EA MDM/referral; UAT-R01. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Unique stable partnerCode per org; verified contacts/region reference and valid IANA timezone; local ID not remote IHS; draft only.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCreateReferralPartner"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referral-partners",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-partners"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"partnerCode\": \"DEMO-PARTNER\",\n  \"partnerName\": \"Fasilitas Contoh\",\n  \"partnerType\": \"hospital\",\n  \"networkType\": \"contracted\",\n  \"timezone\": \"Asia/Jakarta\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000002\",\n    \"partnerCode\": \"DEMO-PARTNER\",\n    \"partnerName\": \"Fasilitas Contoh\",\n    \"partnerType\": \"hospital\",\n    \"networkType\": \"contracted\",\n    \"timezone\": \"Asia/Jakarta\",\n    \"status\": \"draft\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikUpdateReferralPartner",
+      "request": {
+        "method": "PATCH",
+        "description": "Izin: referral.partner.manage. Draft or controlled revision; changes nonempty, reason, preserve historic snapshot; no silent active changes or remote mapping from FE.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-01; A08/F16 M05/M21; FR-014/035/003; Organization/Location/HealthcareService references conditional; BPJS facility/poli code per contract; PKP11#01/#05, TKK4 candidate; EA MDM/referral; UAT-R01. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Draft or controlled revision; changes nonempty, reason, preserve historic snapshot; no silent active changes or remote mapping from FE.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikUpdateReferralPartner"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referral-partners/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-partners",
+            "{{id}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Alasan sintetis\",\n  \"changes\": {\n    \"partnerName\": \"Fasilitas Contoh Revisi\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000003\",\n    \"partnerCode\": \"DEMO-PARTNER\",\n    \"partnerName\": \"Fasilitas Contoh\",\n    \"partnerType\": \"hospital\",\n    \"networkType\": \"contracted\",\n    \"timezone\": \"Asia/Jakarta\",\n    \"status\": \"draft\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikVerifyReferralPartner",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.partner.approve. Verified actual evidence and authorized reviewer; remote identifier validated through mapping authority, not arbitrary client ID. DTO evidence shape candidate.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-01; A08/F16 M05/M21; FR-014/035/003; Organization/Location/HealthcareService references conditional; BPJS facility/poli code per contract; PKP11#01/#05, TKK4 candidate; EA MDM/referral; UAT-R01. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Verified actual evidence and authorized reviewer; remote identifier validated through mapping authority, not arbitrary client ID. DTO evidence shape candidate.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikVerifyReferralPartner"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referral-partners/{{id}}/verify",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-partners",
+            "{{id}}",
+            "verify"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"evidenceFileId\": \"63000000-0000-4000-8000-000000000004\",\n  \"verifiedReference\": \"DEMO-EVIDENCE\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000005\",\n    \"partnerCode\": \"DEMO-PARTNER\",\n    \"partnerName\": \"Fasilitas Contoh\",\n    \"partnerType\": \"hospital\",\n    \"networkType\": \"contracted\",\n    \"timezone\": \"Asia/Jakarta\",\n    \"status\": \"verified\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikActivateReferralPartner",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.partner.approve. Require verified partner and applicable active capabilities/contract, noncontracted/public policy distinct; no availability promise.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-01; A08/F16 M05/M21; FR-014/035/003; Organization/Location/HealthcareService references conditional; BPJS facility/poli code per contract; PKP11#01/#05, TKK4 candidate; EA MDM/referral; UAT-R01. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Require verified partner and applicable active capabilities/contract, noncontracted/public policy distinct; no availability promise.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikActivateReferralPartner"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referral-partners/{{id}}/activate",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-partners",
+            "{{id}}",
+            "activate"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"effectiveFrom\": \"2026-11-29T02:00:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000006\",\n    \"partnerCode\": \"DEMO-PARTNER\",\n    \"partnerName\": \"Fasilitas Contoh\",\n    \"partnerType\": \"hospital\",\n    \"networkType\": \"contracted\",\n    \"timezone\": \"Asia/Jakarta\",\n    \"status\": \"active\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikSuspendReferralPartner",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.partner.approve. No destructive delete; block new use per policy, preserve issued referral and existing follow-up.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-01; A08/F16 M05/M21; FR-014/035/003; Organization/Location/HealthcareService references conditional; BPJS facility/poli code per contract; PKP11#01/#05, TKK4 candidate; EA MDM/referral; UAT-R01. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. No destructive delete; block new use per policy, preserve issued referral and existing follow-up.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikSuspendReferralPartner"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referral-partners/{{id}}/suspend",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-partners",
+            "{{id}}",
+            "suspend"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Alasan sintetis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000007\",\n    \"partnerCode\": \"DEMO-PARTNER\",\n    \"partnerName\": \"Fasilitas Contoh\",\n    \"partnerType\": \"hospital\",\n    \"networkType\": \"contracted\",\n    \"timezone\": \"Asia/Jakarta\",\n    \"status\": \"suspended\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCreatePartnerCapability",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.partner.manage. Same-org partner, valid concept/period, no overlap where policy requires; active status not bed/slot capacity; approval lifecycle still open.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-01; A08/F16 M05/M21; FR-014/035/003; Organization/Location/HealthcareService references conditional; BPJS facility/poli code per contract; PKP11#01/#05, TKK4 candidate; EA MDM/referral; UAT-R01. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Same-org partner, valid concept/period, no overlap where policy requires; active status not bed/slot capacity; approval lifecycle still open.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCreatePartnerCapability"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referral-partners/{{id}}/capabilities",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-partners",
+            "{{id}}",
+            "capabilities"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"capabilityCode\": \"DEMO-CAP\",\n  \"capabilityDisplay\": \"Contoh sintetis\",\n  \"capabilityType\": \"patient_referral\",\n  \"effectiveFrom\": \"2026-11-29T02:00:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000008\",\n    \"partnerId\": \"63000000-0000-4000-8000-000000000009\",\n    \"capabilityCode\": \"DEMO-CAP\",\n    \"capabilityDisplay\": \"Contoh sintetis\",\n    \"capabilityType\": \"patient_referral\",\n    \"effectiveFrom\": \"2026-11-29T02:00:00Z\",\n    \"status\": \"draft\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCreatePartnerAgreement",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.partner.manage. Draft, scope and legal data-sharing basis per approved policy; valid period and channel; no automatic transmission.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-01; A08/F16 M05/M21; FR-014/035/003; Organization/Location/HealthcareService references conditional; BPJS facility/poli code per contract; PKP11#01/#05, TKK4 candidate; EA MDM/referral; UAT-R01. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Draft, scope and legal data-sharing basis per approved policy; valid period and channel; no automatic transmission.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCreatePartnerAgreement"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referral-partners/{{id}}/agreements",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-partners",
+            "{{id}}",
+            "agreements"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"agreementNo\": \"DEMO-AGR\",\n  \"agreementType\": \"Contoh sintetis\",\n  \"scopeText\": \"Contoh sintetis\",\n  \"channelCode\": \"Contoh sintetis\",\n  \"effectiveFrom\": \"2026-11-29T02:00:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000010\",\n    \"partnerId\": \"63000000-0000-4000-8000-000000000011\",\n    \"agreementNo\": \"DEMO-AGR\",\n    \"agreementType\": \"Contoh sintetis\",\n    \"scopeText\": \"Contoh sintetis\",\n    \"channelCode\": \"Contoh sintetis\",\n    \"effectiveFrom\": \"2026-11-29T02:00:00Z\",\n    \"status\": \"draft\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikPublishPartnerAgreement",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.partner.approve. Authorized approval; check scope/effective period overlap under lock; preserve older version; F16 evaluation same partner ID.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-01; A08/F16 M05/M21; FR-014/035/003; Organization/Location/HealthcareService references conditional; BPJS facility/poli code per contract; PKP11#01/#05, TKK4 candidate; EA MDM/referral; UAT-R01. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Authorized approval; check scope/effective period overlap under lock; preserve older version; F16 evaluation same partner ID.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikPublishPartnerAgreement"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referral-partner-agreements/{{id}}/publish",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-partner-agreements",
+            "{{id}}",
+            "publish"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"approvalEvidenceRef\": \"63000000-0000-4000-8000-000000000012\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000013\",\n    \"partnerId\": \"63000000-0000-4000-8000-000000000014\",\n    \"agreementNo\": \"DEMO-AGR\",\n    \"agreementType\": \"Contoh sintetis\",\n    \"scopeText\": \"Contoh sintetis\",\n    \"channelCode\": \"Contoh sintetis\",\n    \"effectiveFrom\": \"2026-11-29T02:00:00Z\",\n    \"status\": \"active\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "createReferral",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.create. P13 baseline ID retained; DTO candidate. Derive patient from source Encounter, verify owner, exact source refs, signed evidence where required, disclosure basis and consent; target optional in draft; no automatic send or invented diagnosis.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task/Bundle ServiceRequest/CarePlan only approved RJ profile; BPJS referral conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. P13 baseline ID retained; DTO candidate. Derive patient from source Encounter, verify owner, exact source refs, signed evidence where required, disclosure basis and consent; target optional in draft; no automatic send or invented diagnosis.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-createReferral"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referrals",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"sourceEncounterId\": \"63000000-0000-4000-8000-000000000015\",\n  \"referralType\": \"patient_referral\",\n  \"ownerPractitionerId\": \"63000000-0000-4000-8000-000000000016\",\n  \"reasonText\": \"Contoh sintetis\",\n  \"urgencyCode\": \"routine\",\n  \"diagnosisRefs\": [],\n  \"sourceRefs\": [\n    {\n      \"kind\": \"clinical_note\",\n      \"id\": \"63000000-0000-4000-8000-000000000021\",\n      \"version\": 1\n    }\n  ],\n  \"disclosureBasisCode\": \"demo-approved-basis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000017\",\n    \"sourceEncounterId\": \"63000000-0000-4000-8000-000000000018\",\n    \"patientId\": \"63000000-0000-4000-8000-000000000019\",\n    \"referralNumber\": \"REF-DEMO-001\",\n    \"referralType\": \"patient_referral\",\n    \"ownerPractitionerId\": \"63000000-0000-4000-8000-000000000020\",\n    \"reasonText\": \"Contoh sintetis\",\n    \"urgencyCode\": \"routine\",\n    \"diagnosisRefs\": [],\n    \"sourceRefs\": [],\n    \"disclosureBasisCode\": \"demo-approved-basis\",\n    \"status\": \"draft\",\n    \"revisionNo\": 1,\n    \"deliveryState\": \"not_requested\",\n    \"resultState\": \"pending\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "getReferral",
+      "request": {
+        "method": "GET",
+        "description": "Izin: referral.read. OperationId candidate per Doc21; local status, remote delivery, result and follow-up distinct. Purpose and scope checked.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task/Bundle ServiceRequest/CarePlan only approved RJ profile; BPJS referral conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, filter and masking correct. OperationId candidate per Doc21; local status, remote delivery, result and follow-up distinct. Purpose and scope checked.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/referrals/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals",
+            "{{id}}"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000022\",\n    \"sourceEncounterId\": \"63000000-0000-4000-8000-000000000023\",\n    \"patientId\": \"63000000-0000-4000-8000-000000000024\",\n    \"referralNumber\": \"REF-DEMO-001\",\n    \"referralType\": \"patient_referral\",\n    \"ownerPractitionerId\": \"63000000-0000-4000-8000-000000000025\",\n    \"reasonText\": \"Contoh sintetis\",\n    \"urgencyCode\": \"routine\",\n    \"diagnosisRefs\": [],\n    \"sourceRefs\": [],\n    \"disclosureBasisCode\": \"demo-approved-basis\",\n    \"status\": \"draft\",\n    \"revisionNo\": 1,\n    \"deliveryState\": \"not_requested\",\n    \"resultState\": \"pending\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListEncounterReferrals",
+      "request": {
+        "method": "GET",
+        "description": "Izin: referral.read. Source encounter scoped; list lifecycle and owner, no assumption accepted from delivery.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task/Bundle ServiceRequest/CarePlan only approved RJ profile; BPJS referral conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, filter and masking correct. Source encounter scoped; list lifecycle and owner, no assumption accepted from delivery.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/encounters/{{id}}/referrals",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "encounters",
+            "{{id}}",
+            "referrals"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"63000000-0000-4000-8000-000000000026\",\n      \"sourceEncounterId\": \"63000000-0000-4000-8000-000000000027\",\n      \"patientId\": \"63000000-0000-4000-8000-000000000028\",\n      \"referralNumber\": \"REF-DEMO-001\",\n      \"referralType\": \"patient_referral\",\n      \"ownerPractitionerId\": \"63000000-0000-4000-8000-000000000029\",\n      \"reasonText\": \"Contoh sintetis\",\n      \"urgencyCode\": \"routine\",\n      \"diagnosisRefs\": [],\n      \"sourceRefs\": [],\n      \"disclosureBasisCode\": \"demo-approved-basis\",\n      \"status\": \"draft\",\n      \"revisionNo\": 1,\n      \"deliveryState\": \"not_requested\",\n      \"resultState\": \"pending\",\n      \"version\": 1\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-referral\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikUpdateReferralDraft",
+      "request": {
+        "method": "PATCH",
+        "description": "Izin: referral.create. Draft only, nonempty changes, source/patient immutable, validate resulting context; after issue target change needs revision.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task/Bundle ServiceRequest/CarePlan only approved RJ profile; BPJS referral conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Draft only, nonempty changes, source/patient immutable, validate resulting context; after issue target change needs revision.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikUpdateReferralDraft"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referrals/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals",
+            "{{id}}"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reasonText\": \"Klarifikasi sintetis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000030\",\n    \"sourceEncounterId\": \"63000000-0000-4000-8000-000000000031\",\n    \"patientId\": \"63000000-0000-4000-8000-000000000032\",\n    \"referralNumber\": \"REF-DEMO-001\",\n    \"referralType\": \"patient_referral\",\n    \"ownerPractitionerId\": \"63000000-0000-4000-8000-000000000033\",\n    \"reasonText\": \"Contoh sintetis\",\n    \"urgencyCode\": \"routine\",\n    \"diagnosisRefs\": [],\n    \"sourceRefs\": [],\n    \"disclosureBasisCode\": \"demo-approved-basis\",\n    \"status\": \"draft\",\n    \"revisionNo\": 1,\n    \"deliveryState\": \"not_requested\",\n    \"resultState\": \"pending\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikIssueReferral",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.issue. Verify exact current revision and applicable partner/capability/agreement, disclosure and authorization; snapshot target and source, sign, create/reuse owned followup atomically; external TTE pending only if configured, not issued until verified; urgent care not blocked by eligibility/downtime.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task/Bundle ServiceRequest/CarePlan only approved RJ profile; BPJS referral conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Verify exact current revision and applicable partner/capability/agreement, disclosure and authorization; snapshot target and source, sign, create/reuse owned followup atomically; external TTE pending only if configured, not issued until verified; urgent care not blocked by eligibility/downtime.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikIssueReferral"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referrals/{{id}}/issue",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals",
+            "{{id}}",
+            "issue"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"templateId\": \"63000000-0000-4000-8000-000000000034\",\n  \"expectedRevision\": 1,\n  \"confirmation\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000035\",\n    \"sourceEncounterId\": \"63000000-0000-4000-8000-000000000036\",\n    \"patientId\": \"63000000-0000-4000-8000-000000000037\",\n    \"referralNumber\": \"REF-DEMO-001\",\n    \"referralType\": \"patient_referral\",\n    \"ownerPractitionerId\": \"63000000-0000-4000-8000-000000000038\",\n    \"reasonText\": \"Contoh sintetis\",\n    \"urgencyCode\": \"routine\",\n    \"diagnosisRefs\": [],\n    \"sourceRefs\": [],\n    \"disclosureBasisCode\": \"demo-approved-basis\",\n    \"status\": \"issued\",\n    \"revisionNo\": 1,\n    \"deliveryState\": \"not_requested\",\n    \"resultState\": \"pending\",\n    \"version\": 1,\n    \"issuedAt\": \"2026-11-29T02:00:00Z\",\n    \"signedDocumentFileId\": \"63000000-0000-4000-8000-000000000039\",\n    \"followupTaskId\": \"63000000-0000-4000-8000-000000000040\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikRecordReferralCommunication",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.communicate. Actual contact, recipient and evidence where applicable; handover condition/urgency per SOP; authorized PHI channel; no status acceptance solely from transport ACK.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-03; C15/C18/C19 M02/M05; FR-014/074/012; handover/acceptance per use case; Task if profile; BPJS partner ACK distinct; PKP11#02/#03, PKP7#02 candidate; EA safety/care; UAT-R03. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Actual contact, recipient and evidence where applicable; handover condition/urgency per SOP; authorized PHI channel; no status acceptance solely from transport ACK.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikRecordReferralCommunication"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referrals/{{id}}/communications",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals",
+            "{{id}}",
+            "communications"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"channel\": \"phone\",\n  \"direction\": \"outbound\",\n  \"recipientRole\": \"Contoh sintetis\",\n  \"contactedAt\": \"2026-11-29T02:00:00Z\",\n  \"communicationOutcome\": \"attempted\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000043\",\n    \"referralId\": \"63000000-0000-4000-8000-000000000044\",\n    \"channel\": \"phone\",\n    \"direction\": \"outbound\",\n    \"recipientRole\": \"Contoh sintetis\",\n    \"contactedAt\": \"2026-11-29T02:00:00Z\",\n    \"communicationOutcome\": \"attempted\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikTransitionReferral",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.manage. Validate transition and real communication/evidence for sent/accept/decline, reason for cancel/decline; cancellation preserves history/results. Authenticated adapter feedback is separate. No billing gate for urgent handover.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-03; C15/C18/C19 M02/M05; FR-014/074/012; handover/acceptance per use case; Task if profile; BPJS partner ACK distinct; PKP11#02/#03, PKP7#02 candidate; EA safety/care; UAT-R03. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Validate transition and real communication/evidence for sent/accept/decline, reason for cancel/decline; cancellation preserves history/results. Authenticated adapter feedback is separate. No billing gate for urgent handover.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikTransitionReferral"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referrals/{{id}}/transitions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals",
+            "{{id}}",
+            "transitions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"action\": \"accept\",\n  \"effectiveAt\": \"2026-11-29T02:00:00Z\",\n  \"communicationId\": \"63000000-0000-4000-8000-000000000049\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000045\",\n    \"sourceEncounterId\": \"63000000-0000-4000-8000-000000000046\",\n    \"patientId\": \"63000000-0000-4000-8000-000000000047\",\n    \"referralNumber\": \"REF-DEMO-001\",\n    \"referralType\": \"patient_referral\",\n    \"ownerPractitionerId\": \"63000000-0000-4000-8000-000000000048\",\n    \"reasonText\": \"Contoh sintetis\",\n    \"urgencyCode\": \"routine\",\n    \"diagnosisRefs\": [],\n    \"sourceRefs\": [],\n    \"disclosureBasisCode\": \"demo-approved-basis\",\n    \"status\": \"accepted\",\n    \"revisionNo\": 1,\n    \"deliveryState\": \"not_requested\",\n    \"resultState\": \"pending\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikReviseReferral",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.amend. New draft revision, reason and changes, signed prior immutable; current pointer/reissue and reconcile previous remote revision, no silent destination swap after acceptance.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task/Bundle ServiceRequest/CarePlan only approved RJ profile; BPJS referral conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. New draft revision, reason and changes, signed prior immutable; current pointer/reissue and reconcile previous remote revision, no silent destination swap after acceptance.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikReviseReferral"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referrals/{{id}}/revisions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals",
+            "{{id}}",
+            "revisions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Alasan sintetis\",\n  \"changes\": {\n    \"reasonText\": \"Klarifikasi sintetis\"\n  }\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000050\",\n    \"sourceEncounterId\": \"63000000-0000-4000-8000-000000000051\",\n    \"patientId\": \"63000000-0000-4000-8000-000000000052\",\n    \"referralNumber\": \"REF-DEMO-001\",\n    \"referralType\": \"patient_referral\",\n    \"ownerPractitionerId\": \"63000000-0000-4000-8000-000000000053\",\n    \"reasonText\": \"Contoh sintetis\",\n    \"urgencyCode\": \"routine\",\n    \"diagnosisRefs\": [],\n    \"sourceRefs\": [],\n    \"disclosureBasisCode\": \"demo-approved-basis\",\n    \"status\": \"draft\",\n    \"revisionNo\": 2,\n    \"deliveryState\": \"not_requested\",\n    \"resultState\": \"pending\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCloseReferral",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.close. Recheck applicable result review/action and followup owner under lock; legitimate no feedback closure explicit SOP/approval, not fake arrival/result; independent of source Encounter finished.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-03; C15/C18/C19 M02/M05; FR-014/074/012; handover/acceptance per use case; Task if profile; BPJS partner ACK distinct; PKP11#02/#03, PKP7#02 candidate; EA safety/care; UAT-R03. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Recheck applicable result review/action and followup owner under lock; legitimate no feedback closure explicit SOP/approval, not fake arrival/result; independent of source Encounter finished.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCloseReferral"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referrals/{{id}}/close",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals",
+            "{{id}}",
+            "close"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"closureReason\": \"Contoh sintetis\",\n  \"reviewRefs\": [\n    {\n      \"id\": \"63000000-0000-4000-8000-000000000058\",\n      \"version\": 1\n    }\n  ],\n  \"followupDisposition\": \"reviewed\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000054\",\n    \"sourceEncounterId\": \"63000000-0000-4000-8000-000000000055\",\n    \"patientId\": \"63000000-0000-4000-8000-000000000056\",\n    \"referralNumber\": \"REF-DEMO-001\",\n    \"referralType\": \"patient_referral\",\n    \"ownerPractitionerId\": \"63000000-0000-4000-8000-000000000057\",\n    \"reasonText\": \"Contoh sintetis\",\n    \"urgencyCode\": \"routine\",\n    \"diagnosisRefs\": [],\n    \"sourceRefs\": [],\n    \"disclosureBasisCode\": \"demo-approved-basis\",\n    \"status\": \"completed\",\n    \"revisionNo\": 1,\n    \"deliveryState\": \"not_requested\",\n    \"resultState\": \"pending\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    }
+  ]
+}
