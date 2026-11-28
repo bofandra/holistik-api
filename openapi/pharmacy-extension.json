@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HOLISTIK — Pharmacy extension",
-    "version": "0.15.0-draft",
-    "description": "Doc24 TR-08-01/02 D08–D11. Candidate only; no backend or mock."
+    "version": "0.16.0-draft",
+    "description": "Doc24 TR-08-01–04 D08–D14. Candidate only; no backend or mock."
   },
   "servers": [
     {
@@ -5309,6 +5309,4255 @@
           }
         }
       }
+    },
+    "/pharmacy/prescriptions/{id}/lot-options": {
+      "get": {
+        "operationId": "holistikListFEFOOptions",
+        "summary": "holistikListFEFOOptions",
+        "description": "Izin: dispense.prepare. Daftar lot eligible, urut expiry/receivedAt/id, tidak mereservasi. Exclude expired, recall, quarantine, wrong scope, cold-chain blocked; bukan rekomendasi substitusi obat.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Read scoped; tidak mengubah state.\n\nD12/D13 M11/M16; FR-021/022/074; P19; Medication ingredient untuk racikan, tidak ada MedicationDispense sebelum serah; BPJS internal kecuali kontrak; PKP15#04/#09/#10 (indeks internal); EA pharmacy/inventory; preparation/allocation/compound_batch/ingredient; PreparationReady; UAT-RX03; evidence GAP.\nAcceptance (belum diuji): Lot eligible terawal tampil; blocked lot dan tenant lain tidak terlihat; race setelah GET tetap direcheck saat POST.",
+        "tags": [
+          "TR-08-03"
+        ],
+        "x-status": "draft",
+        "x-source-document": "24",
+        "x-traceability": "TR-08-03",
+        "x-permission": "dispense.prepare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID aggregate",
+              "example": "80000000-0000-4000-8000-000000000001"
+            }
+          },
+          {
+            "name": "lineId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Filter lineId",
+              "example": "80000000-0000-4000-8000-000000000002"
+            }
+          },
+          {
+            "name": "locationId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Filter locationId",
+              "example": "80000000-0000-4000-8000-000000000013"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/LotOptionView"
+                      },
+                      "minItems": 0
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "traceId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Trace",
+                          "example": "demo-rx"
+                        },
+                        "nextCursor": {
+                          "type": "string",
+                          "nullable": true,
+                          "example": null
+                        }
+                      },
+                      "required": [
+                        "traceId",
+                        "nextCursor"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": [
+                    {
+                      "stockLotId": "80000000-0000-4000-8000-000000000011",
+                      "drugProductId": "80000000-0000-4000-8000-000000000012",
+                      "locationId": "80000000-0000-4000-8000-000000000013",
+                      "expiryDate": "2027-06-30",
+                      "availableQuantityBase": "20",
+                      "baseUnitConceptId": "80000000-0000-4000-8000-000000000014",
+                      "conversionVersion": 1,
+                      "fefoRank": 1
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-rx",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "CONFLICT": {
+                    "value": {
+                      "code": "CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "LOT_NOT_ELIGIBLE": {
+                    "value": {
+                      "code": "LOT_NOT_ELIGIBLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAVAILABLE": {
+                    "value": {
+                      "code": "UNAVAILABLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pharmacy/prescriptions/{id}/preparations": {
+      "post": {
+        "operationId": "prepareRx",
+        "summary": "prepareRx",
+        "description": "Izin: dispense.prepare. Recheck exact signed Rx/review/allergy/safety, internal line dan sisa; atomic reservation under deterministic locks. Jika allocations absent, server memilih FEFO; bila supplied, validasi SKU, conversion, eligibility dan override reason. Jumlah parsial hanya atas permintaan eksplisit; tidak silent shrink. NC belum stock issue; compound link batch; tidak ada handover.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency-Key; versi exact; transaksi dan audit/outbox sesuai domain. Retry same key/payload, konflik bila berbeda.\n\nD12/D13 M11/M16; FR-021/022/074; P19; Medication ingredient untuk racikan, tidak ada MedicationDispense sebelum serah; BPJS internal kecuali kontrak; PKP15#04/#09/#10 (indeks internal); EA pharmacy/inventory; preparation/allocation/compound_batch/ingredient; PreparationReady; UAT-RX03; evidence GAP.\nAcceptance (belum diuji): Dua request bersamaan untuk lot terakhir tidak membuat saldo negatif; stale review gagal; retry sama tidak gandakan reservation; jumlah request tidak diubah diam-diam.",
+        "tags": [
+          "TR-08-03"
+        ],
+        "x-status": "draft",
+        "x-source-document": "24",
+        "x-traceability": "TR-08-03",
+        "x-permission": "dispense.prepare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID aggregate",
+              "example": "80000000-0000-4000-8000-000000000001"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Key per tindakan",
+              "example": "demo-prepareRx"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ETag versi kandidat",
+              "example": "\"1\""
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PreparationView"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "traceId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Trace",
+                          "example": "demo-rx"
+                        }
+                      },
+                      "required": [
+                        "traceId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "80000000-0000-4000-8000-000000000003",
+                    "prescriptionId": "80000000-0000-4000-8000-000000000001",
+                    "prescriptionRevisionNo": 1,
+                    "reviewId": "80000000-0000-4000-8000-000000000021",
+                    "lineId": "80000000-0000-4000-8000-000000000002",
+                    "lineRevisionNo": 1,
+                    "preparedQuantity": "4",
+                    "outputUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                    "status": "preparing",
+                    "version": 1,
+                    "allocations": [
+                      {
+                        "stockLotId": "80000000-0000-4000-8000-000000000011",
+                        "drugProductId": "80000000-0000-4000-8000-000000000012",
+                        "reserveQuantityBase": "4",
+                        "conversionVersion": 1,
+                        "reservationId": "80000000-0000-4000-8000-000000000022",
+                        "allocationStatus": "reserved"
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "traceId": "demo-rx"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "CONFLICT": {
+                    "value": {
+                      "code": "CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "REVIEW_OUTDATED": {
+                    "value": {
+                      "code": "REVIEW_OUTDATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "INSUFFICIENT_STOCK": {
+                    "value": {
+                      "code": "INSUFFICIENT_STOCK",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "OVERDISPENSE": {
+                    "value": {
+                      "code": "OVERDISPENSE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "INVALID_UNIT_CONVERSION": {
+                    "value": {
+                      "code": "INVALID_UNIT_CONVERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "LOT_NOT_ELIGIBLE": {
+                    "value": {
+                      "code": "LOT_NOT_ELIGIBLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "PHARMACY_NOT_AUTHORIZED": {
+                    "value": {
+                      "code": "PHARMACY_NOT_AUTHORIZED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "BLOCKING_ALERT": {
+                    "value": {
+                      "code": "BLOCKING_ALERT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VERSION_REQUIRED": {
+                    "value": {
+                      "code": "VERSION_REQUIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAVAILABLE": {
+                    "value": {
+                      "code": "UNAVAILABLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PrepareRequest"
+              },
+              "example": {
+                "prescriptionRevisionNo": 1,
+                "reviewId": "80000000-0000-4000-8000-000000000021",
+                "lineId": "80000000-0000-4000-8000-000000000002",
+                "lineRevisionNo": 1,
+                "preparedQuantity": "4",
+                "outputUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                "locationId": "80000000-0000-4000-8000-000000000013",
+                "allocations": [
+                  {
+                    "stockLotId": "80000000-0000-4000-8000-000000000011",
+                    "reserveQuantityBase": "4",
+                    "conversionVersion": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pharmacy/preparations/{id}/verify": {
+      "post": {
+        "operationId": "holistikVerifyPreparation",
+        "summary": "holistikVerifyPreparation",
+        "description": "Izin: dispense.prepare.verify. Verifikasi etiket, exact version, lot, review, reservation dan safety checks terkini; If-Match dan expectedVersion harus konsisten. Compound harus released dan BUD valid. Pemeriksa berbeda bila diwajibkan SOP; ready bukan handed over.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency-Key; versi exact; transaksi dan audit/outbox sesuai domain. Retry same key/payload, konflik bila berbeda.\n\nD12/D13 M11/M16; FR-021/022/074; P19; Medication ingredient untuk racikan, tidak ada MedicationDispense sebelum serah; BPJS internal kecuali kontrak; PKP15#04/#09/#10 (indeks internal); EA pharmacy/inventory; preparation/allocation/compound_batch/ingredient; PreparationReady; UAT-RX03; evidence GAP.\nAcceptance (belum diuji): Perubahan lot/resep setelah check invalidasi kesiapan; checker independen bila required; belum ada dispense.",
+        "tags": [
+          "TR-08-03"
+        ],
+        "x-status": "draft",
+        "x-source-document": "24",
+        "x-traceability": "TR-08-03",
+        "x-permission": "dispense.prepare.verify",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID aggregate",
+              "example": "80000000-0000-4000-8000-000000000001"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Key per tindakan",
+              "example": "demo-holistikVerifyPreparation"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ETag versi kandidat",
+              "example": "\"1\""
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PreparationView"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "traceId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Trace",
+                          "example": "demo-rx"
+                        }
+                      },
+                      "required": [
+                        "traceId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "80000000-0000-4000-8000-000000000003",
+                    "prescriptionId": "80000000-0000-4000-8000-000000000001",
+                    "prescriptionRevisionNo": 1,
+                    "reviewId": "80000000-0000-4000-8000-000000000021",
+                    "lineId": "80000000-0000-4000-8000-000000000002",
+                    "lineRevisionNo": 1,
+                    "preparedQuantity": "4",
+                    "outputUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                    "status": "ready",
+                    "version": 2,
+                    "allocations": [
+                      {
+                        "stockLotId": "80000000-0000-4000-8000-000000000011",
+                        "drugProductId": "80000000-0000-4000-8000-000000000012",
+                        "reserveQuantityBase": "4",
+                        "conversionVersion": 1,
+                        "reservationId": "80000000-0000-4000-8000-000000000022",
+                        "allocationStatus": "reserved"
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "traceId": "demo-rx"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "CONFLICT": {
+                    "value": {
+                      "code": "CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "REVIEW_OUTDATED": {
+                    "value": {
+                      "code": "REVIEW_OUTDATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "SECOND_CHECK_REQUIRED": {
+                    "value": {
+                      "code": "SECOND_CHECK_REQUIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "LOT_NOT_ELIGIBLE": {
+                    "value": {
+                      "code": "LOT_NOT_ELIGIBLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "BUD_EXPIRED": {
+                    "value": {
+                      "code": "BUD_EXPIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "COMPOUND_NOT_RELEASED": {
+                    "value": {
+                      "code": "COMPOUND_NOT_RELEASED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VERSION_REQUIRED": {
+                    "value": {
+                      "code": "VERSION_REQUIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAVAILABLE": {
+                    "value": {
+                      "code": "UNAVAILABLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VerifyPreparationRequest"
+              },
+              "example": {
+                "labelVerification": true,
+                "expectedVersion": 1,
+                "safetyCheckRefs": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pharmacy/preparations/{id}/label": {
+      "get": {
+        "operationId": "holistikGetDispenseLabel",
+        "summary": "holistikGetDispenseLabel",
+        "description": "Izin: dispense.prepare. Snapshot etiket privat dan access audit; tidak mencetak PHI pada example. MIME PDF kandidat, preview bukan bukti handover. Tidak mengubah status.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Read scoped; tidak mengubah state.\n\nD12/D13 M11/M16; FR-021/022/074; P19; Medication ingredient untuk racikan, tidak ada MedicationDispense sebelum serah; BPJS internal kecuali kontrak; PKP15#04/#09/#10 (indeks internal); EA pharmacy/inventory; preparation/allocation/compound_batch/ingredient; PreparationReady; UAT-RX03; evidence GAP.\nAcceptance (belum diuji): Akses scoped saja; versi label sesuai preparation, tidak ada dispense.",
+        "tags": [
+          "TR-08-03"
+        ],
+        "x-status": "draft",
+        "x-source-document": "24",
+        "x-traceability": "TR-08-03",
+        "x-permission": "dispense.prepare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID aggregate",
+              "example": "80000000-0000-4000-8000-000000000001"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/pdf": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "CONFLICT": {
+                    "value": {
+                      "code": "CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAVAILABLE": {
+                    "value": {
+                      "code": "UNAVAILABLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pharmacy/preparations/{id}/cancel": {
+      "post": {
+        "operationId": "holistikCancelPreparation",
+        "summary": "holistikCancelPreparation",
+        "description": "Izin: dispense.prepare. Batalkan yang belum diserahkan, release hanya reservation belum consumed. Bahan racikan yang sudah dikonsumsi tidak di-undo otomatis; disposition/waste/quarantine ditangani inventory dan audit. Tolak bila pembatalan akan menghapus handover.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency-Key; versi exact; transaksi dan audit/outbox sesuai domain. Retry same key/payload, konflik bila berbeda.\n\nD12/D13 M11/M16; FR-021/022/074; P19; Medication ingredient untuk racikan, tidak ada MedicationDispense sebelum serah; BPJS internal kecuali kontrak; PKP15#04/#09/#10 (indeks internal); EA pharmacy/inventory; preparation/allocation/compound_batch/ingredient; PreparationReady; UAT-RX03; evidence GAP.\nAcceptance (belum diuji): Cancel retry tidak double-release; consumed compound material tetap tercatat; history handover tetap.",
+        "tags": [
+          "TR-08-03"
+        ],
+        "x-status": "draft",
+        "x-source-document": "24",
+        "x-traceability": "TR-08-03",
+        "x-permission": "dispense.prepare",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID aggregate",
+              "example": "80000000-0000-4000-8000-000000000001"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Key per tindakan",
+              "example": "demo-holistikCancelPreparation"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ETag versi kandidat",
+              "example": "\"1\""
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PreparationView"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "traceId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Trace",
+                          "example": "demo-rx"
+                        }
+                      },
+                      "required": [
+                        "traceId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "80000000-0000-4000-8000-000000000003",
+                    "prescriptionId": "80000000-0000-4000-8000-000000000001",
+                    "prescriptionRevisionNo": 1,
+                    "reviewId": "80000000-0000-4000-8000-000000000021",
+                    "lineId": "80000000-0000-4000-8000-000000000002",
+                    "lineRevisionNo": 1,
+                    "preparedQuantity": "4",
+                    "outputUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                    "status": "cancelled",
+                    "version": 2,
+                    "allocations": [
+                      {
+                        "stockLotId": "80000000-0000-4000-8000-000000000011",
+                        "drugProductId": "80000000-0000-4000-8000-000000000012",
+                        "reserveQuantityBase": "4",
+                        "conversionVersion": 1,
+                        "reservationId": "80000000-0000-4000-8000-000000000022",
+                        "allocationStatus": "released"
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "traceId": "demo-rx"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "CONFLICT": {
+                    "value": {
+                      "code": "CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "PREPARATION_ALREADY_DISPENSED": {
+                    "value": {
+                      "code": "PREPARATION_ALREADY_DISPENSED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VERSION_REQUIRED": {
+                    "value": {
+                      "code": "VERSION_REQUIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAVAILABLE": {
+                    "value": {
+                      "code": "UNAVAILABLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CancelPreparationRequest"
+              },
+              "example": {
+                "reason": "Demo pembatalan sebelum penyerahan"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pharmacy/preparations/{id}/compound-batches": {
+      "post": {
+        "operationId": "holistikCreateCompoundBatch",
+        "summary": "holistikCreateCompoundBatch",
+        "description": "Izin: pharmacy.compound. Kewenangan peracikan, SOP, exact formula revision, bahan sesuai signed Rx, eligible lot dan conversion pinned. Rencana yield bukan hasil aktual, reserve tanpa konsumsi; hanya satu batch aktif per preparation sebagai kandidat.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency-Key; versi exact; transaksi dan audit/outbox sesuai domain. Retry same key/payload, konflik bila berbeda.\n\nD12/D13 M11/M16; FR-021/022/074; P19; Medication ingredient untuk racikan, tidak ada MedicationDispense sebelum serah; BPJS internal kecuali kontrak; PKP15#04/#09/#10 (indeks internal); EA pharmacy/inventory; preparation/allocation/compound_batch/ingredient; PreparationReady; UAT-RX03; evidence GAP.\nAcceptance (belum diuji): Tidak berwenang atau formula tidak cocok ditolak; retry tidak membuat batch/reservasi ganda.",
+        "tags": [
+          "TR-08-03"
+        ],
+        "x-status": "draft",
+        "x-source-document": "24",
+        "x-traceability": "TR-08-03",
+        "x-permission": "pharmacy.compound",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID aggregate",
+              "example": "80000000-0000-4000-8000-000000000001"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Key per tindakan",
+              "example": "demo-holistikCreateCompoundBatch"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ETag versi kandidat",
+              "example": "\"1\""
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CompoundBatchView"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "traceId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Trace",
+                          "example": "demo-rx"
+                        }
+                      },
+                      "required": [
+                        "traceId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "80000000-0000-4000-8000-000000000031",
+                    "preparationId": "80000000-0000-4000-8000-000000000003",
+                    "formulaRevisionRef": "80000000-0000-4000-8000-000000000035",
+                    "plannedYield": "4",
+                    "outputUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                    "status": "planned",
+                    "version": 1,
+                    "materialInventoryStatus": "not_posted",
+                    "ingredients": [
+                      {
+                        "id": "80000000-0000-4000-8000-000000000036",
+                        "actualDrugProductId": "80000000-0000-4000-8000-000000000033",
+                        "stockLotId": "80000000-0000-4000-8000-000000000034",
+                        "plannedQuantityBase": "10"
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "traceId": "demo-rx"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "CONFLICT": {
+                    "value": {
+                      "code": "CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "INSUFFICIENT_STOCK": {
+                    "value": {
+                      "code": "INSUFFICIENT_STOCK",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "PHARMACY_NOT_AUTHORIZED": {
+                    "value": {
+                      "code": "PHARMACY_NOT_AUTHORIZED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "LOT_NOT_ELIGIBLE": {
+                    "value": {
+                      "code": "LOT_NOT_ELIGIBLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "INVALID_UNIT_CONVERSION": {
+                    "value": {
+                      "code": "INVALID_UNIT_CONVERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VERSION_REQUIRED": {
+                    "value": {
+                      "code": "VERSION_REQUIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAVAILABLE": {
+                    "value": {
+                      "code": "UNAVAILABLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompoundCreateRequest"
+              },
+              "example": {
+                "formulaRevisionRef": "80000000-0000-4000-8000-000000000035",
+                "plannedYield": "4",
+                "outputUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                "ingredients": [
+                  {
+                    "prescriptionIngredientId": "80000000-0000-4000-8000-000000000032",
+                    "actualDrugProductId": "80000000-0000-4000-8000-000000000033",
+                    "stockLotId": "80000000-0000-4000-8000-000000000034",
+                    "plannedQuantityBase": "10",
+                    "conversionVersion": 1
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pharmacy/compound-batches/{id}/record-production": {
+      "post": {
+        "operationId": "holistikRecordCompoundProduction",
+        "summary": "holistikRecordCompoundProduction",
+        "description": "Izin: pharmacy.compound. Catat actual material use, waste, yield dan BUD dengan basis SOP; validasi sum used+waste terhadap reservation/ledger, no fictitious output. Posting konsumsi bahan tepat sekali; no duplicate issue saat dispense output. Actual ratio kandidat dari data tervalidasi, bukan kalkulator dosis. Reject inconsistent quantities atau BUD.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency-Key; versi exact; transaksi dan audit/outbox sesuai domain. Retry same key/payload, konflik bila berbeda.\n\nD12/D13 M11/M16; FR-021/022/074; P19; Medication ingredient untuk racikan, tidak ada MedicationDispense sebelum serah; BPJS internal kecuali kontrak; PKP15#04/#09/#10 (indeks internal); EA pharmacy/inventory; preparation/allocation/compound_batch/ingredient; PreparationReady; UAT-RX03; evidence GAP.\nAcceptance (belum diuji): Retry tidak konsumsi bahan dua kali; selisih yield/waste dicatat; rollback seluruh transaksi jika ledger gagal.",
+        "tags": [
+          "TR-08-03"
+        ],
+        "x-status": "draft",
+        "x-source-document": "24",
+        "x-traceability": "TR-08-03",
+        "x-permission": "pharmacy.compound",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID aggregate",
+              "example": "80000000-0000-4000-8000-000000000001"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Key per tindakan",
+              "example": "demo-holistikRecordCompoundProduction"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ETag versi kandidat",
+              "example": "\"1\""
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CompoundBatchView"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "traceId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Trace",
+                          "example": "demo-rx"
+                        }
+                      },
+                      "required": [
+                        "traceId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "80000000-0000-4000-8000-000000000031",
+                    "preparationId": "80000000-0000-4000-8000-000000000003",
+                    "formulaRevisionRef": "80000000-0000-4000-8000-000000000035",
+                    "plannedYield": "4",
+                    "outputUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                    "status": "produced",
+                    "version": 2,
+                    "materialInventoryStatus": "posted",
+                    "ingredients": [
+                      {
+                        "id": "80000000-0000-4000-8000-000000000036",
+                        "actualDrugProductId": "80000000-0000-4000-8000-000000000033",
+                        "stockLotId": "80000000-0000-4000-8000-000000000034",
+                        "plannedQuantityBase": "10",
+                        "usedQuantityBase": "9",
+                        "wasteQuantityBase": "1"
+                      }
+                    ],
+                    "actualYield": "4",
+                    "beyondUseAt": "2026-11-28T08:00:00Z"
+                  },
+                  "meta": {
+                    "traceId": "demo-rx"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "CONFLICT": {
+                    "value": {
+                      "code": "CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "INSUFFICIENT_STOCK": {
+                    "value": {
+                      "code": "INSUFFICIENT_STOCK",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "LOT_NOT_ELIGIBLE": {
+                    "value": {
+                      "code": "LOT_NOT_ELIGIBLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "INVALID_UNIT_CONVERSION": {
+                    "value": {
+                      "code": "INVALID_UNIT_CONVERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "BUD_EXPIRED": {
+                    "value": {
+                      "code": "BUD_EXPIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "COMPOUND_QUANTITY_MISMATCH": {
+                    "value": {
+                      "code": "COMPOUND_QUANTITY_MISMATCH",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VERSION_REQUIRED": {
+                    "value": {
+                      "code": "VERSION_REQUIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAVAILABLE": {
+                    "value": {
+                      "code": "UNAVAILABLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompoundProductionRequest"
+              },
+              "example": {
+                "compoundedAt": "2026-11-28T04:00:00Z",
+                "actualYield": "4",
+                "preparationMethod": "SOP-DEMO",
+                "beyondUseAt": "2026-11-28T08:00:00Z",
+                "budBasisRef": "80000000-0000-4000-8000-000000000037",
+                "ingredients": [
+                  {
+                    "id": "80000000-0000-4000-8000-000000000036",
+                    "usedQuantityBase": "9",
+                    "wasteQuantityBase": "1"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pharmacy/compound-batches/{id}/release": {
+      "post": {
+        "operationId": "holistikReleaseCompoundBatch",
+        "summary": "holistikReleaseCompoundBatch",
+        "description": "Izin: pharmacy.compound.verify. Release only actual produced batch, valid BUD, evidence dan independent verifier sesuai policy. Rejected membutuhkan reason; waste/quarantine stage09, tidak ada dispensing. Release bukan handover.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency-Key; versi exact; transaksi dan audit/outbox sesuai domain. Retry same key/payload, konflik bila berbeda.\n\nD12/D13 M11/M16; FR-021/022/074; P19; Medication ingredient untuk racikan, tidak ada MedicationDispense sebelum serah; BPJS internal kecuali kontrak; PKP15#04/#09/#10 (indeks internal); EA pharmacy/inventory; preparation/allocation/compound_batch/ingredient; PreparationReady; UAT-RX03; evidence GAP.\nAcceptance (belum diuji): Rejected atau expired tidak dapat dipakai; release ganda tidak memposting konsumsi ulang.",
+        "tags": [
+          "TR-08-03"
+        ],
+        "x-status": "draft",
+        "x-source-document": "24",
+        "x-traceability": "TR-08-03",
+        "x-permission": "pharmacy.compound.verify",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID aggregate",
+              "example": "80000000-0000-4000-8000-000000000001"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Key per tindakan",
+              "example": "demo-holistikReleaseCompoundBatch"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "ETag versi kandidat",
+              "example": "\"1\""
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/CompoundBatchView"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "traceId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Trace",
+                          "example": "demo-rx"
+                        }
+                      },
+                      "required": [
+                        "traceId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "80000000-0000-4000-8000-000000000031",
+                    "preparationId": "80000000-0000-4000-8000-000000000003",
+                    "formulaRevisionRef": "80000000-0000-4000-8000-000000000035",
+                    "plannedYield": "4",
+                    "outputUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                    "status": "ready",
+                    "version": 3,
+                    "materialInventoryStatus": "posted",
+                    "ingredients": [
+                      {
+                        "id": "80000000-0000-4000-8000-000000000036",
+                        "actualDrugProductId": "80000000-0000-4000-8000-000000000033",
+                        "stockLotId": "80000000-0000-4000-8000-000000000034",
+                        "plannedQuantityBase": "10",
+                        "usedQuantityBase": "9",
+                        "wasteQuantityBase": "1"
+                      }
+                    ],
+                    "actualYield": "4",
+                    "beyondUseAt": "2026-11-28T08:00:00Z"
+                  },
+                  "meta": {
+                    "traceId": "demo-rx"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "CONFLICT": {
+                    "value": {
+                      "code": "CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "412": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "BUD_EXPIRED": {
+                    "value": {
+                      "code": "BUD_EXPIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "SECOND_CHECK_REQUIRED": {
+                    "value": {
+                      "code": "SECOND_CHECK_REQUIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "COMPOUND_NOT_RELEASED": {
+                    "value": {
+                      "code": "COMPOUND_NOT_RELEASED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "428": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VERSION_REQUIRED": {
+                    "value": {
+                      "code": "VERSION_REQUIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAVAILABLE": {
+                    "value": {
+                      "code": "UNAVAILABLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompoundReleaseRequest"
+              },
+              "example": {
+                "decision": "ready",
+                "evidenceRef": "80000000-0000-4000-8000-000000000038"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pharmacy/dispenses": {
+      "post": {
+        "operationId": "dispensePrescription",
+        "summary": "dispensePrescription",
+        "description": "Izin: pharmacy.dispense. Fakta handover aktual: verify recipient, exact signed Rx/review/line, fresh check, preparation ready, quantity entitlement, unit/conversion, lot eligibility dan reservation/BUD. Resolve actual SKU/compound/lot server-side; deterministic Rx line/lot locks. Dispense + ledger/reservation consumption + audit + outbox atomik; compound ingredients sudah consumed saat production, jangan issue dua kali. Charge consumer dedup by org/source event/source line key/type. Timeout ulang key/payload sama, physical handover recovery lewat incident, tidak menyerahkan ulang otomatis. External-only dilarang local dispense.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency-Key; versi exact; transaksi dan audit/outbox sesuai domain. Retry same key/payload, konflik bila berbeda.\n\nD14 M11/M16/M13; FR-021/022/025/067; P20; Medication + MedicationDispense per actual item, authorizingPrescription ke MedicationRequest versi sah; BPJS obat aktual sesuai kontrak FKTP; PKP15#04, PMKP2#01, PKP12#02 (indeks internal); EA ledger/billing; dispense/dispense_line/lot_allocation; DispensePosted; UAT-RX04; evidence GAP.\nAcceptance (belum diuji): Synthetic 4 dari 10 tersisa 6; next handover event berbeda; concurrent final quantity satu berhasil; timeout retry no duplicate; inventory failure rollback; queued bukan ACK; return tidak reopen entitlement.",
+        "tags": [
+          "TR-08-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "24",
+        "x-traceability": "TR-08-04",
+        "x-permission": "pharmacy.dispense",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "description": "Key per tindakan",
+              "example": "demo-dispensePrescription"
+            }
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DispenseView"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "traceId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Trace",
+                          "example": "demo-rx"
+                        }
+                      },
+                      "required": [
+                        "traceId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "80000000-0000-4000-8000-000000000005",
+                    "prescriptionId": "80000000-0000-4000-8000-000000000001",
+                    "prescriptionRevisionNo": 1,
+                    "dispenseStatus": "posted",
+                    "fulfillmentStatus": "partial",
+                    "handedOverAt": "2026-11-28T04:00:00Z",
+                    "lines": [
+                      {
+                        "id": "80000000-0000-4000-8000-000000000042",
+                        "prescriptionLineId": "80000000-0000-4000-8000-000000000002",
+                        "lineRevisionNo": 1,
+                        "preparationId": "80000000-0000-4000-8000-000000000003",
+                        "sourceLineKey": "demo-line-1",
+                        "handedOverQuantity": "4",
+                        "remainingQuantity": "6",
+                        "quantityUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                        "lotAllocations": [
+                          {
+                            "stockLotId": "80000000-0000-4000-8000-000000000011",
+                            "actualDrugProductId": "80000000-0000-4000-8000-000000000012",
+                            "quantityBase": "4",
+                            "conversionVersion": 1
+                          }
+                        ],
+                        "ledgerEventRefs": [
+                          "80000000-0000-4000-8000-000000000043"
+                        ],
+                        "actualDrugProductId": "80000000-0000-4000-8000-000000000012"
+                      }
+                    ],
+                    "inventoryStatus": "posted",
+                    "billingStatus": "queued",
+                    "integration": {
+                      "satusehat": "queued"
+                    }
+                  },
+                  "meta": {
+                    "traceId": "demo-rx"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "CONFLICT": {
+                    "value": {
+                      "code": "CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "IDEMPOTENCY_CONFLICT": {
+                    "value": {
+                      "code": "IDEMPOTENCY_CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "STALE_VERSION": {
+                    "value": {
+                      "code": "STALE_VERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "REVIEW_OUTDATED": {
+                    "value": {
+                      "code": "REVIEW_OUTDATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "INSUFFICIENT_STOCK": {
+                    "value": {
+                      "code": "INSUFFICIENT_STOCK",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "OVERDISPENSE": {
+                    "value": {
+                      "code": "OVERDISPENSE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "PHARMACY_NOT_AUTHORIZED": {
+                    "value": {
+                      "code": "PHARMACY_NOT_AUTHORIZED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "SECOND_CHECK_REQUIRED": {
+                    "value": {
+                      "code": "SECOND_CHECK_REQUIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "INVALID_UNIT_CONVERSION": {
+                    "value": {
+                      "code": "INVALID_UNIT_CONVERSION",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "LOT_NOT_ELIGIBLE": {
+                    "value": {
+                      "code": "LOT_NOT_ELIGIBLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "BUD_EXPIRED": {
+                    "value": {
+                      "code": "BUD_EXPIRED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "COMPOUND_NOT_RELEASED": {
+                    "value": {
+                      "code": "COMPOUND_NOT_RELEASED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  },
+                  "BLOCKING_ALERT": {
+                    "value": {
+                      "code": "BLOCKING_ALERT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAVAILABLE": {
+                    "value": {
+                      "code": "UNAVAILABLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DispenseRequest"
+              },
+              "example": {
+                "prescriptionId": "80000000-0000-4000-8000-000000000001",
+                "prescriptionRevisionNo": 1,
+                "recipientType": "patient",
+                "identityCheckMethod": "two_identifiers_confirmed",
+                "handedOverAt": "2026-11-28T04:00:00Z",
+                "lines": [
+                  {
+                    "prescriptionLineId": "80000000-0000-4000-8000-000000000002",
+                    "lineRevisionNo": 1,
+                    "preparationId": "80000000-0000-4000-8000-000000000003",
+                    "quantity": "4",
+                    "quantityUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                    "sourceLineKey": "demo-line-1"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pharmacy/dispenses/{id}": {
+      "get": {
+        "operationId": "holistikGetDispense",
+        "summary": "holistikGetDispense",
+        "description": "Izin: pharmacy.dispense.read. Baca fakta actual, provenance lot/compound, ledger, charge dan remote delivery terpisah. No-store dan audit; tidak infer ACK dari posted.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Read scoped; tidak mengubah state.\n\nD14 M11/M16/M13; FR-021/022/025/067; P20; Medication + MedicationDispense per actual item, authorizingPrescription ke MedicationRequest versi sah; BPJS obat aktual sesuai kontrak FKTP; PKP15#04, PMKP2#01, PKP12#02 (indeks internal); EA ledger/billing; dispense/dispense_line/lot_allocation; DispensePosted; UAT-RX04; evidence GAP.\nAcceptance (belum diuji): Baca scoped actual; ledger dan integration status terpisah; tidak mengubah state.",
+        "tags": [
+          "TR-08-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "24",
+        "x-traceability": "TR-08-04",
+        "x-permission": "pharmacy.dispense.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID aggregate",
+              "example": "80000000-0000-4000-8000-000000000001"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/DispenseView"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "traceId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Trace",
+                          "example": "demo-rx"
+                        }
+                      },
+                      "required": [
+                        "traceId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "id": "80000000-0000-4000-8000-000000000005",
+                    "prescriptionId": "80000000-0000-4000-8000-000000000001",
+                    "prescriptionRevisionNo": 1,
+                    "dispenseStatus": "posted",
+                    "fulfillmentStatus": "partial",
+                    "handedOverAt": "2026-11-28T04:00:00Z",
+                    "lines": [
+                      {
+                        "id": "80000000-0000-4000-8000-000000000042",
+                        "prescriptionLineId": "80000000-0000-4000-8000-000000000002",
+                        "lineRevisionNo": 1,
+                        "preparationId": "80000000-0000-4000-8000-000000000003",
+                        "sourceLineKey": "demo-line-1",
+                        "handedOverQuantity": "4",
+                        "remainingQuantity": "6",
+                        "quantityUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                        "lotAllocations": [
+                          {
+                            "stockLotId": "80000000-0000-4000-8000-000000000011",
+                            "actualDrugProductId": "80000000-0000-4000-8000-000000000012",
+                            "quantityBase": "4",
+                            "conversionVersion": 1
+                          }
+                        ],
+                        "ledgerEventRefs": [
+                          "80000000-0000-4000-8000-000000000043"
+                        ],
+                        "actualDrugProductId": "80000000-0000-4000-8000-000000000012"
+                      }
+                    ],
+                    "inventoryStatus": "posted",
+                    "billingStatus": "queued",
+                    "integration": {
+                      "satusehat": "queued"
+                    }
+                  },
+                  "meta": {
+                    "traceId": "demo-rx"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "CONFLICT": {
+                    "value": {
+                      "code": "CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAVAILABLE": {
+                    "value": {
+                      "code": "UNAVAILABLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/pharmacy/prescriptions/{id}/fulfillment": {
+      "get": {
+        "operationId": "holistikGetPrescriptionFulfillment",
+        "summary": "holistikGetPrescriptionFulfillment",
+        "description": "Izin: pharmacy.dispense.read. Sisa = prescribed + explicit approved replacement - gross valid handover - cancelled remainder; returned terpisah dan tidak otomatis membuka hak. Unit output konsisten; external tidak dianggap kegagalan internal.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Read scoped; tidak mengubah state.\n\nD14 M11/M16/M13; FR-021/022/025/067; P20; Medication + MedicationDispense per actual item, authorizingPrescription ke MedicationRequest versi sah; BPJS obat aktual sesuai kontrak FKTP; PKP15#04, PMKP2#01, PKP12#02 (indeks internal); EA ledger/billing; dispense/dispense_line/lot_allocation; DispensePosted; UAT-RX04; evidence GAP.\nAcceptance (belum diuji): 4/10 memberi 6; retur fisik tidak menambah sisa; pembatalan tidak menghapus handover; jangan jumlah lintas unit.",
+        "tags": [
+          "TR-08-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "24",
+        "x-traceability": "TR-08-04",
+        "x-permission": "pharmacy.dispense.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "ID aggregate",
+              "example": "80000000-0000-4000-8000-000000000001"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/FulfillmentView"
+                    },
+                    "meta": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "traceId": {
+                          "type": "string",
+                          "minLength": 1,
+                          "description": "Trace",
+                          "example": "demo-rx"
+                        }
+                      },
+                      "required": [
+                        "traceId"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ]
+                },
+                "example": {
+                  "data": {
+                    "prescriptionId": "80000000-0000-4000-8000-000000000001",
+                    "prescriptionRevisionNo": 1,
+                    "lines": [
+                      {
+                        "prescriptionLineId": "80000000-0000-4000-8000-000000000002",
+                        "quantityUnitConceptId": "80000000-0000-4000-8000-000000000004",
+                        "prescribedQuantity": "10",
+                        "grossHandedOverQuantity": "4",
+                        "cancelledRemainingQuantity": "0",
+                        "authorizedReplacementQuantity": "0",
+                        "remainingQuantity": "6",
+                        "returnedQuantity": "0",
+                        "fulfillmentMode": "internal"
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "traceId": "demo-rx"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAUTHENTICATED": {
+                    "value": {
+                      "code": "UNAUTHENTICATED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "FORBIDDEN": {
+                    "value": {
+                      "code": "FORBIDDEN",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "NOT_FOUND": {
+                    "value": {
+                      "code": "NOT_FOUND",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "CONFLICT": {
+                    "value": {
+                      "code": "CONFLICT",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "VALIDATION_ERROR": {
+                    "value": {
+                      "code": "VALIDATION_ERROR",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "RATE_LIMITED": {
+                    "value": {
+                      "code": "RATE_LIMITED",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "examples": {
+                  "UNAVAILABLE": {
+                    "value": {
+                      "code": "UNAVAILABLE",
+                      "message": "Contoh penolakan aman",
+                      "field_errors": [],
+                      "trace_id": "demo-rx"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6667,6 +10916,1162 @@
           "message",
           "field_errors",
           "trace_id"
+        ]
+      },
+      "LotOptionView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stockLotId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Lot yang layak",
+            "example": "80000000-0000-4000-8000-000000000011"
+          },
+          "drugProductId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "SKU aktual",
+            "example": "80000000-0000-4000-8000-000000000012"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Lokasi stok",
+            "example": "80000000-0000-4000-8000-000000000013"
+          },
+          "expiryDate": {
+            "type": "string",
+            "format": "date",
+            "description": "Tanggal kedaluwarsa menurut SOP",
+            "example": "2027-06-30"
+          },
+          "availableQuantityBase": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Saldo tersedia advisory",
+            "example": "20"
+          },
+          "baseUnitConceptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unit dasar stok",
+            "example": "80000000-0000-4000-8000-000000000014"
+          },
+          "conversionVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Versi konversi",
+            "example": 1
+          },
+          "fefoRank": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Urutan kandidat FEFO",
+            "example": 1
+          }
+        },
+        "required": [
+          "stockLotId",
+          "drugProductId",
+          "locationId",
+          "expiryDate",
+          "availableQuantityBase",
+          "baseUnitConceptId",
+          "conversionVersion",
+          "fefoRank"
+        ]
+      },
+      "ReserveAllocation": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stockLotId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Lot yang diminta",
+            "example": "80000000-0000-4000-8000-000000000011"
+          },
+          "reserveQuantityBase": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Jumlah dalam unit dasar stok",
+            "example": "4"
+          },
+          "conversionVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Versi konversi",
+            "example": 1
+          },
+          "selectionReason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alasan bila bukan FEFO default",
+            "example": "demo"
+          }
+        },
+        "required": [
+          "stockLotId",
+          "reserveQuantityBase",
+          "conversionVersion"
+        ]
+      },
+      "PrepareRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "prescriptionRevisionNo": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revisi resep yang telah signed",
+            "example": 1
+          },
+          "reviewId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Telaah approved terkini",
+            "example": "80000000-0000-4000-8000-000000000021"
+          },
+          "lineId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Item resep",
+            "example": "80000000-0000-4000-8000-000000000002"
+          },
+          "lineRevisionNo": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revisi item",
+            "example": 1
+          },
+          "preparedQuantity": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Jumlah output yang disiapkan",
+            "example": "4"
+          },
+          "outputUnitConceptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unit output",
+            "example": "80000000-0000-4000-8000-000000000004"
+          },
+          "locationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Lokasi stok",
+            "example": "80000000-0000-4000-8000-000000000013"
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReserveAllocation"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "prescriptionRevisionNo",
+          "reviewId",
+          "lineId",
+          "lineRevisionNo",
+          "preparedQuantity",
+          "outputUnitConceptId",
+          "locationId"
+        ]
+      },
+      "PreparationAllocationView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stockLotId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Lot aktual",
+            "example": "80000000-0000-4000-8000-000000000011"
+          },
+          "drugProductId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "SKU aktual",
+            "example": "80000000-0000-4000-8000-000000000012"
+          },
+          "reserveQuantityBase": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Reservasi unit dasar",
+            "example": "4"
+          },
+          "conversionVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Konversi pinned",
+            "example": 1
+          },
+          "reservationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Referensi reservasi",
+            "example": "80000000-0000-4000-8000-000000000022"
+          },
+          "allocationStatus": {
+            "type": "string",
+            "description": "Status",
+            "enum": [
+              "reserved",
+              "released",
+              "consumed"
+            ],
+            "example": "reserved"
+          }
+        },
+        "required": [
+          "stockLotId",
+          "drugProductId",
+          "reserveQuantityBase",
+          "conversionVersion",
+          "reservationId",
+          "allocationStatus"
+        ]
+      },
+      "PreparationView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Penyiapan",
+            "example": "80000000-0000-4000-8000-000000000003"
+          },
+          "prescriptionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Resep",
+            "example": "80000000-0000-4000-8000-000000000001"
+          },
+          "prescriptionRevisionNo": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revisi resep",
+            "example": 1
+          },
+          "reviewId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Telaah",
+            "example": "80000000-0000-4000-8000-000000000021"
+          },
+          "lineId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Item",
+            "example": "80000000-0000-4000-8000-000000000002"
+          },
+          "lineRevisionNo": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revisi item",
+            "example": 1
+          },
+          "preparedQuantity": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Jumlah output",
+            "example": "4"
+          },
+          "outputUnitConceptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unit output",
+            "example": "80000000-0000-4000-8000-000000000004"
+          },
+          "status": {
+            "type": "string",
+            "description": "Status penyiapan",
+            "enum": [
+              "preparing",
+              "queued",
+              "prepared",
+              "verified",
+              "ready",
+              "cancelled"
+            ],
+            "example": "preparing"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Versi aggregate",
+            "example": 1
+          },
+          "allocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PreparationAllocationView"
+            },
+            "minItems": 0
+          },
+          "reservationExpiry": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Kedaluwarsa reservasi kandidat",
+            "example": "2026-11-28T05:00:00Z"
+          },
+          "compoundBatchId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Batch racikan bila applicable",
+            "example": "80000000-0000-4000-8000-000000000031"
+          }
+        },
+        "required": [
+          "id",
+          "prescriptionId",
+          "prescriptionRevisionNo",
+          "reviewId",
+          "lineId",
+          "lineRevisionNo",
+          "preparedQuantity",
+          "outputUnitConceptId",
+          "status",
+          "version",
+          "allocations"
+        ]
+      },
+      "VerifyPreparationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "labelVerification": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Konfirmasi verifikasi etiket aktual",
+            "example": true
+          },
+          "expectedVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Versi penyiapan",
+            "example": 1
+          },
+          "safetyCheckRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Bukti pemeriksaan",
+              "example": "80000000-0000-4000-8000-000000000023"
+            },
+            "minItems": 0
+          }
+        },
+        "required": [
+          "labelVerification",
+          "expectedVersion",
+          "safetyCheckRefs"
+        ]
+      },
+      "CancelPreparationRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Alasan pembatalan",
+            "example": "Demo pembatalan sebelum penyerahan"
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "CompoundIngredientPlan": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "prescriptionIngredientId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bahan dari resep",
+            "example": "80000000-0000-4000-8000-000000000032"
+          },
+          "actualDrugProductId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "SKU aktual",
+            "example": "80000000-0000-4000-8000-000000000033"
+          },
+          "stockLotId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Lot bahan",
+            "example": "80000000-0000-4000-8000-000000000034"
+          },
+          "plannedQuantityBase": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Jumlah bahan dalam unit dasar",
+            "example": "10"
+          },
+          "conversionVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Versi konversi",
+            "example": 1
+          }
+        },
+        "required": [
+          "prescriptionIngredientId",
+          "actualDrugProductId",
+          "stockLotId",
+          "plannedQuantityBase",
+          "conversionVersion"
+        ]
+      },
+      "CompoundCreateRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "formulaRevisionRef": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Formula/revisi approved",
+            "example": "80000000-0000-4000-8000-000000000035"
+          },
+          "plannedYield": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Hasil output rencana",
+            "example": "4"
+          },
+          "outputUnitConceptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unit output",
+            "example": "80000000-0000-4000-8000-000000000004"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompoundIngredientPlan"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "formulaRevisionRef",
+          "plannedYield",
+          "outputUnitConceptId",
+          "ingredients"
+        ]
+      },
+      "CompoundActualIngredient": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "ID item bahan batch",
+            "example": "80000000-0000-4000-8000-000000000036"
+          },
+          "usedQuantityBase": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "Jumlah bahan yang benar-benar dipakai",
+            "example": "9"
+          },
+          "wasteQuantityBase": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "Jumlah bahan terbuang",
+            "example": "1"
+          },
+          "actualRatio": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Rasio aktual kandidat; bukan instruksi klinis",
+            "example": "2.25"
+          }
+        },
+        "required": [
+          "id",
+          "usedQuantityBase",
+          "wasteQuantityBase"
+        ]
+      },
+      "CompoundProductionRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "compoundedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Waktu aktual pembuatan",
+            "example": "2026-11-28T04:00:00Z"
+          },
+          "actualYield": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Output aktual",
+            "example": "4"
+          },
+          "preparationMethod": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Referensi metode/SOP, bukan panduan terapi",
+            "example": "SOP-DEMO"
+          },
+          "beyondUseAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "BUD dari SOP yang sah",
+            "example": "2026-11-28T08:00:00Z"
+          },
+          "budBasisRef": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Basis penetapan BUD",
+            "example": "80000000-0000-4000-8000-000000000037"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CompoundActualIngredient"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "compoundedAt",
+          "actualYield",
+          "preparationMethod",
+          "beyondUseAt",
+          "budBasisRef",
+          "ingredients"
+        ]
+      },
+      "CompoundReleaseRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "decision": {
+            "type": "string",
+            "description": "Keputusan pemeriksa",
+            "enum": [
+              "ready",
+              "rejected"
+            ],
+            "example": "ready"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Wajib bila rejected",
+            "example": "demo"
+          },
+          "evidenceRef": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Bukti pemeriksaan",
+            "example": "80000000-0000-4000-8000-000000000038"
+          }
+        },
+        "required": [
+          "decision",
+          "evidenceRef"
+        ]
+      },
+      "CompoundBatchView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Batch",
+            "example": "80000000-0000-4000-8000-000000000031"
+          },
+          "preparationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Penyiapan",
+            "example": "80000000-0000-4000-8000-000000000003"
+          },
+          "formulaRevisionRef": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Formula/revisi",
+            "example": "80000000-0000-4000-8000-000000000035"
+          },
+          "plannedYield": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Hasil rencana",
+            "example": "4"
+          },
+          "outputUnitConceptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unit output",
+            "example": "80000000-0000-4000-8000-000000000004"
+          },
+          "status": {
+            "type": "string",
+            "description": "Status kandidat",
+            "enum": [
+              "planned",
+              "produced",
+              "ready",
+              "rejected"
+            ],
+            "example": "planned"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Versi aggregate",
+            "example": 1
+          },
+          "actualYield": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Hasil aktual",
+            "example": "4"
+          },
+          "beyondUseAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "BUD",
+            "example": "2026-11-28T08:00:00Z"
+          },
+          "materialInventoryStatus": {
+            "type": "string",
+            "description": "Status ledger bahan",
+            "enum": [
+              "not_posted",
+              "posted"
+            ],
+            "example": "not_posted"
+          },
+          "ingredients": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Item bahan",
+                  "example": "80000000-0000-4000-8000-000000000036"
+                },
+                "actualDrugProductId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "SKU aktual",
+                  "example": "80000000-0000-4000-8000-000000000033"
+                },
+                "stockLotId": {
+                  "type": "string",
+                  "format": "uuid",
+                  "description": "Lot",
+                  "example": "80000000-0000-4000-8000-000000000034"
+                },
+                "plannedQuantityBase": {
+                  "type": "string",
+                  "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+                  "description": "Rencana",
+                  "example": "10"
+                },
+                "usedQuantityBase": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+                  "description": "Aktual dipakai",
+                  "example": "9"
+                },
+                "wasteQuantityBase": {
+                  "type": "string",
+                  "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+                  "description": "Waste",
+                  "example": "1"
+                }
+              },
+              "required": [
+                "id",
+                "actualDrugProductId",
+                "stockLotId",
+                "plannedQuantityBase"
+              ]
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "preparationId",
+          "formulaRevisionRef",
+          "plannedYield",
+          "outputUnitConceptId",
+          "status",
+          "version",
+          "materialInventoryStatus",
+          "ingredients"
+        ]
+      },
+      "DispenseLineRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "prescriptionLineId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Item resep",
+            "example": "80000000-0000-4000-8000-000000000002"
+          },
+          "lineRevisionNo": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revisi item",
+            "example": 1
+          },
+          "preparationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Penyiapan verified",
+            "example": "80000000-0000-4000-8000-000000000003"
+          },
+          "quantity": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Jumlah output yang benar-benar diserahkan",
+            "example": "4"
+          },
+          "quantityUnitConceptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unit output",
+            "example": "80000000-0000-4000-8000-000000000004"
+          },
+          "sourceLineKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Key stabil item handover",
+            "example": "demo-line-1"
+          }
+        },
+        "required": [
+          "prescriptionLineId",
+          "lineRevisionNo",
+          "preparationId",
+          "quantity",
+          "quantityUnitConceptId",
+          "sourceLineKey"
+        ]
+      },
+      "DispenseRequest": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "prescriptionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Resep",
+            "example": "80000000-0000-4000-8000-000000000001"
+          },
+          "prescriptionRevisionNo": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revisi signed",
+            "example": 1
+          },
+          "recipientType": {
+            "type": "string",
+            "description": "Penerima kandidat",
+            "enum": [
+              "patient",
+              "authorized_representative"
+            ],
+            "example": "patient"
+          },
+          "recipientRef": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Referensi penerima bila perwakilan",
+            "example": "80000000-0000-4000-8000-000000000041"
+          },
+          "identityCheckMethod": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Metode verifikasi sesuai SOP",
+            "example": "two_identifiers_confirmed"
+          },
+          "handedOverAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Waktu penyerahan fisik",
+            "example": "2026-11-28T04:00:00Z"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DispenseLineRequest"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "prescriptionId",
+          "prescriptionRevisionNo",
+          "recipientType",
+          "identityCheckMethod",
+          "handedOverAt",
+          "lines"
+        ]
+      },
+      "DispenseLotView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "stockLotId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Lot aktual",
+            "example": "80000000-0000-4000-8000-000000000011"
+          },
+          "actualDrugProductId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "SKU aktual",
+            "example": "80000000-0000-4000-8000-000000000012"
+          },
+          "quantityBase": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Jumlah unit dasar yang di-issue atau attributed",
+            "example": "4"
+          },
+          "conversionVersion": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Versi konversi",
+            "example": 1
+          }
+        },
+        "required": [
+          "stockLotId",
+          "actualDrugProductId",
+          "quantityBase",
+          "conversionVersion"
+        ]
+      },
+      "DispenseLineView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Item penyerahan",
+            "example": "80000000-0000-4000-8000-000000000042"
+          },
+          "prescriptionLineId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Item resep",
+            "example": "80000000-0000-4000-8000-000000000002"
+          },
+          "lineRevisionNo": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revisi item",
+            "example": 1
+          },
+          "preparationId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Penyiapan",
+            "example": "80000000-0000-4000-8000-000000000003"
+          },
+          "sourceLineKey": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Key sumber stabil",
+            "example": "demo-line-1"
+          },
+          "handedOverQuantity": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Jumlah aktual",
+            "example": "4"
+          },
+          "remainingQuantity": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "Sisa setelah handover",
+            "example": "6"
+          },
+          "quantityUnitConceptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unit output",
+            "example": "80000000-0000-4000-8000-000000000004"
+          },
+          "actualDrugProductId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "SKU aktual NC",
+            "example": "80000000-0000-4000-8000-000000000012"
+          },
+          "compoundBatchId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Batch racikan kondisional",
+            "example": "80000000-0000-4000-8000-000000000031"
+          },
+          "lotAllocations": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DispenseLotView"
+            },
+            "minItems": 0
+          },
+          "ledgerEventRefs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Referensi ledger aktual",
+              "example": "80000000-0000-4000-8000-000000000043"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "prescriptionLineId",
+          "lineRevisionNo",
+          "preparationId",
+          "sourceLineKey",
+          "handedOverQuantity",
+          "remainingQuantity",
+          "quantityUnitConceptId",
+          "lotAllocations",
+          "ledgerEventRefs"
+        ]
+      },
+      "DispenseView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Penyerahan",
+            "example": "80000000-0000-4000-8000-000000000005"
+          },
+          "prescriptionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Resep",
+            "example": "80000000-0000-4000-8000-000000000001"
+          },
+          "prescriptionRevisionNo": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revisi exact",
+            "example": 1
+          },
+          "dispenseStatus": {
+            "type": "string",
+            "description": "Status fakta",
+            "enum": [
+              "posted"
+            ],
+            "example": "posted"
+          },
+          "fulfillmentStatus": {
+            "type": "string",
+            "description": "Proyeksi pemenuhan",
+            "enum": [
+              "partial",
+              "completed"
+            ],
+            "example": "partial"
+          },
+          "handedOverAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Waktu handover",
+            "example": "2026-11-28T04:00:00Z"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DispenseLineView"
+            },
+            "minItems": 1
+          },
+          "inventoryStatus": {
+            "type": "string",
+            "description": "Ledger committed",
+            "enum": [
+              "posted"
+            ],
+            "example": "posted"
+          },
+          "billingStatus": {
+            "type": "string",
+            "description": "Charge delivery terpisah",
+            "enum": [
+              "queued",
+              "posted",
+              "blocked",
+              "not_applicable"
+            ],
+            "example": "queued"
+          },
+          "integration": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "satusehat": {
+                "type": "string",
+                "description": "Delivery terpisah",
+                "enum": [
+                  "queued",
+                  "acknowledged",
+                  "blocked",
+                  "not_applicable"
+                ],
+                "example": "queued"
+              }
+            },
+            "required": [
+              "satusehat"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "prescriptionId",
+          "prescriptionRevisionNo",
+          "dispenseStatus",
+          "fulfillmentStatus",
+          "handedOverAt",
+          "lines",
+          "inventoryStatus",
+          "billingStatus",
+          "integration"
+        ]
+      },
+      "FulfillmentLineView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "prescriptionLineId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Item logis",
+            "example": "80000000-0000-4000-8000-000000000002"
+          },
+          "quantityUnitConceptId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Unit output konsisten",
+            "example": "80000000-0000-4000-8000-000000000004"
+          },
+          "prescribedQuantity": {
+            "type": "string",
+            "pattern": "^(?:[1-9][0-9]{0,11}(?:\\.[0-9]{1,6})?|0\\.(?=[0-9]{1,6}$)[0-9]*[1-9][0-9]*)$",
+            "description": "Jumlah diotorisasi",
+            "example": "10"
+          },
+          "grossHandedOverQuantity": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "Gross handover sah",
+            "example": "4"
+          },
+          "cancelledRemainingQuantity": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "Sisa dibatalkan",
+            "example": "0"
+          },
+          "authorizedReplacementQuantity": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "Hak pengganti eksplisit",
+            "example": "0"
+          },
+          "remainingQuantity": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "Sisa hak",
+            "example": "6"
+          },
+          "returnedQuantity": {
+            "type": "string",
+            "pattern": "^(?:0|[1-9][0-9]{0,11})(?:\\.[0-9]{1,6})?$",
+            "description": "Retur terpisah",
+            "example": "0"
+          },
+          "fulfillmentMode": {
+            "type": "string",
+            "description": "Mode item",
+            "enum": [
+              "internal",
+              "external"
+            ],
+            "example": "internal"
+          }
+        },
+        "required": [
+          "prescriptionLineId",
+          "quantityUnitConceptId",
+          "prescribedQuantity",
+          "grossHandedOverQuantity",
+          "cancelledRemainingQuantity",
+          "authorizedReplacementQuantity",
+          "remainingQuantity",
+          "returnedQuantity",
+          "fulfillmentMode"
+        ]
+      },
+      "FulfillmentView": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "prescriptionId": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Resep",
+            "example": "80000000-0000-4000-8000-000000000001"
+          },
+          "prescriptionRevisionNo": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Revisi aktif",
+            "example": 1
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FulfillmentLineView"
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "prescriptionId",
+          "prescriptionRevisionNo",
+          "lines"
         ]
       }
     }
