@@ -1,0 +1,3136 @@
+{
+  "info": {
+    "name": "HOLISTIK Pharmacy extension v0.15.0-draft",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Independent synthetic contract examples, no backend."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": "80000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "item": [
+    {
+      "name": "holistikSearchPrescribableDrugs",
+      "request": {
+        "method": "GET",
+        "description": "Izin: prescription.read. Cari SKU/konsep master aktif; stok advisory, bukan reservasi; tidak membuat master KFA kedua.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Read scoped; tidak mengubah state.\n\nD01/D02/D08 M11/M05; FR-003/020/037/038/013; P16/P17; Medication + MedicationRequest; KFA 92/93 NC, racikan sesuai profil; BPJS formularium JKN terpisah dari lokal; PKP15#01/#02/#04, PKP5#01 (indeks internal); EA pharmacy/master/signing; prescription/revision/line/ingredient; PrescriptionPlaced; UAT-RX01; evidence GAP.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/drug-products",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "drug-products"
+          ],
+          "query": [
+            {
+              "key": "query",
+              "value": "demo",
+              "disabled": true
+            },
+            {
+              "key": "formularyVersionId",
+              "value": "80000000-0000-4000-8000-000000000001",
+              "disabled": true
+            },
+            {
+              "key": "cursor",
+              "value": "demo",
+              "disabled": true
+            },
+            {
+              "key": "limit",
+              "value": "20",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"80000000-0000-4000-8000-000000000001\",\n      \"conceptId\": \"80000000-0000-4000-8000-000000000001\",\n      \"display\": \"OBAT CONTOH\",\n      \"form\": \"demo\",\n      \"strength\": \"demo\",\n      \"formularyStatus\": \"included\",\n      \"riskFlags\": [],\n      \"mappingStatus\": \"approved\",\n      \"availabilityAdvisory\": \"unknown\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-rx\",\n    \"nextCursor\": null\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "createPrescriptionDraft",
+      "request": {
+        "method": "POST",
+        "description": "Izin: prescription.write. Patient dan dokter dari Encounter/sesi; NC butuh produk/konsep yang sah; compound wajib ingredients; PRN alasan, unit dan dosis kondisional. Tidak mengubah stok.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency pada POST; version guard pada aggregate existing (If-Match kandidat), atomic audit/outbox jika event applicable. Retry payload/key identik; konflik bila berbeda.\n\nD01/D02/D08 M11/M05; FR-003/020/037/038/013; P16/P17; Medication + MedicationRequest; KFA 92/93 NC, racikan sesuai profil; BPJS formularium JKN terpisah dari lokal; PKP15#01/#02/#04, PKP5#01 (indeks internal); EA pharmacy/master/signing; prescription/revision/line/ingredient; PrescriptionPlaced; UAT-RX01; evidence GAP.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-createPrescriptionDraft"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/prescriptions/drafts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "prescriptions",
+            "drafts"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"encounterId\": \"80000000-0000-4000-8000-000000000001\",\n  \"authoredAt\": \"2026-11-28T04:00:00Z\",\n  \"fulfillmentMode\": \"internal\",\n  \"lines\": [\n    {\n      \"lineType\": \"non_compound\",\n      \"fulfillmentMode\": \"internal\",\n      \"medicationDisplay\": \"OBAT CONTOH — bukan obat nyata\",\n      \"dosageFormConceptId\": \"80000000-0000-4000-8000-000000000001\",\n      \"routeConceptId\": \"80000000-0000-4000-8000-000000000001\",\n      \"prn\": false,\n      \"patientInstruction\": \"Instruksi sintetis\",\n      \"quantity\": \"2\",\n      \"quantityUnitConceptId\": \"80000000-0000-4000-8000-000000000001\",\n      \"substitutionAllowed\": false,\n      \"drugProductId\": \"80000000-0000-4000-8000-000000000001\",\n      \"prescribedKfaConceptId\": \"80000000-0000-4000-8000-000000000001\",\n      \"doseValue\": \"1\",\n      \"doseUnitConceptId\": \"80000000-0000-4000-8000-000000000001\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"80000000-0000-4000-8000-000000000001\",\n    \"encounterId\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionNumber\": \"RX-DEMO\",\n    \"revisionNo\": 1,\n    \"version\": 1,\n    \"orderStatus\": \"draft\",\n    \"reviewStatus\": \"pending\",\n    \"fulfillmentStatus\": \"unfulfilled\",\n    \"fulfillmentMode\": \"internal\",\n    \"integrationStatus\": \"not_queued\",\n    \"lines\": [\n      {\n        \"lineId\": \"80000000-0000-4000-8000-000000000001\",\n        \"lineRevisionNo\": 1,\n        \"specification\": {\n          \"lineType\": \"non_compound\",\n          \"fulfillmentMode\": \"internal\",\n          \"medicationDisplay\": \"OBAT CONTOH — bukan obat nyata\",\n          \"dosageFormConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"routeConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prn\": false,\n          \"patientInstruction\": \"Instruksi sintetis\",\n          \"quantity\": \"2\",\n          \"quantityUnitConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"substitutionAllowed\": false,\n          \"drugProductId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prescribedKfaConceptId\": \"80000000-0000-4000-8000-000000000001\"\n        },\n        \"handedOverQuantity\": \"0\",\n        \"remainingQuantity\": \"2\"\n      }\n    ]\n  },\n  \"meta\": {\n    \"traceId\": \"demo-rx\"\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "IDEMPOTENCY_CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"IDEMPOTENCY_CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "ALLERGY_REVIEW_REQUIRED",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"ALLERGY_REVIEW_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "INVALID_UNIT_CONVERSION",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"INVALID_UNIT_CONVERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikUpdatePrescriptionDraft",
+      "request": {
+        "method": "PATCH",
+        "description": "Izin: prescription.write. Hanya draft; lineChanges kandidat add/replace/remove; replace/remove wajib lineId; add/replace wajib line; remove tanpa line; tidak mengubah signed snapshot.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency pada POST; version guard pada aggregate existing (If-Match kandidat), atomic audit/outbox jika event applicable. Retry payload/key identik; konflik bila berbeda.\n\nD01/D02/D08 M11/M05; FR-003/020/037/038/013; P16/P17; Medication + MedicationRequest; KFA 92/93 NC, racikan sesuai profil; BPJS formularium JKN terpisah dari lokal; PKP15#01/#02/#04, PKP5#01 (indeks internal); EA pharmacy/master/signing; prescription/revision/line/ingredient; PrescriptionPlaced; UAT-RX01; evidence GAP.",
+        "header": [
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/prescriptions/{{id}}/draft",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "prescriptions",
+            "{{id}}",
+            "draft"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lineChanges\": [\n    {\n      \"action\": \"add\",\n      \"line\": {\n        \"lineType\": \"non_compound\",\n        \"fulfillmentMode\": \"internal\",\n        \"medicationDisplay\": \"OBAT CONTOH — bukan obat nyata\",\n        \"dosageFormConceptId\": \"80000000-0000-4000-8000-000000000001\",\n        \"routeConceptId\": \"80000000-0000-4000-8000-000000000001\",\n        \"prn\": false,\n        \"patientInstruction\": \"Instruksi sintetis\",\n        \"quantity\": \"2\",\n        \"quantityUnitConceptId\": \"80000000-0000-4000-8000-000000000001\",\n        \"substitutionAllowed\": false,\n        \"drugProductId\": \"80000000-0000-4000-8000-000000000001\"\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"80000000-0000-4000-8000-000000000001\",\n    \"encounterId\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionNumber\": \"RX-DEMO\",\n    \"revisionNo\": 1,\n    \"version\": 1,\n    \"orderStatus\": \"draft\",\n    \"reviewStatus\": \"pending\",\n    \"fulfillmentStatus\": \"unfulfilled\",\n    \"fulfillmentMode\": \"internal\",\n    \"integrationStatus\": \"not_queued\",\n    \"lines\": [\n      {\n        \"lineId\": \"80000000-0000-4000-8000-000000000001\",\n        \"lineRevisionNo\": 1,\n        \"specification\": {\n          \"lineType\": \"non_compound\",\n          \"fulfillmentMode\": \"internal\",\n          \"medicationDisplay\": \"OBAT CONTOH — bukan obat nyata\",\n          \"dosageFormConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"routeConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prn\": false,\n          \"patientInstruction\": \"Instruksi sintetis\",\n          \"quantity\": \"2\",\n          \"quantityUnitConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"substitutionAllowed\": false,\n          \"drugProductId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prescribedKfaConceptId\": \"80000000-0000-4000-8000-000000000001\"\n        },\n        \"handedOverQuantity\": \"0\",\n        \"remainingQuantity\": \"2\"\n      }\n    ]\n  },\n  \"meta\": {\n    \"traceId\": \"demo-rx\"\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "IDEMPOTENCY_CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"IDEMPOTENCY_CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 412,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VERSION_REQUIRED",
+          "status": "Error",
+          "code": 428,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VERSION_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikGetPrescription",
+      "request": {
+        "method": "GET",
+        "description": "Izin: prescription.read. Order, review, fulfillment dan integration adalah status independen.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Read scoped; tidak mengubah state.\n\nD01/D02/D08 M11/M05; FR-003/020/037/038/013; P16/P17; Medication + MedicationRequest; KFA 92/93 NC, racikan sesuai profil; BPJS formularium JKN terpisah dari lokal; PKP15#01/#02/#04, PKP5#01 (indeks internal); EA pharmacy/master/signing; prescription/revision/line/ingredient; PrescriptionPlaced; UAT-RX01; evidence GAP.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/prescriptions/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "prescriptions",
+            "{{id}}"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"80000000-0000-4000-8000-000000000001\",\n    \"encounterId\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionNumber\": \"RX-DEMO\",\n    \"revisionNo\": 1,\n    \"version\": 1,\n    \"orderStatus\": \"draft\",\n    \"reviewStatus\": \"pending\",\n    \"fulfillmentStatus\": \"unfulfilled\",\n    \"fulfillmentMode\": \"internal\",\n    \"integrationStatus\": \"not_queued\",\n    \"lines\": [\n      {\n        \"lineId\": \"80000000-0000-4000-8000-000000000001\",\n        \"lineRevisionNo\": 1,\n        \"specification\": {\n          \"lineType\": \"non_compound\",\n          \"fulfillmentMode\": \"internal\",\n          \"medicationDisplay\": \"OBAT CONTOH — bukan obat nyata\",\n          \"dosageFormConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"routeConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prn\": false,\n          \"patientInstruction\": \"Instruksi sintetis\",\n          \"quantity\": \"2\",\n          \"quantityUnitConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"substitutionAllowed\": false,\n          \"drugProductId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prescribedKfaConceptId\": \"80000000-0000-4000-8000-000000000001\"\n        },\n        \"handedOverQuantity\": \"0\",\n        \"remainingQuantity\": \"2\"\n      }\n    ]\n  },\n  \"meta\": {\n    \"traceId\": \"demo-rx\"\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "placePrescription",
+      "request": {
+        "method": "POST",
+        "description": "Izin: prescription.place. Validasi versi alergi, kelengkapan, formularium, privilege dan signature exact snapshot. Unknown bukan NKDA. 202 hanya TTE pending; jangan tandai placed atau dispense. Event PrescriptionPlaced setelah signature sah.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency pada POST; version guard pada aggregate existing (If-Match kandidat), atomic audit/outbox jika event applicable. Retry payload/key identik; konflik bila berbeda.\n\nD01/D02/D08 M11/M05; FR-003/020/037/038/013; P16/P17; Medication + MedicationRequest; KFA 92/93 NC, racikan sesuai profil; BPJS formularium JKN terpisah dari lokal; PKP15#01/#02/#04, PKP5#01 (indeks internal); EA pharmacy/master/signing; prescription/revision/line/ingredient; PrescriptionPlaced; UAT-RX01; evidence GAP.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-placePrescription"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/prescriptions/{{id}}/place",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "prescriptions",
+            "{{id}}",
+            "place"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedRevision\": 1,\n  \"confirmation\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"80000000-0000-4000-8000-000000000001\",\n    \"encounterId\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionNumber\": \"RX-DEMO\",\n    \"revisionNo\": 1,\n    \"version\": 1,\n    \"orderStatus\": \"placed\",\n    \"reviewStatus\": \"pending\",\n    \"fulfillmentStatus\": \"unfulfilled\",\n    \"fulfillmentMode\": \"internal\",\n    \"integrationStatus\": \"queued\",\n    \"lines\": [\n      {\n        \"lineId\": \"80000000-0000-4000-8000-000000000001\",\n        \"lineRevisionNo\": 1,\n        \"specification\": {\n          \"lineType\": \"non_compound\",\n          \"fulfillmentMode\": \"internal\",\n          \"medicationDisplay\": \"OBAT CONTOH — bukan obat nyata\",\n          \"dosageFormConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"routeConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prn\": false,\n          \"patientInstruction\": \"Instruksi sintetis\",\n          \"quantity\": \"2\",\n          \"quantityUnitConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"substitutionAllowed\": false,\n          \"drugProductId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prescribedKfaConceptId\": \"80000000-0000-4000-8000-000000000001\"\n        },\n        \"handedOverQuantity\": \"0\",\n        \"remainingQuantity\": \"2\"\n      }\n    ]\n  },\n  \"meta\": {\n    \"traceId\": \"demo-rx\"\n  }\n}"
+        },
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 202,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"prescriptionId\": \"80000000-0000-4000-8000-000000000001\",\n    \"revisionNo\": 1,\n    \"signatureStatus\": \"pending\",\n    \"jobId\": \"80000000-0000-4000-8000-000000000001\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-rx\"\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "IDEMPOTENCY_CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"IDEMPOTENCY_CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "REVIEW_OUTDATED",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"REVIEW_OUTDATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 412,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "ALLERGY_REVIEW_REQUIRED",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"ALLERGY_REVIEW_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "BLOCKING_ALERT",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"BLOCKING_ALERT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "INVALID_UNIT_CONVERSION",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"INVALID_UNIT_CONVERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VERSION_REQUIRED",
+          "status": "Error",
+          "code": 428,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VERSION_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikAmendPlacedPrescription",
+      "request": {
+        "method": "POST",
+        "description": "Izin: prescription.place. Revisi draft baru; riwayat signed dan actual handover tetap immutable; re-sign/re-review; tidak boleh mengurangi jumlah di bawah actual.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency pada POST; version guard pada aggregate existing (If-Match kandidat), atomic audit/outbox jika event applicable. Retry payload/key identik; konflik bila berbeda.\n\nD01/D02/D08 M11/M05; FR-003/020/037/038/013; P16/P17; Medication + MedicationRequest; KFA 92/93 NC, racikan sesuai profil; BPJS formularium JKN terpisah dari lokal; PKP15#01/#02/#04, PKP5#01 (indeks internal); EA pharmacy/master/signing; prescription/revision/line/ingredient; PrescriptionPlaced; UAT-RX01; evidence GAP.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikAmendPlacedPrescription"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/prescriptions/{{id}}/amendments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "prescriptions",
+            "{{id}}",
+            "amendments"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"demo\",\n  \"lineChanges\": [\n    {\n      \"action\": \"add\",\n      \"line\": {\n        \"lineType\": \"non_compound\",\n        \"fulfillmentMode\": \"internal\",\n        \"medicationDisplay\": \"OBAT CONTOH — bukan obat nyata\",\n        \"dosageFormConceptId\": \"80000000-0000-4000-8000-000000000001\",\n        \"routeConceptId\": \"80000000-0000-4000-8000-000000000001\",\n        \"prn\": false,\n        \"patientInstruction\": \"Instruksi sintetis\",\n        \"quantity\": \"2\",\n        \"quantityUnitConceptId\": \"80000000-0000-4000-8000-000000000001\",\n        \"substitutionAllowed\": false,\n        \"drugProductId\": \"80000000-0000-4000-8000-000000000001\"\n      }\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"80000000-0000-4000-8000-000000000001\",\n    \"encounterId\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionNumber\": \"RX-DEMO\",\n    \"revisionNo\": 1,\n    \"version\": 1,\n    \"orderStatus\": \"draft\",\n    \"reviewStatus\": \"pending\",\n    \"fulfillmentStatus\": \"unfulfilled\",\n    \"fulfillmentMode\": \"internal\",\n    \"integrationStatus\": \"not_queued\",\n    \"lines\": [\n      {\n        \"lineId\": \"80000000-0000-4000-8000-000000000001\",\n        \"lineRevisionNo\": 1,\n        \"specification\": {\n          \"lineType\": \"non_compound\",\n          \"fulfillmentMode\": \"internal\",\n          \"medicationDisplay\": \"OBAT CONTOH — bukan obat nyata\",\n          \"dosageFormConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"routeConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prn\": false,\n          \"patientInstruction\": \"Instruksi sintetis\",\n          \"quantity\": \"2\",\n          \"quantityUnitConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"substitutionAllowed\": false,\n          \"drugProductId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prescribedKfaConceptId\": \"80000000-0000-4000-8000-000000000001\"\n        },\n        \"handedOverQuantity\": \"0\",\n        \"remainingQuantity\": \"2\"\n      }\n    ]\n  },\n  \"meta\": {\n    \"traceId\": \"demo-rx\"\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "IDEMPOTENCY_CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"IDEMPOTENCY_CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 412,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VERSION_REQUIRED",
+          "status": "Error",
+          "code": 428,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VERSION_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCancelRemainingPrescription",
+      "request": {
+        "method": "POST",
+        "description": "Izin: prescription.place. Batalkan sisa saja, bukan handover aktual. Set ID dan expectedVersions harus identik, periksa lock dan sisa; release reservation hanya yang belum consumed.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency pada POST; version guard pada aggregate existing (If-Match kandidat), atomic audit/outbox jika event applicable. Retry payload/key identik; konflik bila berbeda.\n\nD01/D02/D08 M11/M05; FR-003/020/037/038/013; P16/P17; Medication + MedicationRequest; KFA 92/93 NC, racikan sesuai profil; BPJS formularium JKN terpisah dari lokal; PKP15#01/#02/#04, PKP5#01 (indeks internal); EA pharmacy/master/signing; prescription/revision/line/ingredient; PrescriptionPlaced; UAT-RX01; evidence GAP.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCancelRemainingPrescription"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/prescriptions/{{id}}/cancel-remaining",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "prescriptions",
+            "{{id}}",
+            "cancel-remaining"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"lineIds\": [\n    \"80000000-0000-4000-8000-000000000001\"\n  ],\n  \"reason\": \"demo\",\n  \"expectedVersions\": [\n    {\n      \"lineId\": \"80000000-0000-4000-8000-000000000001\",\n      \"version\": 1\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"80000000-0000-4000-8000-000000000001\",\n    \"encounterId\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionNumber\": \"RX-DEMO\",\n    \"revisionNo\": 1,\n    \"version\": 1,\n    \"orderStatus\": \"placed\",\n    \"reviewStatus\": \"pending\",\n    \"fulfillmentStatus\": \"unfulfilled\",\n    \"fulfillmentMode\": \"internal\",\n    \"integrationStatus\": \"queued\",\n    \"lines\": [\n      {\n        \"lineId\": \"80000000-0000-4000-8000-000000000001\",\n        \"lineRevisionNo\": 1,\n        \"specification\": {\n          \"lineType\": \"non_compound\",\n          \"fulfillmentMode\": \"internal\",\n          \"medicationDisplay\": \"OBAT CONTOH — bukan obat nyata\",\n          \"dosageFormConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"routeConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prn\": false,\n          \"patientInstruction\": \"Instruksi sintetis\",\n          \"quantity\": \"2\",\n          \"quantityUnitConceptId\": \"80000000-0000-4000-8000-000000000001\",\n          \"substitutionAllowed\": false,\n          \"drugProductId\": \"80000000-0000-4000-8000-000000000001\",\n          \"prescribedKfaConceptId\": \"80000000-0000-4000-8000-000000000001\"\n        },\n        \"handedOverQuantity\": \"0\",\n        \"remainingQuantity\": \"0\"\n      }\n    ]\n  },\n  \"meta\": {\n    \"traceId\": \"demo-rx\"\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "IDEMPOTENCY_CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"IDEMPOTENCY_CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 412,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VERSION_REQUIRED",
+          "status": "Error",
+          "code": 428,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VERSION_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikGetPrescriptionCopy",
+      "request": {
+        "method": "GET",
+        "description": "Izin: prescription.read. Salinan signed privat; privilege penerima, audit, no-store; resep keluar bukan dispensing lokal. MIME PDF kandidat, belum freeze.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Read scoped; tidak mengubah state.\n\nD01/D02/D08 M11/M05; FR-003/020/037/038/013; P16/P17; Medication + MedicationRequest; KFA 92/93 NC, racikan sesuai profil; BPJS formularium JKN terpisah dari lokal; PKP15#01/#02/#04, PKP5#01 (indeks internal); EA pharmacy/master/signing; prescription/revision/line/ingredient; PrescriptionPlaced; UAT-RX01; evidence GAP.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/prescriptions/{{id}}/authorized-copy",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "prescriptions",
+            "{{id}}",
+            "authorized-copy"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListPharmacyWorklist",
+      "request": {
+        "method": "GET",
+        "description": "Izin: pharmacy.review. Scope location/authorization; exclude external-only; readiness berbeda dari review.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Read scoped; tidak mengubah state.\n\nD09/D10/D11 M11/M05; FR-020/074/052; P18; Observation pengkajian hanya jika profil applicable, tidak semua alert; BPJS internal kecuali kontrak; PKP15#04/#09, PMKP2#03 (indeks internal); EA safety/CDS; prescription_review/review_item/medication_alert/safety_check; PrescriptionReviewed; UAT-RX02; evidence GAP.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/worklist",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "worklist"
+          ],
+          "query": [
+            {
+              "key": "state",
+              "value": "demo",
+              "disabled": true
+            },
+            {
+              "key": "locationId",
+              "value": "80000000-0000-4000-8000-000000000001",
+              "disabled": true
+            },
+            {
+              "key": "cursor",
+              "value": "demo",
+              "disabled": true
+            },
+            {
+              "key": "limit",
+              "value": "20",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"prescriptionId\": \"80000000-0000-4000-8000-000000000001\",\n      \"prescriptionRevisionNo\": 1,\n      \"reviewStatus\": \"pending\",\n      \"readiness\": \"blocked\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-rx\",\n    \"nextCursor\": null\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "reviewPrescription",
+      "request": {
+        "method": "POST",
+        "description": "Izin: pharmacy.review. Review exact current revision dan allergy; fail/unknown wajib tindak lanjut sesuai SOP; tidak otomatis pass; clarification/rejection blok persiapan; perubahan versi invalidate approval.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency pada POST; version guard pada aggregate existing (If-Match kandidat), atomic audit/outbox jika event applicable. Retry payload/key identik; konflik bila berbeda.\n\nD09/D10/D11 M11/M05; FR-020/074/052; P18; Observation pengkajian hanya jika profil applicable, tidak semua alert; BPJS internal kecuali kontrak; PKP15#04/#09, PMKP2#03 (indeks internal); EA safety/CDS; prescription_review/review_item/medication_alert/safety_check; PrescriptionReviewed; UAT-RX02; evidence GAP.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-reviewPrescription"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/prescriptions/{{id}}/review",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "prescriptions",
+            "{{id}}",
+            "review"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"prescriptionRevisionNo\": 1,\n  \"protocolVersionId\": \"80000000-0000-4000-8000-000000000001\",\n  \"checks\": [\n    {\n      \"checkType\": \"administrative\",\n      \"outcome\": \"pass\"\n    }\n  ],\n  \"decision\": \"clarification\",\n  \"reviewedAt\": \"2026-11-28T04:00:00Z\",\n  \"decisionReason\": \"Contoh perlu klarifikasi\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionId\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionRevisionNo\": 1,\n    \"status\": \"clarification\",\n    \"reviewedAt\": \"2026-11-28T04:00:00Z\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-rx\"\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "IDEMPOTENCY_CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"IDEMPOTENCY_CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "REVIEW_OUTDATED",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"REVIEW_OUTDATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 412,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "ALLERGY_REVIEW_REQUIRED",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"ALLERGY_REVIEW_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "BLOCKING_ALERT",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"BLOCKING_ALERT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VERSION_REQUIRED",
+          "status": "Error",
+          "code": 428,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VERSION_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikResolveMedicationAlert",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.cds.review. Mitigasi atau request override; request bukan approval. Non-overridable block ditolak; evidence dan rule version wajib.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency pada POST; version guard pada aggregate existing (If-Match kandidat), atomic audit/outbox jika event applicable. Retry payload/key identik; konflik bila berbeda.\n\nD09/D10/D11 M11/M05; FR-020/074/052; P18; Observation pengkajian hanya jika profil applicable, tidak semua alert; BPJS internal kecuali kontrak; PKP15#04/#09, PMKP2#03 (indeks internal); EA safety/CDS; prescription_review/review_item/medication_alert/safety_check; PrescriptionReviewed; UAT-RX02; evidence GAP.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikResolveMedicationAlert"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/medication-alerts/{{id}}/resolve",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "medication-alerts",
+            "{{id}}",
+            "resolve"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"mitigate\",\n  \"reason\": \"demo\",\n  \"evidenceRefs\": [\n    \"80000000-0000-4000-8000-000000000001\"\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionId\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionRevisionNo\": 1,\n    \"ruleVersionId\": \"80000000-0000-4000-8000-000000000001\",\n    \"severity\": \"warning\",\n    \"status\": \"mitigated\",\n    \"evidenceRefs\": [],\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-rx\"\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "IDEMPOTENCY_CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"IDEMPOTENCY_CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 412,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "BLOCKING_ALERT",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"BLOCKING_ALERT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VERSION_REQUIRED",
+          "status": "Error",
+          "code": 428,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VERSION_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikApproveMedicationOverride",
+      "request": {
+        "method": "POST",
+        "description": "Izin: pharmacy.safety.approve. Approval independen bila kebijakan mewajibkan; privilege, rule, evidence dan versi terkini; non-overridable block ditolak.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency pada POST; version guard pada aggregate existing (If-Match kandidat), atomic audit/outbox jika event applicable. Retry payload/key identik; konflik bila berbeda.\n\nD09/D10/D11 M11/M05; FR-020/074/052; P18; Observation pengkajian hanya jika profil applicable, tidak semua alert; BPJS internal kecuali kontrak; PKP15#04/#09, PMKP2#03 (indeks internal); EA safety/CDS; prescription_review/review_item/medication_alert/safety_check; PrescriptionReviewed; UAT-RX02; evidence GAP.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikApproveMedicationOverride"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/medication-alerts/{{id}}/approve-override",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "medication-alerts",
+            "{{id}}",
+            "approve-override"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"demo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionId\": \"80000000-0000-4000-8000-000000000001\",\n    \"prescriptionRevisionNo\": 1,\n    \"ruleVersionId\": \"80000000-0000-4000-8000-000000000001\",\n    \"severity\": \"warning\",\n    \"status\": \"override_approved\",\n    \"evidenceRefs\": [],\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-rx\"\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "IDEMPOTENCY_CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"IDEMPOTENCY_CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 412,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "BLOCKING_ALERT",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"BLOCKING_ALERT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VERSION_REQUIRED",
+          "status": "Error",
+          "code": 428,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VERSION_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListMedicationAlerts",
+      "request": {
+        "method": "GET",
+        "description": "Izin: pharmacy.review. Severity dan bukti berdasarkan approved CDS rule; unknown bukan negatif; tidak menciptakan threshold klinis.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Read scoped; tidak mengubah state.\n\nD09/D10/D11 M11/M05; FR-020/074/052; P18; Observation pengkajian hanya jika profil applicable, tidak semua alert; BPJS internal kecuali kontrak; PKP15#04/#09, PMKP2#03 (indeks internal); EA safety/CDS; prescription_review/review_item/medication_alert/safety_check; PrescriptionReviewed; UAT-RX02; evidence GAP.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/prescriptions/{{id}}/alerts",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "prescriptions",
+            "{{id}}",
+            "alerts"
+          ],
+          "query": [
+            {
+              "key": "cursor",
+              "value": "demo",
+              "disabled": true
+            },
+            {
+              "key": "limit",
+              "value": "20",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"80000000-0000-4000-8000-000000000001\",\n      \"prescriptionId\": \"80000000-0000-4000-8000-000000000001\",\n      \"prescriptionRevisionNo\": 1,\n      \"ruleVersionId\": \"80000000-0000-4000-8000-000000000001\",\n      \"severity\": \"warning\",\n      \"status\": \"open\",\n      \"evidenceRefs\": [],\n      \"version\": 1\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-rx\",\n    \"nextCursor\": null\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikRecordMedicationSafetyCheck",
+      "request": {
+        "method": "POST",
+        "description": "Izin: pharmacy.safety.check. Checker dari sesi; second checker independen jika diwajibkan; check terikat versi resep/review/produk/lot; perubahan invalidate check.\n\nOrg/actor/practitioner dari sesi, same-org FK, privilege, no-store, audit tanpa PHI. Idempotency pada POST; version guard pada aggregate existing (If-Match kandidat), atomic audit/outbox jika event applicable. Retry payload/key identik; konflik bila berbeda.\n\nD09/D10/D11 M11/M05; FR-020/074/052; P18; Observation pengkajian hanya jika profil applicable, tidak semua alert; BPJS internal kecuali kontrak; PKP15#04/#09, PMKP2#03 (indeks internal); EA safety/CDS; prescription_review/review_item/medication_alert/safety_check; PrescriptionReviewed; UAT-RX02; evidence GAP.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikRecordMedicationSafetyCheck"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/pharmacy/prescriptions/{{id}}/safety-checks",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "pharmacy",
+            "prescriptions",
+            "{{id}}",
+            "safety-checks"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reviewId\": \"80000000-0000-4000-8000-000000000001\",\n  \"lineId\": \"80000000-0000-4000-8000-000000000001\",\n  \"policyVersionId\": \"80000000-0000-4000-8000-000000000001\",\n  \"checkType\": \"high_alert\",\n  \"checkSequence\": 1,\n  \"outcome\": \"fail\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Success",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"80000000-0000-4000-8000-000000000001\",\n    \"reviewId\": \"80000000-0000-4000-8000-000000000001\",\n    \"lineId\": \"80000000-0000-4000-8000-000000000001\",\n    \"checkSequence\": 1,\n    \"outcome\": \"fail\",\n    \"checkedAt\": \"2026-11-28T04:00:00Z\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-rx\"\n  }\n}"
+        },
+        {
+          "name": "UNAUTHENTICATED",
+          "status": "Error",
+          "code": 401,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAUTHENTICATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "FORBIDDEN",
+          "status": "Error",
+          "code": 403,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"FORBIDDEN\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "NOT_FOUND",
+          "status": "Error",
+          "code": 404,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"NOT_FOUND\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "IDEMPOTENCY_CONFLICT",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"IDEMPOTENCY_CONFLICT\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "REVIEW_OUTDATED",
+          "status": "Error",
+          "code": 409,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"REVIEW_OUTDATED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "STALE_VERSION",
+          "status": "Error",
+          "code": 412,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"STALE_VERSION\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VALIDATION_ERROR",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "SECOND_CHECK_REQUIRED",
+          "status": "Error",
+          "code": 422,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"SECOND_CHECK_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "VERSION_REQUIRED",
+          "status": "Error",
+          "code": 428,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"VERSION_REQUIRED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "RATE_LIMITED",
+          "status": "Error",
+          "code": 429,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"RATE_LIMITED\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        },
+        {
+          "name": "UNAVAILABLE",
+          "status": "Error",
+          "code": 503,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "key": "Cache-Control",
+              "value": "no-store"
+            }
+          ],
+          "body": "{\n  \"code\": \"UNAVAILABLE\",\n  \"message\": \"Contoh penolakan aman\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-rx\"\n}"
+        }
+      ]
+    }
+  ]
+}
