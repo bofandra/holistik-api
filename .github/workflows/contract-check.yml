@@ -18,3 +18,4 @@ jobs:
       - run: node scripts/check-contract.mjs
       - run: node scripts/check-mastering.mjs
       - run: node scripts/check-mastering-examples.mjs
+      - run: node scripts/check-patient.mjs
