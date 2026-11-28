@@ -1,0 +1,1922 @@
+{
+  "info": {
+    "name": "HOLISTIK API — Sprint 01 (DRAFT)",
+    "description": "Synthetic happy-path examples and saved errors. Import into Postman; no backend or public Postman workspace provisioned.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "patientKey",
+      "value": "demo-patient-001"
+    },
+    {
+      "key": "registrationKey",
+      "value": "demo-registration-001"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 IAM",
+      "item": [
+        {
+          "name": "holistikListContexts",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/me/contexts",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "me",
+                "contexts"
+              ]
+            },
+            "description": "Token valid; hanya penugasan efektif. | Dokumen 03 | FE-03 / BE-02"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 on happy path\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/me/contexts",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "me",
+                    "contexts"
+                  ]
+                },
+                "description": "Token valid; hanya penugasan efektif. | Dokumen 03 | FE-03 / BE-02"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"assignmentId\": \"40000000-0000-4000-8000-000000000020\",\n      \"organizationId\": \"40000000-0000-4000-8000-000000000021\",\n      \"unitId\": \"40000000-0000-4000-8000-000000000002\",\n      \"roleCode\": \"registration\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/me/contexts",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "me",
+                    "contexts"
+                  ]
+                },
+                "description": "Token valid; hanya penugasan efektif. | Dokumen 03 | FE-03 / BE-02"
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "holistikSwitchContext",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/session/context",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "session",
+                "context"
+              ]
+            },
+            "description": "Verifikasi membership; bentuk token/session dan mekanisme dev login menunggu K03/K09. | Dokumen 03 | FE-03 / BE-02",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"assignmentId\": \"40000000-0000-4000-8000-000000000020\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 on happy path\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/session/context",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "session",
+                    "context"
+                  ]
+                },
+                "description": "Verifikasi membership; bentuk token/session dan mekanisme dev login menunggu K03/K09. | Dokumen 03 | FE-03 / BE-02",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assignmentId\": \"40000000-0000-4000-8000-000000000020\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"accessToken\": \"SYNTHETIC_NOT_VALID\",\n    \"context\": {\n      \"assignmentId\": \"40000000-0000-4000-8000-000000000020\",\n      \"organizationId\": \"40000000-0000-4000-8000-000000000021\",\n      \"unitId\": \"40000000-0000-4000-8000-000000000002\",\n      \"roleCode\": \"registration\"\n    }\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/session/context",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "session",
+                    "context"
+                  ]
+                },
+                "description": "Verifikasi membership; bentuk token/session dan mekanisme dev login menunggu K03/K09. | Dokumen 03 | FE-03 / BE-02",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"assignmentId\": \"40000000-0000-4000-8000-000000000020\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "02 Master",
+      "item": [
+        {
+          "name": "holistikGetOrganization",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/organizations/current",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "organizations",
+                "current"
+              ]
+            },
+            "description": "org.read; context dari sesi server. | Dokumen 03 | FE-03 / BE-02"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 on happy path\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/current",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "current"
+                  ]
+                },
+                "description": "org.read; context dari sesi server. | Dokumen 03 | FE-03 / BE-02"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000021\",\n    \"name\": \"Klinik Demo\",\n    \"timezone\": \"Asia/Jakarta\",\n    \"status\": \"active\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/organizations/current",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "organizations",
+                    "current"
+                  ]
+                },
+                "description": "org.read; context dari sesi server. | Dokumen 03 | FE-03 / BE-02"
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "holistikListUnits",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/service-units?status=active&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "service-units"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active",
+                  "disabled": false
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "master.read; unit aktif. | Dokumen 03 | FE-04 / BE-02"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 on happy path\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/service-units?status=active&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "service-units"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "disabled": false
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "master.read; unit aktif. | Dokumen 03 | FE-04 / BE-02"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"40000000-0000-4000-8000-000000000002\",\n      \"code\": \"DEMO-UNIT\",\n      \"name\": \"Poli Demo\",\n      \"status\": \"active\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-trace\",\n    \"nextCursor\": null\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/service-units?status=active&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "service-units"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "disabled": false
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "master.read; unit aktif. | Dokumen 03 | FE-04 / BE-02"
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "holistikListPractitioners",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/practitioners?unitId=40000000-0000-4000-8000-000000000002&status=active&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "practitioners"
+              ],
+              "query": [
+                {
+                  "key": "unitId",
+                  "value": "40000000-0000-4000-8000-000000000002",
+                  "disabled": false
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "disabled": false
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "staff.read; data minimal sesuai scope; filter unit masih kandidat. | Dokumen 03 | FE-04 / BE-02"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 on happy path\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/practitioners?unitId=40000000-0000-4000-8000-000000000002&status=active&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "practitioners"
+                  ],
+                  "query": [
+                    {
+                      "key": "unitId",
+                      "value": "40000000-0000-4000-8000-000000000002",
+                      "disabled": false
+                    },
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "disabled": false
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "staff.read; data minimal sesuai scope; filter unit masih kandidat. | Dokumen 03 | FE-04 / BE-02"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"40000000-0000-4000-8000-000000000004\",\n      \"fullName\": \"Dokter Demo\",\n      \"status\": \"active\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-trace\",\n    \"nextCursor\": null\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/practitioners?unitId=40000000-0000-4000-8000-000000000002&status=active&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "practitioners"
+                  ],
+                  "query": [
+                    {
+                      "key": "unitId",
+                      "value": "40000000-0000-4000-8000-000000000002",
+                      "disabled": false
+                    },
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "disabled": false
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "staff.read; data minimal sesuai scope; filter unit masih kandidat. | Dokumen 03 | FE-04 / BE-02"
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "holistikListServiceCatalog",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/service-catalog?unitId=40000000-0000-4000-8000-000000000002&status=active&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "service-catalog"
+              ],
+              "query": [
+                {
+                  "key": "unitId",
+                  "value": "40000000-0000-4000-8000-000000000002",
+                  "disabled": false
+                },
+                {
+                  "key": "status",
+                  "value": "active",
+                  "disabled": false
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "master.read; layanan aktif sesuai poli. | Dokumen 06 | FE-04 / BE-02"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 on happy path\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/service-catalog?unitId=40000000-0000-4000-8000-000000000002&status=active&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "service-catalog"
+                  ],
+                  "query": [
+                    {
+                      "key": "unitId",
+                      "value": "40000000-0000-4000-8000-000000000002",
+                      "disabled": false
+                    },
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "disabled": false
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "master.read; layanan aktif sesuai poli. | Dokumen 06 | FE-04 / BE-02"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"40000000-0000-4000-8000-000000000003\",\n      \"code\": \"DEMO-SVC\",\n      \"name\": \"Konsultasi Demo\",\n      \"unitId\": \"40000000-0000-4000-8000-000000000002\",\n      \"status\": \"active\",\n      \"requiresPrivilege\": true\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-trace\",\n    \"nextCursor\": null\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/service-catalog?unitId=40000000-0000-4000-8000-000000000002&status=active&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "service-catalog"
+                  ],
+                  "query": [
+                    {
+                      "key": "unitId",
+                      "value": "40000000-0000-4000-8000-000000000002",
+                      "disabled": false
+                    },
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "disabled": false
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "master.read; layanan aktif sesuai poli. | Dokumen 06 | FE-04 / BE-02"
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "holistikListPayers",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/payers?status=active&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "payers"
+              ],
+              "query": [
+                {
+                  "key": "status",
+                  "value": "active",
+                  "disabled": false
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "billing.read; sprint hanya self_pay; filter kandidat. | Dokumen 06 | FE-04 / BE-02"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 on happy path\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/payers?status=active&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "payers"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "disabled": false
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "billing.read; sprint hanya self_pay; filter kandidat. | Dokumen 06 | FE-04 / BE-02"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"40000000-0000-4000-8000-000000000005\",\n      \"code\": \"DEMO-SELF\",\n      \"name\": \"Bayar Mandiri\",\n      \"payerType\": \"self_pay\",\n      \"status\": \"active\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-trace\",\n    \"nextCursor\": null\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/payers?status=active&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "payers"
+                  ],
+                  "query": [
+                    {
+                      "key": "status",
+                      "value": "active",
+                      "disabled": false
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "billing.read; sprint hanya self_pay; filter kandidat. | Dokumen 06 | FE-04 / BE-02"
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "03 Pasien",
+      "item": [
+        {
+          "name": "searchPatients",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/patients?mrn=DEMO-001&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "patients"
+              ],
+              "query": [
+                {
+                  "key": "mrn",
+                  "value": "DEMO-001",
+                  "disabled": false
+                },
+                {
+                  "key": "name",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "birthDate",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "P01; patient.read; minimal satu filter, masked, hasil ambigu tidak auto-select. Jangan log query sensitif. | Dokumen 09 | FE-05 / BE-03"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 on happy path\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/patients?mrn=DEMO-001&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "patients"
+                  ],
+                  "query": [
+                    {
+                      "key": "mrn",
+                      "value": "DEMO-001",
+                      "disabled": false
+                    },
+                    {
+                      "key": "name",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "birthDate",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "P01; patient.read; minimal satu filter, masked, hasil ambigu tidak auto-select. Jangan log query sensitif. | Dokumen 09 | FE-05 / BE-03"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"40000000-0000-4000-8000-000000000001\",\n      \"mrnMasked\": \"DEMO-***001\",\n      \"nameMasked\": \"Pasien D***\",\n      \"birthYear\": 2000,\n      \"gender\": \"unknown\",\n      \"identityStatus\": \"unverified\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-trace\",\n    \"nextCursor\": null\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/patients?mrn=DEMO-001&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "patients"
+                  ],
+                  "query": [
+                    {
+                      "key": "mrn",
+                      "value": "DEMO-001",
+                      "disabled": false
+                    },
+                    {
+                      "key": "name",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "birthDate",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "P01; patient.read; minimal satu filter, masked, hasil ambigu tidak auto-select. Jangan log query sensitif. | Dokumen 09 | FE-05 / BE-03"
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "createPatient",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{patientKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/patients",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "patients"
+              ]
+            },
+            "description": "P02; patient.create; NIK opsional, MRN server-generated, cek duplikat dan audit atomik. Enum/DTO bersarang belum freeze. | Dokumen 09 | FE-06 / BE-04",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fullName\": \"Pasien Demo A\",\n  \"birthPrecision\": \"day\",\n  \"birthDate\": \"2000-01-15\",\n  \"birthEstimated\": false,\n  \"gender\": \"unknown\",\n  \"demographicSource\": \"self_report\",\n  \"identifiers\": [],\n  \"addresses\": [],\n  \"contacts\": []\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201 on happy path\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{patientKey}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/patients",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "patients"
+                  ]
+                },
+                "description": "P02; patient.create; NIK opsional, MRN server-generated, cek duplikat dan audit atomik. Enum/DTO bersarang belum freeze. | Dokumen 09 | FE-06 / BE-04",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Pasien Demo A\",\n  \"birthPrecision\": \"day\",\n  \"birthDate\": \"2000-01-15\",\n  \"birthEstimated\": false,\n  \"gender\": \"unknown\",\n  \"demographicSource\": \"self_report\",\n  \"identifiers\": [],\n  \"addresses\": [],\n  \"contacts\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000001\",\n    \"mrn\": \"DEMO-001\",\n    \"identityStatus\": \"unverified\",\n    \"status\": \"active\",\n    \"version\": 1,\n    \"satusehatIdentityStatus\": \"not_requested\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{patientKey}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/patients",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "patients"
+                  ]
+                },
+                "description": "P02; patient.create; NIK opsional, MRN server-generated, cek duplikat dan audit atomik. Enum/DTO bersarang belum freeze. | Dokumen 09 | FE-06 / BE-04",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Pasien Demo A\",\n  \"birthPrecision\": \"day\",\n  \"birthDate\": \"2000-01-15\",\n  \"birthEstimated\": false,\n  \"gender\": \"unknown\",\n  \"demographicSource\": \"self_report\",\n  \"identifiers\": [],\n  \"addresses\": [],\n  \"contacts\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "409 Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{patientKey}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/patients",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "patients"
+                  ]
+                },
+                "description": "P02; patient.create; NIK opsional, MRN server-generated, cek duplikat dan audit atomik. Enum/DTO bersarang belum freeze. | Dokumen 09 | FE-06 / BE-04",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"fullName\": \"Pasien Demo A\",\n  \"birthPrecision\": \"day\",\n  \"birthDate\": \"2000-01-15\",\n  \"birthEstimated\": false,\n  \"gender\": \"unknown\",\n  \"demographicSource\": \"self_report\",\n  \"identifiers\": [],\n  \"addresses\": [],\n  \"contacts\": []\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"PATIENT_MATCH_REVIEW_REQUIRED\",\n  \"message\": \"Konflik memerlukan review\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "04 Kunjungan",
+      "item": [
+        {
+          "name": "createRegistration",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              },
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Idempotency-Key",
+                "value": "{{registrationKey}}"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/registrations",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "registrations"
+              ]
+            },
+            "description": "P03; registration.create; lima record atomik, nomor antrean server, cegah encounter aktif ganda; tanpa panggilan mitra. Response flat mengikuti dok.12 sementara; konflik slide v5 belum diputuskan. | Dokumen 12 | FE-07 / BE-06",
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"patientId\": \"40000000-0000-4000-8000-000000000001\",\n  \"unitId\": \"40000000-0000-4000-8000-000000000002\",\n  \"serviceId\": \"40000000-0000-4000-8000-000000000003\",\n  \"plannedPractitionerId\": \"40000000-0000-4000-8000-000000000004\",\n  \"visitType\": \"outpatient\",\n  \"payerId\": \"40000000-0000-4000-8000-000000000005\",\n  \"identityCheckMethod\": \"two_identifiers_confirmed\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 201 on happy path\", () => pm.response.to.have.status(201));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "201 Success",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{registrationKey}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/registrations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "registrations"
+                  ]
+                },
+                "description": "P03; registration.create; lima record atomik, nomor antrean server, cegah encounter aktif ganda; tanpa panggilan mitra. Response flat mengikuti dok.12 sementara; konflik slide v5 belum diputuskan. | Dokumen 12 | FE-07 / BE-06",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientId\": \"40000000-0000-4000-8000-000000000001\",\n  \"unitId\": \"40000000-0000-4000-8000-000000000002\",\n  \"serviceId\": \"40000000-0000-4000-8000-000000000003\",\n  \"plannedPractitionerId\": \"40000000-0000-4000-8000-000000000004\",\n  \"visitType\": \"outpatient\",\n  \"payerId\": \"40000000-0000-4000-8000-000000000005\",\n  \"identityCheckMethod\": \"two_identifiers_confirmed\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Created",
+              "code": 201,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"registrationId\": \"40000000-0000-4000-8000-000000000006\",\n    \"registrationNumber\": \"REG-DEMO-001\",\n    \"registrationStatus\": \"arrived\",\n    \"encounterId\": \"40000000-0000-4000-8000-000000000007\",\n    \"clinicalStatus\": \"arrived\",\n    \"unitVisitId\": \"40000000-0000-4000-8000-000000000008\",\n    \"queue\": {\n      \"ticketId\": \"40000000-0000-4000-8000-000000000009\",\n      \"number\": 1,\n      \"status\": \"waiting\"\n    },\n    \"coverage\": {\n      \"status\": \"not_required\"\n    },\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{registrationKey}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/registrations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "registrations"
+                  ]
+                },
+                "description": "P03; registration.create; lima record atomik, nomor antrean server, cegah encounter aktif ganda; tanpa panggilan mitra. Response flat mengikuti dok.12 sementara; konflik slide v5 belum diputuskan. | Dokumen 12 | FE-07 / BE-06",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientId\": \"40000000-0000-4000-8000-000000000001\",\n  \"unitId\": \"40000000-0000-4000-8000-000000000002\",\n  \"serviceId\": \"40000000-0000-4000-8000-000000000003\",\n  \"plannedPractitionerId\": \"40000000-0000-4000-8000-000000000004\",\n  \"visitType\": \"outpatient\",\n  \"payerId\": \"40000000-0000-4000-8000-000000000005\",\n  \"identityCheckMethod\": \"two_identifiers_confirmed\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "409 Error",
+              "originalRequest": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  },
+                  {
+                    "key": "Idempotency-Key",
+                    "value": "{{registrationKey}}"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/registrations",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "registrations"
+                  ]
+                },
+                "description": "P03; registration.create; lima record atomik, nomor antrean server, cegah encounter aktif ganda; tanpa panggilan mitra. Response flat mengikuti dok.12 sementara; konflik slide v5 belum diputuskan. | Dokumen 12 | FE-07 / BE-06",
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"patientId\": \"40000000-0000-4000-8000-000000000001\",\n  \"unitId\": \"40000000-0000-4000-8000-000000000002\",\n  \"serviceId\": \"40000000-0000-4000-8000-000000000003\",\n  \"plannedPractitionerId\": \"40000000-0000-4000-8000-000000000004\",\n  \"visitType\": \"outpatient\",\n  \"payerId\": \"40000000-0000-4000-8000-000000000005\",\n  \"identityCheckMethod\": \"two_identifiers_confirmed\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "status": "Conflict",
+              "code": 409,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"ACTIVE_ENCOUNTER_EXISTS\",\n  \"message\": \"Konflik memerlukan review\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "holistikGetEncounter",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/encounters/:id",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "encounters",
+                ":id"
+              ],
+              "variable": [
+                {
+                  "key": "id",
+                  "value": "40000000-0000-4000-8000-000000000007"
+                }
+              ]
+            },
+            "description": "encounter.read; status klinis terpisah dari queue, coverage dan integration. | Dokumen 12 | FE-08 / BE-07"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 on happy path\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/encounters/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "encounters",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "40000000-0000-4000-8000-000000000007"
+                    }
+                  ]
+                },
+                "description": "encounter.read; status klinis terpisah dari queue, coverage dan integration. | Dokumen 12 | FE-08 / BE-07"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": {\n    \"id\": \"40000000-0000-4000-8000-000000000007\",\n    \"patientId\": \"40000000-0000-4000-8000-000000000001\",\n    \"clinicalStatus\": \"arrived\",\n    \"encounterClass\": \"AMB\",\n    \"unitVisits\": [\n      {\n        \"id\": \"40000000-0000-4000-8000-000000000008\",\n        \"status\": \"waiting\"\n      }\n    ]\n  },\n  \"meta\": {\n    \"traceId\": \"demo-trace\"\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/encounters/:id",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "encounters",
+                    ":id"
+                  ],
+                  "variable": [
+                    {
+                      "key": "id",
+                      "value": "40000000-0000-4000-8000-000000000007"
+                    }
+                  ]
+                },
+                "description": "encounter.read; status klinis terpisah dari queue, coverage dan integration. | Dokumen 12 | FE-08 / BE-07"
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        },
+        {
+          "name": "holistikListQueueTickets",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/queue-tickets?unitId=40000000-0000-4000-8000-000000000002&serviceDate=2026-12-01&limit=20",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "queue-tickets"
+              ],
+              "query": [
+                {
+                  "key": "unitId",
+                  "value": "40000000-0000-4000-8000-000000000002",
+                  "disabled": false
+                },
+                {
+                  "key": "serviceDate",
+                  "value": "2026-12-01",
+                  "disabled": false
+                },
+                {
+                  "key": "status",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "cursor",
+                  "value": "",
+                  "disabled": true
+                },
+                {
+                  "key": "limit",
+                  "value": "20",
+                  "disabled": false
+                }
+              ]
+            },
+            "description": "queue.read; filter poli dan tanggal organisasi; read-only. | Dokumen 12 | FE-08 / BE-07"
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"HTTP 200 on happy path\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Response envelope\", () => { const j = pm.response.json(); pm.expect(j).to.have.property(\"data\"); pm.expect(j.meta).to.have.property(\"traceId\"); });"
+                ]
+              }
+            }
+          ],
+          "response": [
+            {
+              "name": "200 Success",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/queue-tickets?unitId=40000000-0000-4000-8000-000000000002&serviceDate=2026-12-01&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "queue-tickets"
+                  ],
+                  "query": [
+                    {
+                      "key": "unitId",
+                      "value": "40000000-0000-4000-8000-000000000002",
+                      "disabled": false
+                    },
+                    {
+                      "key": "serviceDate",
+                      "value": "2026-12-01",
+                      "disabled": false
+                    },
+                    {
+                      "key": "status",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "queue.read; filter poli dan tanggal organisasi; read-only. | Dokumen 12 | FE-08 / BE-07"
+              },
+              "status": "OK",
+              "code": 200,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"data\": [\n    {\n      \"id\": \"40000000-0000-4000-8000-000000000009\",\n      \"encounterId\": \"40000000-0000-4000-8000-000000000007\",\n      \"queueNumber\": 1,\n      \"status\": \"waiting\",\n      \"issuedAt\": \"2026-12-01T02:00:00Z\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-trace\",\n    \"nextCursor\": null\n  }\n}",
+              "_postman_previewlanguage": "json"
+            },
+            {
+              "name": "422 Error",
+              "originalRequest": {
+                "method": "GET",
+                "header": [
+                  {
+                    "key": "Accept",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/queue-tickets?unitId=40000000-0000-4000-8000-000000000002&serviceDate=2026-12-01&limit=20",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "queue-tickets"
+                  ],
+                  "query": [
+                    {
+                      "key": "unitId",
+                      "value": "40000000-0000-4000-8000-000000000002",
+                      "disabled": false
+                    },
+                    {
+                      "key": "serviceDate",
+                      "value": "2026-12-01",
+                      "disabled": false
+                    },
+                    {
+                      "key": "status",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "cursor",
+                      "value": "",
+                      "disabled": true
+                    },
+                    {
+                      "key": "limit",
+                      "value": "20",
+                      "disabled": false
+                    }
+                  ]
+                },
+                "description": "queue.read; filter poli dan tanggal organisasi; read-only. | Dokumen 12 | FE-08 / BE-07"
+              },
+              "status": "Unprocessable Entity",
+              "code": 422,
+              "header": [
+                {
+                  "key": "Content-Type",
+                  "value": "application/json"
+                }
+              ],
+              "body": "{\n  \"code\": \"VALIDATION_ERROR\",\n  \"message\": \"Input tidak valid\",\n  \"field_errors\": [],\n  \"trace_id\": \"demo-error\"\n}",
+              "_postman_previewlanguage": "json"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

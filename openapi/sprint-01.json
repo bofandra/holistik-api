@@ -1,0 +1,3014 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "HOLISTIK API — Sprint 01",
+    "version": "0.1.0-draft",
+    "description": "Draft 28 November 2026. Clinic Ready tanpa lab, walk-in self-pay. Contoh sintetis; tidak ada layanan produksi atau approval kontrak. Keputusan K01–K12 masih terbuka."
+  },
+  "servers": [
+    {
+      "url": "http://localhost:3000/api/v1",
+      "description": "Local development placeholder; server belum disediakan"
+    }
+  ],
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "01 IAM"
+    },
+    {
+      "name": "02 Master"
+    },
+    {
+      "name": "03 Pasien"
+    },
+    {
+      "name": "04 Kunjungan"
+    }
+  ],
+  "paths": {
+    "/me/contexts": {
+      "get": {
+        "operationId": "holistikListContexts",
+        "tags": [
+          "01 IAM"
+        ],
+        "summary": "holistikListContexts",
+        "description": "Token valid; hanya penugasan efektif.",
+        "x-status": "draft",
+        "x-source-document": "03",
+        "x-sprint-tasks": [
+          "FE-03",
+          "BE-02"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Context"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "assignmentId": "40000000-0000-4000-8000-000000000020",
+                      "organizationId": "40000000-0000-4000-8000-000000000021",
+                      "unitId": "40000000-0000-4000-8000-000000000002",
+                      "roleCode": "registration"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/session/context": {
+      "post": {
+        "operationId": "holistikSwitchContext",
+        "tags": [
+          "01 IAM"
+        ],
+        "summary": "holistikSwitchContext",
+        "description": "Verifikasi membership; bentuk token/session dan mekanisme dev login menunggu K03/K09.",
+        "x-status": "draft",
+        "x-source-document": "03",
+        "x-sprint-tasks": [
+          "FE-03",
+          "BE-02"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ContextSession"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "accessToken": "SYNTHETIC_NOT_VALID",
+                    "context": {
+                      "assignmentId": "40000000-0000-4000-8000-000000000020",
+                      "organizationId": "40000000-0000-4000-8000-000000000021",
+                      "unitId": "40000000-0000-4000-8000-000000000002",
+                      "roleCode": "registration"
+                    }
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "assignmentId": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                },
+                "required": [
+                  "assignmentId"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "assignmentId": "40000000-0000-4000-8000-000000000020"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/organizations/current": {
+      "get": {
+        "operationId": "holistikGetOrganization",
+        "tags": [
+          "02 Master"
+        ],
+        "summary": "holistikGetOrganization",
+        "description": "org.read; context dari sesi server.",
+        "x-status": "draft",
+        "x-source-document": "03",
+        "x-sprint-tasks": [
+          "FE-03",
+          "BE-02"
+        ],
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Organization"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000021",
+                    "name": "Klinik Demo",
+                    "timezone": "Asia/Jakarta",
+                    "status": "active"
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/service-units": {
+      "get": {
+        "operationId": "holistikListUnits",
+        "tags": [
+          "02 Master"
+        ],
+        "summary": "holistikListUnits",
+        "description": "master.read; unit aktif.",
+        "x-status": "draft",
+        "x-source-document": "03",
+        "x-sprint-tasks": [
+          "FE-04",
+          "BE-02"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "active"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Unit"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "40000000-0000-4000-8000-000000000002",
+                      "code": "DEMO-UNIT",
+                      "name": "Poli Demo",
+                      "status": "active"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-trace",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/practitioners": {
+      "get": {
+        "operationId": "holistikListPractitioners",
+        "tags": [
+          "02 Master"
+        ],
+        "summary": "holistikListPractitioners",
+        "description": "staff.read; data minimal sesuai scope; filter unit masih kandidat.",
+        "x-status": "draft",
+        "x-source-document": "03",
+        "x-sprint-tasks": [
+          "FE-04",
+          "BE-02"
+        ],
+        "parameters": [
+          {
+            "name": "unitId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "40000000-0000-4000-8000-000000000002"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "active"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Practitioner"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "40000000-0000-4000-8000-000000000004",
+                      "fullName": "Dokter Demo",
+                      "status": "active"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-trace",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/service-catalog": {
+      "get": {
+        "operationId": "holistikListServiceCatalog",
+        "tags": [
+          "02 Master"
+        ],
+        "summary": "holistikListServiceCatalog",
+        "description": "master.read; layanan aktif sesuai poli.",
+        "x-status": "draft",
+        "x-source-document": "06",
+        "x-sprint-tasks": [
+          "FE-04",
+          "BE-02"
+        ],
+        "parameters": [
+          {
+            "name": "unitId",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "40000000-0000-4000-8000-000000000002"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "active"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Service"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "40000000-0000-4000-8000-000000000003",
+                      "code": "DEMO-SVC",
+                      "name": "Konsultasi Demo",
+                      "unitId": "40000000-0000-4000-8000-000000000002",
+                      "status": "active",
+                      "requiresPrivilege": true
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-trace",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/payers": {
+      "get": {
+        "operationId": "holistikListPayers",
+        "tags": [
+          "02 Master"
+        ],
+        "summary": "holistikListPayers",
+        "description": "billing.read; sprint hanya self_pay; filter kandidat.",
+        "x-status": "draft",
+        "x-source-document": "06",
+        "x-sprint-tasks": [
+          "FE-04",
+          "BE-02"
+        ],
+        "parameters": [
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "active"
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Payer"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "40000000-0000-4000-8000-000000000005",
+                      "code": "DEMO-SELF",
+                      "name": "Bayar Mandiri",
+                      "payerType": "self_pay",
+                      "status": "active"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-trace",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patients": {
+      "get": {
+        "operationId": "searchPatients",
+        "tags": [
+          "03 Pasien"
+        ],
+        "summary": "searchPatients",
+        "description": "P01; patient.read; minimal satu filter, masked, hasil ambigu tidak auto-select. Jangan log query sensitif.",
+        "x-status": "draft",
+        "x-source-document": "09",
+        "x-sprint-tasks": [
+          "FE-05",
+          "BE-03"
+        ],
+        "parameters": [
+          {
+            "name": "mrn",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            },
+            "example": "DEMO-001"
+          },
+          {
+            "name": "name",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "birthDate",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/PatientCandidate"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "40000000-0000-4000-8000-000000000001",
+                      "mrnMasked": "DEMO-***001",
+                      "nameMasked": "Pasien D***",
+                      "birthYear": 2000,
+                      "gender": "unknown",
+                      "identityStatus": "unverified"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-trace",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createPatient",
+        "tags": [
+          "03 Pasien"
+        ],
+        "summary": "createPatient",
+        "description": "P02; patient.create; NIK opsional, MRN server-generated, cek duplikat dan audit atomik. Enum/DTO bersarang belum freeze.",
+        "x-status": "draft",
+        "x-source-document": "09",
+        "x-sprint-tasks": [
+          "FE-06",
+          "BE-04"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "demo-idempotency-key",
+            "description": "Key unik per tindakan; retry payload identik memakai key yang sama."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/PatientView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000001",
+                    "mrn": "DEMO-001",
+                    "identityStatus": "unverified",
+                    "status": "active",
+                    "version": 1,
+                    "satusehatIdentityStatus": "not_requested"
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik memerlukan review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "PATIENT_MATCH_REVIEW_REQUIRED",
+                  "message": "Konflik memerlukan review",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PatientCreate"
+              },
+              "example": {
+                "fullName": "Pasien Demo A",
+                "birthPrecision": "day",
+                "birthDate": "2000-01-15",
+                "birthEstimated": false,
+                "gender": "unknown",
+                "demographicSource": "self_report",
+                "identifiers": [],
+                "addresses": [],
+                "contacts": []
+              }
+            }
+          }
+        }
+      }
+    },
+    "/registrations": {
+      "post": {
+        "operationId": "createRegistration",
+        "tags": [
+          "04 Kunjungan"
+        ],
+        "summary": "createRegistration",
+        "description": "P03; registration.create; lima record atomik, nomor antrean server, cegah encounter aktif ganda; tanpa panggilan mitra. Response flat mengikuti dok.12 sementara; konflik slide v5 belum diputuskan.",
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-sprint-tasks": [
+          "FE-07",
+          "BE-06"
+        ],
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            },
+            "example": "demo-idempotency-key",
+            "description": "Key unik per tindakan; retry payload identik memakai key yang sama."
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "Created",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/RegistrationBundle"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "registrationId": "40000000-0000-4000-8000-000000000006",
+                    "registrationNumber": "REG-DEMO-001",
+                    "registrationStatus": "arrived",
+                    "encounterId": "40000000-0000-4000-8000-000000000007",
+                    "clinicalStatus": "arrived",
+                    "unitVisitId": "40000000-0000-4000-8000-000000000008",
+                    "queue": {
+                      "ticketId": "40000000-0000-4000-8000-000000000009",
+                      "number": 1,
+                      "status": "waiting"
+                    },
+                    "coverage": {
+                      "status": "not_required"
+                    },
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Konflik memerlukan review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "ACTIVE_ENCOUNTER_EXISTS",
+                  "message": "Konflik memerlukan review",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegistrationCreate"
+              },
+              "example": {
+                "patientId": "40000000-0000-4000-8000-000000000001",
+                "unitId": "40000000-0000-4000-8000-000000000002",
+                "serviceId": "40000000-0000-4000-8000-000000000003",
+                "plannedPractitionerId": "40000000-0000-4000-8000-000000000004",
+                "visitType": "outpatient",
+                "payerId": "40000000-0000-4000-8000-000000000005",
+                "identityCheckMethod": "two_identifiers_confirmed"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encounters/{id}": {
+      "get": {
+        "operationId": "holistikGetEncounter",
+        "tags": [
+          "04 Kunjungan"
+        ],
+        "summary": "holistikGetEncounter",
+        "description": "encounter.read; status klinis terpisah dari queue, coverage dan integration.",
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-sprint-tasks": [
+          "FE-08",
+          "BE-07"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "40000000-0000-4000-8000-000000000007"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/Encounter"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "40000000-0000-4000-8000-000000000007",
+                    "patientId": "40000000-0000-4000-8000-000000000001",
+                    "clinicalStatus": "arrived",
+                    "encounterClass": "AMB",
+                    "unitVisits": [
+                      {
+                        "id": "40000000-0000-4000-8000-000000000008",
+                        "status": "waiting"
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "traceId": "demo-trace"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/queue-tickets": {
+      "get": {
+        "operationId": "holistikListQueueTickets",
+        "tags": [
+          "04 Kunjungan"
+        ],
+        "summary": "holistikListQueueTickets",
+        "description": "queue.read; filter poli dan tanggal organisasi; read-only.",
+        "x-status": "draft",
+        "x-source-document": "12",
+        "x-sprint-tasks": [
+          "FE-08",
+          "BE-07"
+        ],
+        "parameters": [
+          {
+            "name": "unitId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "example": "40000000-0000-4000-8000-000000000002"
+          },
+          {
+            "name": "serviceDate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "example": "2026-12-01"
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            },
+            "example": 20
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/QueueTicket"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "40000000-0000-4000-8000-000000000009",
+                      "encounterId": "40000000-0000-4000-8000-000000000007",
+                      "queueNumber": 1,
+                      "status": "waiting",
+                      "issuedAt": "2026-12-01T02:00:00Z"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-trace",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Token tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Token tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Akses ditolak",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Akses ditolak",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Record tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Record tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Input tidak valid",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Input tidak valid",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Terlalu banyak request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Terlalu banyak request",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Layanan tidak tersedia",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Layanan tidak tersedia",
+                  "field_errors": [],
+                  "trace_id": "demo-error"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "bearerAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Error": {
+        "type": "object",
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          },
+          "field_errors": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "code": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "field",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "trace_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message",
+          "field_errors",
+          "trace_id"
+        ],
+        "additionalProperties": false
+      },
+      "Meta": {
+        "type": "object",
+        "properties": {
+          "traceId": {
+            "type": "string"
+          },
+          "nextCursor": {
+            "type": "string",
+            "nullable": true
+          }
+        },
+        "required": [
+          "traceId"
+        ],
+        "additionalProperties": false
+      },
+      "Context": {
+        "type": "object",
+        "properties": {
+          "assignmentId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "organizationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid",
+            "nullable": true
+          },
+          "roleCode": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "assignmentId",
+          "organizationId",
+          "roleCode"
+        ],
+        "additionalProperties": false
+      },
+      "ContextSession": {
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "context": {
+            "$ref": "#/components/schemas/Context"
+          }
+        },
+        "required": [
+          "accessToken",
+          "context"
+        ],
+        "additionalProperties": false
+      },
+      "Organization": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "timezone": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "timezone",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Unit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Practitioner": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "fullName",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Service": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "requiresPrivilege": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "unitId",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "Payer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "code": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "payerType": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "code",
+          "name",
+          "payerType",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "PatientCandidate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mrnMasked": {
+            "type": "string"
+          },
+          "nameMasked": {
+            "type": "string"
+          },
+          "birthYear": {
+            "type": "integer"
+          },
+          "gender": {
+            "type": "string"
+          },
+          "matchReason": {
+            "type": "string"
+          },
+          "identityStatus": {
+            "type": "string"
+          },
+          "canonicalId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        },
+        "required": [
+          "id",
+          "mrnMasked",
+          "nameMasked",
+          "gender"
+        ],
+        "additionalProperties": false
+      },
+      "PatientIdentifier": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "systemUri": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          },
+          "issuer": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "PatientAddress": {
+        "type": "object",
+        "properties": {
+          "addressType": {
+            "type": "string"
+          },
+          "addressLine": {
+            "type": "string"
+          },
+          "provinceCode": {
+            "type": "string"
+          },
+          "districtCityCode": {
+            "type": "string"
+          },
+          "subdistrictCode": {
+            "type": "string"
+          },
+          "villageCode": {
+            "type": "string"
+          },
+          "countryCode": {
+            "type": "string"
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "PatientContact": {
+        "type": "object",
+        "properties": {
+          "contactRole": {
+            "type": "string"
+          },
+          "channelType": {
+            "type": "string"
+          },
+          "value": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactRole",
+          "channelType",
+          "value"
+        ],
+        "additionalProperties": false
+      },
+      "PatientCreate": {
+        "type": "object",
+        "properties": {
+          "fullName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "birthPrecision": {
+            "type": "string",
+            "enum": [
+              "day",
+              "month",
+              "year",
+              "unknown"
+            ]
+          },
+          "birthDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "birthYear": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 9999
+          },
+          "birthMonth": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 12
+          },
+          "birthEstimated": {
+            "type": "boolean"
+          },
+          "gender": {
+            "type": "string",
+            "enum": [
+              "male",
+              "female",
+              "other",
+              "unknown"
+            ]
+          },
+          "demographicSource": {
+            "type": "string"
+          },
+          "citizenshipCode": {
+            "type": "string"
+          },
+          "identifiers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientIdentifier"
+            }
+          },
+          "addresses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientAddress"
+            }
+          },
+          "contacts": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PatientContact"
+            }
+          }
+        },
+        "required": [
+          "fullName",
+          "birthPrecision",
+          "birthEstimated",
+          "gender",
+          "demographicSource"
+        ],
+        "additionalProperties": false,
+        "description": "DRAFT: day requires birthDate; month requires birthYear/birthMonth; year requires birthYear; unknown must not fabricate a date. Reject inconsistent fields. Nested DTOs and enum require K05/K09 approval."
+      },
+      "PatientView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "mrn": {
+            "type": "string"
+          },
+          "identityStatus": {
+            "type": "string"
+          },
+          "status": {
+            "type": "string"
+          },
+          "version": {
+            "type": "integer"
+          },
+          "satusehatIdentityStatus": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "mrn",
+          "identityStatus",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "RegistrationCreate": {
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "unitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "serviceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "plannedPractitionerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "visitType": {
+            "type": "string",
+            "enum": [
+              "outpatient"
+            ]
+          },
+          "payerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "identityCheckMethod": {
+            "type": "string",
+            "enum": [
+              "two_identifiers_confirmed"
+            ]
+          }
+        },
+        "required": [
+          "patientId",
+          "unitId",
+          "serviceId",
+          "visitType",
+          "payerId",
+          "identityCheckMethod"
+        ],
+        "additionalProperties": false
+      },
+      "RegistrationBundle": {
+        "type": "object",
+        "properties": {
+          "registrationId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "registrationNumber": {
+            "type": "string"
+          },
+          "registrationStatus": {
+            "type": "string"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clinicalStatus": {
+            "type": "string"
+          },
+          "unitVisitId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "queue": {
+            "type": "object",
+            "properties": {
+              "ticketId": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "number": {
+                "type": "integer"
+              },
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ticketId",
+              "number",
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "coverage": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "status"
+            ],
+            "additionalProperties": false
+          },
+          "version": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "registrationId",
+          "registrationNumber",
+          "registrationStatus",
+          "encounterId",
+          "clinicalStatus",
+          "unitVisitId",
+          "queue",
+          "coverage",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "Encounter": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "clinicalStatus": {
+            "type": "string"
+          },
+          "encounterClass": {
+            "type": "string"
+          },
+          "unitVisits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "status": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "status"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "id",
+          "patientId",
+          "clinicalStatus",
+          "encounterClass",
+          "unitVisits"
+        ],
+        "additionalProperties": false
+      },
+      "QueueTicket": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "queueNumber": {
+            "type": "integer"
+          },
+          "status": {
+            "type": "string"
+          },
+          "issuedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "encounterId",
+          "queueNumber",
+          "status",
+          "issuedAt"
+        ],
+        "additionalProperties": false
+      }
+    }
+  }
+}

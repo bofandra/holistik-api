@@ -1,3 +1,13 @@
 # HOLISTIK API
 
-Repository kontrak API HOLISTIK, Clinic Ready tanpa lab. Status: draft untuk review, bukan API produksi. Contoh hanya sintetis. Jangan commit data pasien, kredensial, atau URL internal.
+**Status: DRAFT — 28 November 2026.** Kontrak, bukan backend. Clinic Ready tanpa lab. Hanya data sintetis; dilarang memasukkan credential, data pasien, URL internal. Tidak ada API produksi atau mock server aktif.
+
+## Mulai
+
+1. Baca [kontrak Sprint 01](openapi/sprint-01.json) (OpenAPI 3.0.3).
+2. Import [Postman collection](postman/sprint-01.postman_collection.json) dan [environment](postman/local.postman_environment.json). Request memakai placeholder localhost; isi token lokal sendiri. Saved examples dapat diperiksa tanpa server.
+3. Baca [keputusan terbuka dan traceability](docs/sprint-01.md) sebelum coding.
+4. Jalankan `node scripts/check-contract.mjs` (Node 20+). Validasi struktur dasar dan parity; bukan integration test.
+
+## Scope
+12 operasi: IAM/context, lookup, P01, P02, P03, Encounter dan queue. Tidak ada login provisioning, klinis nyata, billing, farmasi, BPJS/SATUSEHAT live. Postman public workspace dan GitHub Pages belum diaktifkan.
