@@ -18,6 +18,15 @@ for(const {path,method,o} of ops){
 }
 function refs(x){if(!x||typeof x!=='object')return;if(x.$ref){assert.ok(x.$ref.startsWith('#/components/schemas/'));assert.ok(s.components.schemas[x.$ref.split('/').at(-1)],x.$ref);}Object.values(x).forEach(refs);}
 refs(s);assert.equal(p.variable.find(v=>v.key==='accessToken').value,'');
-for(const id of ['createPrescriptionDraft','placePrescription','reviewPrescription'])assert.ok(ops.some(x=>x.o.operationId===id),id);
+for(const id of ['createPrescriptionDraft','placePrescription','reviewPrescription','prepareRx','dispensePrescription'])assert.ok(ops.some(x=>x.o.operationId===id),id);
+const d=s.paths['/pharmacy/dispenses'].post.responses['201'].content['application/json'].example.data;
+const f=s.paths['/pharmacy/prescriptions/{id}/fulfillment'].get.responses['200'].content['application/json'].example.data.lines[0];
+// Exact synthetic integer example only, not production quantity arithmetic.
+assert.equal(d.lines[0].handedOverQuantity,'4');
+assert.equal(f.prescribedQuantity,'10');
+assert.equal(d.lines[0].remainingQuantity,'6');
+assert.equal(f.remainingQuantity,'6');
+assert.equal(d.inventoryStatus,'posted');
+assert.equal(d.integration.satusehat,'queued');
 assert.ok(fs.existsSync(new URL('../docs/pharmacy/README.md',import.meta.url)));
 console.log('PASS: pharmacy registry, operations, local refs, baseline IDs, idempotency and JSON example parity. Not UAT or full schema validation.');
