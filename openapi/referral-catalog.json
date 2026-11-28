@@ -145,17 +145,74 @@
       "trace": "TR-07-03",
       "permission": "referral.close",
       "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateReferralCandidateSession",
+      "method": "POST",
+      "path": "/referrals/{id}/candidate-sessions",
+      "trace": "TR-07-02",
+      "permission": "referral.candidate.request",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetReferralCandidateSession",
+      "method": "GET",
+      "path": "/referrals/{id}/candidate-sessions/{sessionId}",
+      "trace": "TR-07-02",
+      "permission": "referral.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSubmitReferralCriteria",
+      "method": "POST",
+      "path": "/referral-candidate-sessions/{id}/criteria-responses",
+      "trace": "TR-07-02",
+      "permission": "referral.candidate.request",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListReferralCandidates",
+      "method": "GET",
+      "path": "/referral-candidate-sessions/{id}/candidates",
+      "trace": "TR-07-02",
+      "permission": "referral.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSelectReferralCandidate",
+      "method": "POST",
+      "path": "/referral-candidate-sessions/{id}/select",
+      "trace": "TR-07-02",
+      "permission": "referral.candidate.select",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikQueueReferralDelivery",
+      "method": "POST",
+      "path": "/referrals/{id}/deliveries",
+      "trace": "TR-07-07",
+      "permission": "integration.referral.send",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListReferralDeliveries",
+      "method": "GET",
+      "path": "/referrals/{id}/deliveries",
+      "trace": "TR-07-07",
+      "permission": "integration.referral.read",
+      "status": "draft"
     }
   ],
   "reuse": [
     "createConsentActionProposed",
     "holistikCreateEscalation",
     "holistikCreateFollowup",
-    "completeOutpatientEncounter"
+    "completeOutpatientEncounter",
+    "P26 shared integration job retry — candidate, pending canonical integration contract"
   ],
   "deferred": [
-    "TR-07-02/07 candidate orchestration and deliveries",
     "TR-07-04/05 external exam and P14 result ingestion",
-    "TR-07-06 review and actions"
+    "TR-07-06 review and actions",
+    "P26 shared integration jobs and approved adapter/Questionnaire binding freeze"
   ]
 }

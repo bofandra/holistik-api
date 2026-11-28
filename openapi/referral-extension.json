@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HOLISTIK — Referral extension",
-    "version": "0.11.0-draft",
-    "description": "Doc21 TR-07-01/02/03; P13 baseline ID retained; DTO candidate. National candidate, external exams/results P14 and review deferred. No external endpoint assumption or mock."
+    "version": "0.12.0-draft",
+    "description": "Doc21 TR-07-01/02/03/07: network, clinical referral, candidate orchestration and delivery. External exam/P14 and review next. No external endpoint assumption, all adapter profiles gated."
   },
   "servers": [
     {
@@ -4733,6 +4733,1580 @@
           }
         }
       }
+    },
+    "/referrals/{id}/candidate-sessions": {
+      "post": {
+        "operationId": "holistikCreateReferralCandidateSession",
+        "summary": "holistikCreateReferralCandidateSession",
+        "description": "Izin: referral.candidate.request. Approved profile and credential/contract only; verify source revision, actual IHS, diagnosis, disclosure and organization scope. Persist session and durable job before 202; queue pre-criteria Task only per approved adapter. No client URL, header, raw remote ID or invented response.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Approved profile and credential/contract only; verify source revision, actual IHS, diagnosis, disclosure and organization scope. Persist session and durable job before 202; queue pre-criteria Task only per approved adapter. No client URL, header, raw remote ID or invented response.",
+        "tags": [
+          "TR-07-02"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-02",
+        "x-permission": "referral.candidate.request",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Target referral or session version candidate; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "profileKey": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sourceRevision": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "profileKey",
+                  "sourceRevision"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "profileKey": "demo-profile-disabled",
+                "sourceRevision": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued only, not remote ACK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReferralCandidateJob"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "sessionId": "64000000-0000-4000-8000-000000000001",
+                    "jobId": "64000000-0000-4000-8000-000000000002",
+                    "sessionStatus": "criteria_pending",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-candidate"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SOURCE_REVISION_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "ADAPTER_NOT_CONFIGURED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/referrals/{id}/candidate-sessions/{sessionId}": {
+      "get": {
+        "operationId": "holistikGetReferralCandidateSession",
+        "summary": "holistikGetReferralCandidateSession",
+        "description": "Izin: referral.read. Session must belong to referral; normalized criteria schema/version and safe error only, no raw partner payload. Pending is not received. Questionnaire reference only verified approved canonical/version; unsupported complex schema is gated, not flattened silently.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, actual response provenance and masking. Session must belong to referral; normalized criteria schema/version and safe error only, no raw partner payload. Pending is not received. Questionnaire reference only verified approved canonical/version; unsupported complex schema is gated, not flattened silently.",
+        "tags": [
+          "TR-07-02"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-02",
+        "x-permission": "referral.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "sessionId",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReferralCandidateSessionView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "64000000-0000-4000-8000-000000000003",
+                    "referralId": "64000000-0000-4000-8000-000000000004",
+                    "sourceRevision": 1,
+                    "profileKey": "demo-profile-disabled",
+                    "profileVersion": "demo-v1",
+                    "sessionStatus": "criteria_received",
+                    "criteriaFields": [
+                      {
+                        "linkId": "demo-question",
+                        "label": "Pertanyaan sintetis",
+                        "answerType": "boolean",
+                        "required": true,
+                        "repeats": false
+                      }
+                    ],
+                    "version": 1,
+                    "criteriaVersion": "demo-v1"
+                  },
+                  "meta": {
+                    "traceId": "demo-candidate"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/referral-candidate-sessions/{id}/criteria-responses": {
+      "post": {
+        "operationId": "holistikSubmitReferralCriteria",
+        "summary": "holistikSubmitReferralCriteria",
+        "description": "Izin: referral.candidate.request. Exact criteria/Questionnaire version and source revision; validate typed answer XOR, required/repeats, dependencies and permitted geography. Draft normalized DTO only supports listed primitive types; unsupported nested/repeating semantics need approved mapping before enabling. Persist response snapshot, queue candidate lookup; no invented answers.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Exact criteria/Questionnaire version and source revision; validate typed answer XOR, required/repeats, dependencies and permitted geography. Draft normalized DTO only supports listed primitive types; unsupported nested/repeating semantics need approved mapping before enabling. Persist response snapshot, queue candidate lookup; no invented answers.",
+        "tags": [
+          "TR-07-02"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-02",
+        "x-permission": "referral.candidate.request",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Target referral or session version candidate; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "questionnaireVersion": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "answers": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ReferralCriteriaAnswer"
+                    }
+                  },
+                  "geographyCode": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "answers"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "answers": [
+                  {
+                    "linkId": "demo-question",
+                    "valueBoolean": true
+                  }
+                ],
+                "questionnaireVersion": "demo-v1"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued only, not remote ACK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReferralCandidateJob"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "sessionId": "64000000-0000-4000-8000-000000000005",
+                    "jobId": "64000000-0000-4000-8000-000000000006",
+                    "sessionStatus": "candidates_pending",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-candidate"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "SOURCE_REVISION_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "ADAPTER_NOT_CONFIGURED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/referral-candidate-sessions/{id}/candidates": {
+      "get": {
+        "operationId": "holistikListReferralCandidates",
+        "summary": "holistikListReferralCandidates",
+        "description": "Izin: referral.read. Only actual response of scoped session; missing optional rank/distance/travelTime/payerIndicator omitted. Unit and values preserved from provider, no availability guarantee. Expired results may be visible with expiry but cannot select.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, actual response provenance and masking. Only actual response of scoped session; missing optional rank/distance/travelTime/payerIndicator omitted. Unit and values preserved from provider, no availability guarantee. Expired results may be visible with expiry but cannot select.",
+        "tags": [
+          "TR-07-02"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-02",
+        "x-permission": "referral.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReferralCandidateView"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "64000000-0000-4000-8000-000000000007",
+                      "sessionId": "64000000-0000-4000-8000-000000000008",
+                      "sourceTimestamp": "2026-11-29T02:00:00Z",
+                      "expiresAt": "2026-11-29T03:00:00Z",
+                      "externalOrganizationRef": "DEMO-ORG"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-candidate",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/referral-candidate-sessions/{id}/select": {
+      "post": {
+        "operationId": "holistikSelectReferralCandidate",
+        "summary": "holistikSelectReferralCandidate",
+        "description": "Izin: referral.candidate.select. Lock session and referral, compare expected version/source revision/expiry, verify candidate belongs to response and authorized local mapping; no auto-activate external org. Selection is not clinical acceptance. Persist selection and bind to referral revision or return conflict; signed target change requires revision; additional accept/reject Task only under explicit approved profile. No duplicate decision endpoint.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Lock session and referral, compare expected version/source revision/expiry, verify candidate belongs to response and authorized local mapping; no auto-activate external org. Selection is not clinical acceptance. Persist selection and bind to referral revision or return conflict; signed target change requires revision; additional accept/reject Task only under explicit approved profile. No duplicate decision endpoint.",
+        "tags": [
+          "TR-07-02"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-02",
+        "x-permission": "referral.candidate.select",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Target referral or session version candidate; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "candidateId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "expectedSessionVersion": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                },
+                "required": [
+                  "candidateId",
+                  "reason",
+                  "expectedSessionVersion"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "candidateId": "64000000-0000-4000-8000-000000000009",
+                "reason": "Pemilihan sintetis",
+                "expectedSessionVersion": 1
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReferralSelectionView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "sessionId": "64000000-0000-4000-8000-000000000010",
+                    "candidateId": "64000000-0000-4000-8000-000000000009",
+                    "sessionStatus": "selection_confirmed",
+                    "version": 1,
+                    "referralRevision": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-candidate"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CANDIDATE_EXPIRED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "ADAPTER_NOT_CONFIGURED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/referrals/{id}/deliveries": {
+      "post": {
+        "operationId": "holistikQueueReferralDelivery",
+        "summary": "holistikQueueReferralDelivery",
+        "description": "Izin: integration.referral.send. Issued signed exact revision, target/profile approved, candidate dependency when applicable; no client remote URL/headers. Use shared delivery_item as sole delivery authority, transactional outbox and dependency DAG; no direct call from FE. ServiceRequest/CarePlan Bundle only per approved profile. 202 queued not ACK/acceptance. Ambiguous outcome reconcile before retry; no duplicate send.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.\n\nTrace Doc19/20/21/38/39 TR-07-07; W10/W11 M20/M21; FR-031/032/042/078/079/082; Task/Bundle stage refs exact revision, BPJS adapter separate; PKP12#03 PMKP1 candidate; EA integration/DWH; UAT-R07. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Issued signed exact revision, target/profile approved, candidate dependency when applicable; no client remote URL/headers. Use shared delivery_item as sole delivery authority, transactional outbox and dependency DAG; no direct call from FE. ServiceRequest/CarePlan Bundle only per approved profile. 202 queued not ACK/acceptance. Ambiguous outcome reconcile before retry; no duplicate send.",
+        "tags": [
+          "TR-07-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-07",
+        "x-permission": "integration.referral.send",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Target referral or session version candidate; 409 baseline.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "targetSystem": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "profileKey": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "targetSystem",
+                  "profileKey"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "targetSystem": "demo-target",
+                "profileKey": "demo-profile-disabled"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "Queued only, not remote ACK",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ReferralDeliveryJob"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "jobId": "64000000-0000-4000-8000-000000000012",
+                    "deliveryItemId": "64000000-0000-4000-8000-000000000013",
+                    "referralId": "64000000-0000-4000-8000-000000000014",
+                    "sourceRevision": 1,
+                    "targetSystem": "demo-target",
+                    "stage": "referral_bundle",
+                    "status": "queued"
+                  },
+                  "meta": {
+                    "traceId": "demo-candidate"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "REFERRAL_REVISION_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "ADAPTER_NOT_CONFIGURED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "holistikListReferralDeliveries",
+        "summary": "holistikListReferralDeliveries",
+        "description": "Izin: integration.referral.read. Scoped target/stage/sourceRevision and actual safe job state projected from canonical delivery registry. No raw payload/token; P26 integration job retry reuse later, never blind resend. Exact revision ACK and external acceptance distinct; inbound feedback authenticated, no receiving Encounter at sender.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-07; W10/W11 M20/M21; FR-031/032/042/078/079/082; Task/Bundle stage refs exact revision, BPJS adapter separate; PKP12#03 PMKP1 candidate; EA integration/DWH; UAT-R07. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, actual response provenance and masking. Scoped target/stage/sourceRevision and actual safe job state projected from canonical delivery registry. No raw payload/token; P26 integration job retry reuse later, never blind resend. Exact revision ACK and external acceptance distinct; inbound feedback authenticated, no receiving Encounter at sender.",
+        "tags": [
+          "TR-07-07"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-07",
+        "x-permission": "integration.referral.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ReferralDeliveryView"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "deliveryItemId": "64000000-0000-4000-8000-000000000015",
+                      "jobId": "64000000-0000-4000-8000-000000000016",
+                      "sourceRevision": 1,
+                      "targetSystem": "demo-target",
+                      "profileVersion": "demo-v1",
+                      "stage": "referral_bundle",
+                      "status": "queued",
+                      "updatedAt": "2026-11-29T02:00:00Z"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-candidate",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-candidate"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -5341,6 +6915,441 @@
           "expectedRevision",
           "status",
           "version"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralCriteriaAnswer": {
+        "type": "object",
+        "properties": {
+          "linkId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valueString": {
+            "type": "string",
+            "minLength": 1
+          },
+          "valueBoolean": {
+            "type": "boolean"
+          },
+          "valueInteger": {
+            "type": "integer"
+          },
+          "valueDecimal": {
+            "type": "number"
+          },
+          "valueCoding": {
+            "type": "object",
+            "properties": {
+              "system": {
+                "type": "string",
+                "minLength": 1
+              },
+              "code": {
+                "type": "string",
+                "minLength": 1
+              },
+              "display": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "system",
+              "code"
+            ],
+            "additionalProperties": false
+          },
+          "valueDate": {
+            "type": "string",
+            "format": "date"
+          }
+        },
+        "required": [
+          "linkId"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralCriteriaField": {
+        "type": "object",
+        "properties": {
+          "linkId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "label": {
+            "type": "string",
+            "minLength": 1
+          },
+          "answerType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "required": {
+            "type": "boolean"
+          },
+          "repeats": {
+            "type": "boolean"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "system": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "code": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "display": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "required": [
+                "system",
+                "code"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "linkId",
+          "label",
+          "answerType",
+          "required",
+          "repeats"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralCandidateSessionView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "referralId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "profileKey": {
+            "type": "string",
+            "minLength": 1
+          },
+          "profileVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sessionStatus": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "criteria_pending",
+              "criteria_received",
+              "candidates_pending",
+              "candidates_received",
+              "selection_confirmed",
+              "expired",
+              "failed"
+            ]
+          },
+          "criteriaVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "questionnaireRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "criteriaFields": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReferralCriteriaField"
+            }
+          },
+          "candidateExpiry": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "safeErrorCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "selectedCandidateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "referralId",
+          "sourceRevision",
+          "profileKey",
+          "profileVersion",
+          "sessionStatus",
+          "criteriaFields",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralCandidateJob": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionStatus": {
+            "type": "string",
+            "enum": [
+              "criteria_pending",
+              "candidates_pending"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "sessionId",
+          "jobId",
+          "sessionStatus",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralCandidateView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceTimestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "partnerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "externalOrganizationRef": {
+            "type": "string",
+            "minLength": 1
+          },
+          "capability": {
+            "type": "string",
+            "minLength": 1
+          },
+          "rank": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "distance": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "travelTime": {
+            "type": "object",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false
+          },
+          "payerIndicator": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "id",
+          "sessionId",
+          "sourceTimestamp",
+          "expiresAt",
+          "externalOrganizationRef"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralSelectionView": {
+        "type": "object",
+        "properties": {
+          "sessionId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "candidateId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sessionStatus": {
+            "type": "string",
+            "enum": [
+              "selection_confirmed"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "referralRevision": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "sessionId",
+          "candidateId",
+          "sessionStatus",
+          "version",
+          "referralRevision"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralDeliveryJob": {
+        "type": "object",
+        "properties": {
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "deliveryItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "referralId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "targetSystem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stage": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "queued"
+            ]
+          }
+        },
+        "required": [
+          "jobId",
+          "deliveryItemId",
+          "referralId",
+          "sourceRevision",
+          "targetSystem",
+          "stage",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "ReferralDeliveryView": {
+        "type": "object",
+        "properties": {
+          "deliveryItemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "jobId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "targetSystem": {
+            "type": "string",
+            "minLength": 1
+          },
+          "profileVersion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stage": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "type": "string",
+            "minLength": 1
+          },
+          "safeErrorCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "deliveryItemId",
+          "jobId",
+          "sourceRevision",
+          "targetSystem",
+          "profileVersion",
+          "stage",
+          "status",
+          "updatedAt"
         ],
         "additionalProperties": false
       }

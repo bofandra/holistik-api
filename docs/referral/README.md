@@ -1,6 +1,6 @@
-# Referral extension v0.11.0-draft
+# Referral extension v0.12.0-draft
 
-18 operasi Doc21 TR-07-01–03 (9 jejaring + 9 referral). P13 baseline ID dipertahankan, DTO kandidat. [OpenAPI](../../openapi/referral-extension.json) | [Registry](../../openapi/referral-catalog.json) | [Postman](../../postman/referral-extension.postman_collection.json).
+25 operasi Doc21 (18 sebelumnya + 7 kandidat dan delivery). P13 baseline ID dipertahankan, DTO kandidat. [OpenAPI](../../openapi/referral-extension.json) | [Registry](../../openapi/referral-catalog.json) | [Postman](../../postman/referral-extension.postman_collection.json).
 
 ## Batas domain
 
@@ -756,4 +756,265 @@ Response example:
 
 ## Freeze blockers
 
-DTO P13 baseline dan ID getReferral; verification evidence DTO, partner capability activation workflow, effective agreements, signature intent retrieval/reuse, legal disclosure, actual communication evidence, emergency SOP, closure no-feedback approvals, exact FHIR/BPJS profile. Candidate orchestration and deliveries, external exam and P14, review/action planned next batches. No external call, no mock, no UAT.
+DTO P13 baseline dan ID getReferral; verification evidence DTO, partner capability activation workflow, effective agreements, signature intent retrieval/reuse, legal disclosure, actual communication evidence, emergency SOP, closure no-feedback approvals, exact FHIR/BPJS profile. Candidate orchestration and deliveries added below; external exam/P14 and review/action next. No external call, no mock, no UAT.
+
+
+## Batch 2 — candidate orchestration and delivery
+
+Internal contract only. Public outpatient flow described in Doc20 is pre-criteria Task → candidate Task → Bundle ServiceRequest/CarePlan; actual Questionnaire/QuestionnaireResponse mapping, Task input/output/businessStatus and any explicit decision Task are profile-specific. Inpatient/emergency profiles are separate. No assumed remote endpoint, headers, BPJS strata, scores or eligibility. Approved server configuration selects target/environment/scopes; feature disabled otherwise. P26 retry uses shared registry when defined. delivery_item is sole delivery authority; referral_exchange is correlation, not second retry queue. Actual feedback authenticated and revision-bound. No external execution.
+
+| Method | Path | Operation ID |
+|---|---|---|
+| POST | `/referrals/{id}/candidate-sessions` | holistikCreateReferralCandidateSession |
+| GET | `/referrals/{id}/candidate-sessions/{sessionId}` | holistikGetReferralCandidateSession |
+| POST | `/referral-candidate-sessions/{id}/criteria-responses` | holistikSubmitReferralCriteria |
+| GET | `/referral-candidate-sessions/{id}/candidates` | holistikListReferralCandidates |
+| POST | `/referral-candidate-sessions/{id}/select` | holistikSelectReferralCandidate |
+| POST | `/referrals/{id}/deliveries` | holistikQueueReferralDelivery |
+| GET | `/referrals/{id}/deliveries` | holistikListReferralDeliveries |
+
+### holistikCreateReferralCandidateSession
+
+`POST /referrals/{id}/candidate-sessions` → 202. Izin: referral.candidate.request. Approved profile and credential/contract only; verify source revision, actual IHS, diagnosis, disclosure and organization scope. Persist session and durable job before 202; queue pre-criteria Task only per approved adapter. No client URL, header, raw remote ID or invented response.
+
+Server-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.
+
+Trace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Approved profile and credential/contract only; verify source revision, actual IHS, diagnosis, disclosure and organization scope. Persist session and durable job before 202; queue pre-criteria Task only per approved adapter. No client URL, header, raw remote ID or invented response.
+
+Request example:
+```json
+{
+  "profileKey": "demo-profile-disabled",
+  "sourceRevision": 1
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "sessionId": "64000000-0000-4000-8000-000000000001",
+    "jobId": "64000000-0000-4000-8000-000000000002",
+    "sessionStatus": "criteria_pending",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-candidate"
+  }
+}
+```
+
+### holistikGetReferralCandidateSession
+
+`GET /referrals/{id}/candidate-sessions/{sessionId}` → 200. Izin: referral.read. Session must belong to referral; normalized criteria schema/version and safe error only, no raw partner payload. Pending is not received. Questionnaire reference only verified approved canonical/version; unsupported complex schema is gated, not flattened silently.
+
+Server-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Scoped read only.
+
+Trace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, actual response provenance and masking. Session must belong to referral; normalized criteria schema/version and safe error only, no raw partner payload. Pending is not received. Questionnaire reference only verified approved canonical/version; unsupported complex schema is gated, not flattened silently.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "64000000-0000-4000-8000-000000000003",
+    "referralId": "64000000-0000-4000-8000-000000000004",
+    "sourceRevision": 1,
+    "profileKey": "demo-profile-disabled",
+    "profileVersion": "demo-v1",
+    "sessionStatus": "criteria_received",
+    "criteriaFields": [
+      {
+        "linkId": "demo-question",
+        "label": "Pertanyaan sintetis",
+        "answerType": "boolean",
+        "required": true,
+        "repeats": false
+      }
+    ],
+    "version": 1,
+    "criteriaVersion": "demo-v1"
+  },
+  "meta": {
+    "traceId": "demo-candidate"
+  }
+}
+```
+
+### holistikSubmitReferralCriteria
+
+`POST /referral-candidate-sessions/{id}/criteria-responses` → 202. Izin: referral.candidate.request. Exact criteria/Questionnaire version and source revision; validate typed answer XOR, required/repeats, dependencies and permitted geography. Draft normalized DTO only supports listed primitive types; unsupported nested/repeating semantics need approved mapping before enabling. Persist response snapshot, queue candidate lookup; no invented answers.
+
+Server-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.
+
+Trace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Exact criteria/Questionnaire version and source revision; validate typed answer XOR, required/repeats, dependencies and permitted geography. Draft normalized DTO only supports listed primitive types; unsupported nested/repeating semantics need approved mapping before enabling. Persist response snapshot, queue candidate lookup; no invented answers.
+
+Request example:
+```json
+{
+  "answers": [
+    {
+      "linkId": "demo-question",
+      "valueBoolean": true
+    }
+  ],
+  "questionnaireVersion": "demo-v1"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "sessionId": "64000000-0000-4000-8000-000000000005",
+    "jobId": "64000000-0000-4000-8000-000000000006",
+    "sessionStatus": "candidates_pending",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-candidate"
+  }
+}
+```
+
+### holistikListReferralCandidates
+
+`GET /referral-candidate-sessions/{id}/candidates` → 200. Izin: referral.read. Only actual response of scoped session; missing optional rank/distance/travelTime/payerIndicator omitted. Unit and values preserved from provider, no availability guarantee. Expired results may be visible with expiry but cannot select.
+
+Server-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Scoped read only.
+
+Trace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, actual response provenance and masking. Only actual response of scoped session; missing optional rank/distance/travelTime/payerIndicator omitted. Unit and values preserved from provider, no availability guarantee. Expired results may be visible with expiry but cannot select.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": [
+    {
+      "id": "64000000-0000-4000-8000-000000000007",
+      "sessionId": "64000000-0000-4000-8000-000000000008",
+      "sourceTimestamp": "2026-11-29T02:00:00Z",
+      "expiresAt": "2026-11-29T03:00:00Z",
+      "externalOrganizationRef": "DEMO-ORG"
+    }
+  ],
+  "meta": {
+    "traceId": "demo-candidate",
+    "nextCursor": null
+  }
+}
+```
+
+### holistikSelectReferralCandidate
+
+`POST /referral-candidate-sessions/{id}/select` → 200. Izin: referral.candidate.select. Lock session and referral, compare expected version/source revision/expiry, verify candidate belongs to response and authorized local mapping; no auto-activate external org. Selection is not clinical acceptance. Persist selection and bind to referral revision or return conflict; signed target change requires revision; additional accept/reject Task only under explicit approved profile. No duplicate decision endpoint.
+
+Server-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.
+
+Trace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Lock session and referral, compare expected version/source revision/expiry, verify candidate belongs to response and authorized local mapping; no auto-activate external org. Selection is not clinical acceptance. Persist selection and bind to referral revision or return conflict; signed target change requires revision; additional accept/reject Task only under explicit approved profile. No duplicate decision endpoint.
+
+Request example:
+```json
+{
+  "candidateId": "64000000-0000-4000-8000-000000000009",
+  "reason": "Pemilihan sintetis",
+  "expectedSessionVersion": 1
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "sessionId": "64000000-0000-4000-8000-000000000010",
+    "candidateId": "64000000-0000-4000-8000-000000000009",
+    "sessionStatus": "selection_confirmed",
+    "version": 1,
+    "referralRevision": 1
+  },
+  "meta": {
+    "traceId": "demo-candidate"
+  }
+}
+```
+
+### holistikQueueReferralDelivery
+
+`POST /referrals/{id}/deliveries` → 202. Izin: integration.referral.send. Issued signed exact revision, target/profile approved, candidate dependency when applicable; no client remote URL/headers. Use shared delivery_item as sole delivery authority, transactional outbox and dependency DAG; no direct call from FE. ServiceRequest/CarePlan Bundle only per approved profile. 202 queued not ACK/acceptance. Ambiguous outcome reconcile before retry; no duplicate send.
+
+Server-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.
+
+Trace Doc19/20/21/38/39 TR-07-07; W10/W11 M20/M21; FR-031/032/042/078/079/082; Task/Bundle stage refs exact revision, BPJS adapter separate; PKP12#03 PMKP1 candidate; EA integration/DWH; UAT-R07. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Issued signed exact revision, target/profile approved, candidate dependency when applicable; no client remote URL/headers. Use shared delivery_item as sole delivery authority, transactional outbox and dependency DAG; no direct call from FE. ServiceRequest/CarePlan Bundle only per approved profile. 202 queued not ACK/acceptance. Ambiguous outcome reconcile before retry; no duplicate send.
+
+Request example:
+```json
+{
+  "targetSystem": "demo-target",
+  "profileKey": "demo-profile-disabled"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "jobId": "64000000-0000-4000-8000-000000000012",
+    "deliveryItemId": "64000000-0000-4000-8000-000000000013",
+    "referralId": "64000000-0000-4000-8000-000000000014",
+    "sourceRevision": 1,
+    "targetSystem": "demo-target",
+    "stage": "referral_bundle",
+    "status": "queued"
+  },
+  "meta": {
+    "traceId": "demo-candidate"
+  }
+}
+```
+
+### holistikListReferralDeliveries
+
+`GET /referrals/{id}/deliveries` → 200. Izin: integration.referral.read. Scoped target/stage/sourceRevision and actual safe job state projected from canonical delivery registry. No raw payload/token; P26 integration job retry reuse later, never blind resend. Exact revision ACK and external acceptance distinct; inbound feedback authenticated, no receiving Encounter at sender.
+
+Server-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Scoped read only.
+
+Trace Doc19/20/21/38/39 TR-07-07; W10/W11 M20/M21; FR-031/032/042/078/079/082; Task/Bundle stage refs exact revision, BPJS adapter separate; PKP12#03 PMKP1 candidate; EA integration/DWH; UAT-R07. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, actual response provenance and masking. Scoped target/stage/sourceRevision and actual safe job state projected from canonical delivery registry. No raw payload/token; P26 integration job retry reuse later, never blind resend. Exact revision ACK and external acceptance distinct; inbound feedback authenticated, no receiving Encounter at sender.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": [
+    {
+      "deliveryItemId": "64000000-0000-4000-8000-000000000015",
+      "jobId": "64000000-0000-4000-8000-000000000016",
+      "sourceRevision": 1,
+      "targetSystem": "demo-target",
+      "profileVersion": "demo-v1",
+      "stage": "referral_bundle",
+      "status": "queued",
+      "updatedAt": "2026-11-29T02:00:00Z"
+    }
+  ],
+  "meta": {
+    "traceId": "demo-candidate",
+    "nextCursor": null
+  }
+}
+```
+
+## Freeze blockers batch 2
+
+Exact profile, adapter endpoints/scopes/headers and mapping; Questionnaire supported types/repetition, version and geography; candidate expiry, selection-to-revision binding, optional explicit decision Task, Bundle semantics, delivery stage statuses and P26 retry/reconciliation. Synthetic examples not live. No UAT or implementation.

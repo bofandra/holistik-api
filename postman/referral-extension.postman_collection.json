@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "HOLISTIK Referral Extension v0.11.0-draft",
+    "name": "HOLISTIK Referral Extension v0.12.0-draft",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Independent synthetic examples only."
   },
@@ -26,6 +26,10 @@
     {
       "key": "id",
       "value": "63000000-0000-4000-8000-000000000001"
+    },
+    {
+      "key": "sessionId",
+      "value": "64000000-0000-4000-8000-000000000001"
     }
   ],
   "item": [
@@ -933,6 +937,326 @@
             }
           ],
           "body": "{\n  \"data\": {\n    \"id\": \"63000000-0000-4000-8000-000000000054\",\n    \"sourceEncounterId\": \"63000000-0000-4000-8000-000000000055\",\n    \"patientId\": \"63000000-0000-4000-8000-000000000056\",\n    \"referralNumber\": \"REF-DEMO-001\",\n    \"referralType\": \"patient_referral\",\n    \"ownerPractitionerId\": \"63000000-0000-4000-8000-000000000057\",\n    \"reasonText\": \"Contoh sintetis\",\n    \"urgencyCode\": \"routine\",\n    \"diagnosisRefs\": [],\n    \"sourceRefs\": [],\n    \"disclosureBasisCode\": \"demo-approved-basis\",\n    \"status\": \"completed\",\n    \"revisionNo\": 1,\n    \"deliveryState\": \"not_requested\",\n    \"resultState\": \"pending\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-referral\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCreateReferralCandidateSession",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.candidate.request. Approved profile and credential/contract only; verify source revision, actual IHS, diagnosis, disclosure and organization scope. Persist session and durable job before 202; queue pre-criteria Task only per approved adapter. No client URL, header, raw remote ID or invented response.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Approved profile and credential/contract only; verify source revision, actual IHS, diagnosis, disclosure and organization scope. Persist session and durable job before 202; queue pre-criteria Task only per approved adapter. No client URL, header, raw remote ID or invented response.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCreateReferralCandidateSession"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referrals/{{id}}/candidate-sessions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals",
+            "{{id}}",
+            "candidate-sessions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"profileKey\": \"demo-profile-disabled\",\n  \"sourceRevision\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Accepted",
+          "code": 202,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"sessionId\": \"64000000-0000-4000-8000-000000000001\",\n    \"jobId\": \"64000000-0000-4000-8000-000000000002\",\n    \"sessionStatus\": \"criteria_pending\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-candidate\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikGetReferralCandidateSession",
+      "request": {
+        "method": "GET",
+        "description": "Izin: referral.read. Session must belong to referral; normalized criteria schema/version and safe error only, no raw partner payload. Pending is not received. Questionnaire reference only verified approved canonical/version; unsupported complex schema is gated, not flattened silently.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, actual response provenance and masking. Session must belong to referral; normalized criteria schema/version and safe error only, no raw partner payload. Pending is not received. Questionnaire reference only verified approved canonical/version; unsupported complex schema is gated, not flattened silently.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/referrals/{{id}}/candidate-sessions/{{sessionId}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals",
+            "{{id}}",
+            "candidate-sessions",
+            "{{sessionId}}"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"64000000-0000-4000-8000-000000000003\",\n    \"referralId\": \"64000000-0000-4000-8000-000000000004\",\n    \"sourceRevision\": 1,\n    \"profileKey\": \"demo-profile-disabled\",\n    \"profileVersion\": \"demo-v1\",\n    \"sessionStatus\": \"criteria_received\",\n    \"criteriaFields\": [\n      {\n        \"linkId\": \"demo-question\",\n        \"label\": \"Pertanyaan sintetis\",\n        \"answerType\": \"boolean\",\n        \"required\": true,\n        \"repeats\": false\n      }\n    ],\n    \"version\": 1,\n    \"criteriaVersion\": \"demo-v1\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-candidate\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikSubmitReferralCriteria",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.candidate.request. Exact criteria/Questionnaire version and source revision; validate typed answer XOR, required/repeats, dependencies and permitted geography. Draft normalized DTO only supports listed primitive types; unsupported nested/repeating semantics need approved mapping before enabling. Persist response snapshot, queue candidate lookup; no invented answers.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Exact criteria/Questionnaire version and source revision; validate typed answer XOR, required/repeats, dependencies and permitted geography. Draft normalized DTO only supports listed primitive types; unsupported nested/repeating semantics need approved mapping before enabling. Persist response snapshot, queue candidate lookup; no invented answers.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikSubmitReferralCriteria"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referral-candidate-sessions/{{id}}/criteria-responses",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-candidate-sessions",
+            "{{id}}",
+            "criteria-responses"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answers\": [\n    {\n      \"linkId\": \"demo-question\",\n      \"valueBoolean\": true\n    }\n  ],\n  \"questionnaireVersion\": \"demo-v1\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Accepted",
+          "code": 202,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"sessionId\": \"64000000-0000-4000-8000-000000000005\",\n    \"jobId\": \"64000000-0000-4000-8000-000000000006\",\n    \"sessionStatus\": \"candidates_pending\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-candidate\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListReferralCandidates",
+      "request": {
+        "method": "GET",
+        "description": "Izin: referral.read. Only actual response of scoped session; missing optional rank/distance/travelTime/payerIndicator omitted. Unit and values preserved from provider, no availability guarantee. Expired results may be visible with expiry but cannot select.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, actual response provenance and masking. Only actual response of scoped session; missing optional rank/distance/travelTime/payerIndicator omitted. Unit and values preserved from provider, no availability guarantee. Expired results may be visible with expiry but cannot select.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/referral-candidate-sessions/{{id}}/candidates",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-candidate-sessions",
+            "{{id}}",
+            "candidates"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"64000000-0000-4000-8000-000000000007\",\n      \"sessionId\": \"64000000-0000-4000-8000-000000000008\",\n      \"sourceTimestamp\": \"2026-11-29T02:00:00Z\",\n      \"expiresAt\": \"2026-11-29T03:00:00Z\",\n      \"externalOrganizationRef\": \"DEMO-ORG\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-candidate\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikSelectReferralCandidate",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.candidate.select. Lock session and referral, compare expected version/source revision/expiry, verify candidate belongs to response and authorized local mapping; no auto-activate external org. Selection is not clinical acceptance. Persist selection and bind to referral revision or return conflict; signed target change requires revision; additional accept/reject Task only under explicit approved profile. No duplicate decision endpoint.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.\n\nTrace Doc19/20/21/38/39 TR-07-02; C18 M05/M02; FR-014/035/067/074; Task pre-criteria/candidate, Questionnaire/QuestionnaireResponse where profile supports; BPJS conditional; PKP11#01–03 candidate; EA referral/clinical; UAT-R02. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Lock session and referral, compare expected version/source revision/expiry, verify candidate belongs to response and authorized local mapping; no auto-activate external org. Selection is not clinical acceptance. Persist selection and bind to referral revision or return conflict; signed target change requires revision; additional accept/reject Task only under explicit approved profile. No duplicate decision endpoint.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikSelectReferralCandidate"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referral-candidate-sessions/{{id}}/select",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referral-candidate-sessions",
+            "{{id}}",
+            "select"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"candidateId\": \"64000000-0000-4000-8000-000000000009\",\n  \"reason\": \"Pemilihan sintetis\",\n  \"expectedSessionVersion\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"sessionId\": \"64000000-0000-4000-8000-000000000010\",\n    \"candidateId\": \"64000000-0000-4000-8000-000000000009\",\n    \"sessionStatus\": \"selection_confirmed\",\n    \"version\": 1,\n    \"referralRevision\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-candidate\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikQueueReferralDelivery",
+      "request": {
+        "method": "POST",
+        "description": "Izin: integration.referral.send. Issued signed exact revision, target/profile approved, candidate dependency when applicable; no client remote URL/headers. Use shared delivery_item as sole delivery authority, transactional outbox and dependency DAG; no direct call from FE. ServiceRequest/CarePlan Bundle only per approved profile. 202 queued not ACK/acceptance. Ambiguous outcome reconcile before retry; no duplicate send.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Idempotency, exact revision, lock, audit/outbox atomic. Adapter disabled until approved profile; 422 ADAPTER_NOT_CONFIGURED.\n\nTrace Doc19/20/21/38/39 TR-07-07; W10/W11 M20/M21; FR-031/032/042/078/079/082; Task/Bundle stage refs exact revision, BPJS adapter separate; PKP12#03 PMKP1 candidate; EA integration/DWH; UAT-R07. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, retry no duplicate; stale source, expiry, ambiguous response and missing mapping guarded. Issued signed exact revision, target/profile approved, candidate dependency when applicable; no client remote URL/headers. Use shared delivery_item as sole delivery authority, transactional outbox and dependency DAG; no direct call from FE. ServiceRequest/CarePlan Bundle only per approved profile. 202 queued not ACK/acceptance. Ambiguous outcome reconcile before retry; no duplicate send.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikQueueReferralDelivery"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/referrals/{{id}}/deliveries",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals",
+            "{{id}}",
+            "deliveries"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"targetSystem\": \"demo-target\",\n  \"profileKey\": \"demo-profile-disabled\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Accepted",
+          "code": 202,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"jobId\": \"64000000-0000-4000-8000-000000000012\",\n    \"deliveryItemId\": \"64000000-0000-4000-8000-000000000013\",\n    \"referralId\": \"64000000-0000-4000-8000-000000000014\",\n    \"sourceRevision\": 1,\n    \"targetSystem\": \"demo-target\",\n    \"stage\": \"referral_bundle\",\n    \"status\": \"queued\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-candidate\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListReferralDeliveries",
+      "request": {
+        "method": "GET",
+        "description": "Izin: integration.referral.read. Scoped target/stage/sourceRevision and actual safe job state projected from canonical delivery registry. No raw payload/token; P26 integration job retry reuse later, never blind resend. Exact revision ACK and external acceptance distinct; inbound feedback authenticated, no receiving Encounter at sender.\n\nServer-derived org/actor, privilege/purpose, same-org and source context, no-store, safe audit. Scoped read only.\n\nTrace Doc19/20/21/38/39 TR-07-07; W10/W11 M20/M21; FR-031/032/042/078/079/082; Task/Bundle stage refs exact revision, BPJS adapter separate; PKP12#03 PMKP1 candidate; EA integration/DWH; UAT-R07. EP candidate, evidence GAP. Acceptance not executed: scoped success, cross-tenant denied, actual response provenance and masking. Scoped target/stage/sourceRevision and actual safe job state projected from canonical delivery registry. No raw payload/token; P26 integration job retry reuse later, never blind resend. Exact revision ACK and external acceptance distinct; inbound feedback authenticated, no receiving Encounter at sender.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/referrals/{{id}}/deliveries",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "referrals",
+            "{{id}}",
+            "deliveries"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"deliveryItemId\": \"64000000-0000-4000-8000-000000000015\",\n      \"jobId\": \"64000000-0000-4000-8000-000000000016\",\n      \"sourceRevision\": 1,\n      \"targetSystem\": \"demo-target\",\n      \"profileVersion\": \"demo-v1\",\n      \"stage\": \"referral_bundle\",\n      \"status\": \"queued\",\n      \"updatedAt\": \"2026-11-29T02:00:00Z\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-candidate\",\n    \"nextCursor\": null\n  }\n}"
         }
       ]
     }
