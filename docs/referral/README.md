@@ -1,6 +1,6 @@
-# Referral extension v0.13.0-draft
+# Referral extension v0.14.0-draft
 
-38 operasi Doc21 (25 sebelumnya + 13 external exam/file/P14). P13 baseline ID dipertahankan, DTO kandidat. [OpenAPI](../../openapi/referral-extension.json) | [Registry](../../openapi/referral-catalog.json) | [Postman](../../postman/referral-extension.postman_collection.json).
+42 operasi Doc21 (38 sebelumnya + 4 review/action). P13 baseline ID dipertahankan, DTO kandidat. [OpenAPI](../../openapi/referral-extension.json) | [Registry](../../openapi/referral-catalog.json) | [Postman](../../postman/referral-extension.postman_collection.json).
 
 ## Batas domain
 
@@ -756,7 +756,7 @@ Response example:
 
 ## Freeze blockers
 
-DTO P13 baseline dan ID getReferral; verification evidence DTO, partner capability activation workflow, effective agreements, signature intent retrieval/reuse, legal disclosure, actual communication evidence, emergency SOP, closure no-feedback approvals, exact FHIR/BPJS profile. Candidate orchestration and deliveries added below; external exam/P14 added in batch 3; review/action next. No external call, no mock, no UAT.
+DTO P13 baseline dan ID getReferral; verification evidence DTO, partner capability activation workflow, effective agreements, signature intent retrieval/reuse, legal disclosure, actual communication evidence, emergency SOP, closure no-feedback approvals, exact FHIR/BPJS profile. Candidate orchestration and deliveries added below; external exam/P14 added in batch 3; review/action added in batch 4. No external call, no mock, no UAT.
 
 
 ## Batch 2 — candidate orchestration and delivery
@@ -1550,3 +1550,215 @@ Response example:
 ## Freeze blockers batch 3
 
 P14 baseline DTO and source authorization, reliable report identity/version/hash conflict policy, quarantine triage workflow, file ownership/allowlist/limits/retention, signature order, actual receipt and partial date precision, source item discriminator/UCUM, critical alert routing/SLA, unsolicited C25, review/action next. Example success is illustrative, not tested. No API execution or real patient data.
+
+## Batch 4 — TR-07-06 clinical review, action and closed loop
+
+Four new operations. Reuse Clinical Extension followup, escalation, addendum and P15; no duplicate task completion or close endpoint. Sign pins exact result revision; a draft review or upload is not clinical review. Clinical actions must not wait for signing; link actual care evidence afterward. Report correction resets current review, preserves old signature, raises followup/reconciliation; no automatic reopen. Action DTO adds resultRevisionNo/reviewId and typed actualActionRef for explicit provenance (candidate), sign DTO adds expectedRevision/confirmation (candidate). Action storage/event ownership and referral reactivation after late correction remain unresolved. Clinical status, delivery, result review, followup and referral closure are independent.
+
+| Method | Path | Operation ID |
+|---|---|---|
+| POST | `/external-results/{id}/reviews` | holistikReviewExternalResult |
+| POST | `/external-result-reviews/{id}/sign` | holistikSignExternalResultReview |
+| GET | `/external-results/{id}/reviews` | holistikListExternalResultReviews |
+| POST | `/external-results/{id}/actions` | holistikRecordExternalResultAction |
+
+### holistikReviewExternalResult
+
+`POST /external-results/{id}/reviews` → 201. Izin: referral.external-result.review. Only identity_verified, clean/authorized source and exact current revision. Encounter same patient, authorized context, may be source or later review encounter; no reopen of source. Reviewer from session. Draft interpretation not signed or reviewed; reported critical flag separate from clinical significance. Action-required or unable requires documented disposition and owner according to SOP. No automatic diagnosis or internal result.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Idempotency, applicable Encounter/result/referral lock, version coordination and audit/outbox atomic; preserve clinical actual.
+
+Trace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.
+
+Request example:
+```json
+{
+  "reviewedRevisionNo": 2,
+  "encounterId": "66000000-0000-4000-8000-000000000002",
+  "reviewedAt": "2026-11-29T02:00:00Z",
+  "interpretationText": "Interpretasi sintetis untuk pengujian kontrak.",
+  "clinicalSignificance": "urgent",
+  "actionRequired": true,
+  "followupTaskId": "66000000-0000-4000-8000-000000000004",
+  "dispositionText": "Tindak lanjut sesuai SOP yang disetujui."
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "66000000-0000-4000-8000-000000000003",
+    "resultId": "66000000-0000-4000-8000-000000000001",
+    "reviewedRevisionNo": 2,
+    "encounterId": "66000000-0000-4000-8000-000000000002",
+    "reviewedAt": "2026-11-29T02:00:00Z",
+    "interpretationText": "Interpretasi sintetis untuk pengujian kontrak.",
+    "clinicalSignificance": "urgent",
+    "actionRequired": true,
+    "followupTaskId": "66000000-0000-4000-8000-000000000004",
+    "dispositionText": "Tindak lanjut sesuai SOP yang disetujui.",
+    "reviewerPractitionerId": "66000000-0000-4000-8000-000000000005",
+    "status": "draft",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-closed-loop"
+  }
+}
+```
+
+### holistikSignExternalResultReview
+
+`POST /external-result-reviews/{id}/sign` → 200. Izin: referral.external-result.review. Authorized clinician signs exact review and report revision using approved shared signature policy. Lock result/review and coordinate Encounter/clinical followup state; verify current source and valid identity; stale review cannot become current. Required action has owner and valid followup, critical communication/safe disposition per SOP. Signature only updates reviewed or action_required, never automatically actioned. External TTE acquisition if configured pending separate shared contract, no fake signature. Corrected report preserves prior signed review as history, re-review current source.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Idempotency, applicable Encounter/result/referral lock, version coordination and audit/outbox atomic; preserve clinical actual.
+
+Trace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.
+
+Request example:
+```json
+{
+  "expectedRevision": 2,
+  "confirmation": true
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "66000000-0000-4000-8000-000000000003",
+    "resultId": "66000000-0000-4000-8000-000000000001",
+    "reviewedRevisionNo": 2,
+    "encounterId": "66000000-0000-4000-8000-000000000002",
+    "reviewedAt": "2026-11-29T02:00:00Z",
+    "interpretationText": "Interpretasi sintetis untuk pengujian kontrak.",
+    "clinicalSignificance": "urgent",
+    "actionRequired": true,
+    "followupTaskId": "66000000-0000-4000-8000-000000000004",
+    "dispositionText": "Tindak lanjut sesuai SOP yang disetujui.",
+    "reviewerPractitionerId": "66000000-0000-4000-8000-000000000005",
+    "status": "signed",
+    "version": 2,
+    "signatureId": "66000000-0000-4000-8000-000000000007"
+  },
+  "meta": {
+    "traceId": "demo-closed-loop"
+  }
+}
+```
+
+### holistikListExternalResultReviews
+
+`GET /external-results/{id}/reviews` → 200. Izin: referral.external-result.read. Authorized provenance, exact source revision, current vs superseded derived from current result revision; historical access purpose-limited. Quarantined result not visible to ordinary chart users; do not leak wrong-patient report or review content.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Scoped read-only.
+
+Trace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": [
+    {
+      "id": "66000000-0000-4000-8000-000000000003",
+      "resultId": "66000000-0000-4000-8000-000000000001",
+      "reviewedRevisionNo": 2,
+      "encounterId": "66000000-0000-4000-8000-000000000002",
+      "reviewedAt": "2026-11-29T02:00:00Z",
+      "interpretationText": "Interpretasi sintetis untuk pengujian kontrak.",
+      "clinicalSignificance": "urgent",
+      "actionRequired": true,
+      "followupTaskId": "66000000-0000-4000-8000-000000000004",
+      "dispositionText": "Tindak lanjut sesuai SOP yang disetujui.",
+      "reviewerPractitionerId": "66000000-0000-4000-8000-000000000005",
+      "status": "signed",
+      "version": 2,
+      "signatureId": "66000000-0000-4000-8000-000000000007"
+    }
+  ],
+  "meta": {
+    "traceId": "demo-closed-loop",
+    "nextCursor": null
+  }
+}
+```
+
+### holistikRecordExternalResultAction
+
+`POST /external-results/{id}/actions` → 201. Izin: referral.external-result.review. Link actual action or communication evidence to current signed review and exact report revision; same patient/org and authorized scope, valid performedAt, verify source versions. Urgent treatment/communication must not wait for signed review: use existing escalation/actual care APIs immediately; this command links evidence afterward. Reuse existing followup completion API; linking task ID is not completion. Review status actioned only when all applicable actions proven complete or safely transferred per approved SOP; partial stays action_required. No ACK/alert acknowledgment alone. No reopening original Encounter, no automatic closure or invoice.
+
+Server-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Idempotency, applicable Encounter/result/referral lock, version coordination and audit/outbox atomic; preserve clinical actual.
+
+Trace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.
+
+Request example:
+```json
+{
+  "resultRevisionNo": 2,
+  "reviewId": "66000000-0000-4000-8000-000000000003",
+  "actualActionRef": {
+    "kind": "clinical_action",
+    "id": "66000000-0000-4000-8000-000000000006",
+    "version": 1
+  },
+  "followupTaskId": "66000000-0000-4000-8000-000000000004",
+  "performedAt": "2026-11-29T02:00:00Z"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "66000000-0000-4000-8000-000000000008",
+    "resultId": "66000000-0000-4000-8000-000000000001",
+    "resultRevisionNo": 2,
+    "reviewId": "66000000-0000-4000-8000-000000000003",
+    "actualActionRef": {
+      "kind": "clinical_action",
+      "id": "66000000-0000-4000-8000-000000000006",
+      "version": 1
+    },
+    "followupTaskId": "66000000-0000-4000-8000-000000000004",
+    "performedAt": "2026-11-29T02:00:00Z",
+    "recordedBy": "66000000-0000-4000-8000-000000000005",
+    "recordedAt": "2026-11-29T02:00:00Z",
+    "reviewStatus": "action_required",
+    "version": 1
+  },
+  "meta": {
+    "traceId": "demo-closed-loop"
+  }
+}
+```
+
+### Existing holistikCloseReferral — updated guard
+
+
+TR-07-06 cross-domain closure: verify current signed result revisions and evidence of actual action or authorized transfer with explicit owner, due/trigger and signoff. Critical unresolved unsafe risk blocks closure; no feedback/no attendance may close only through documented legitimate exception with approval/evidence, not false result/arrival. Overdue is not done. Check under lock; late corrected result invalidates current review projection and raises a followup/reconciliation task, does not erase completed referral history or reopen Encounter. Referral reactivation policy after late correction remains open. P15 is distinct: pending result may allow Encounter finish when safe owned followup exists. Payment and external ACK not gates.
+
+### QA acceptance scenarios (not run)
+
+| Case | Expected |
+|---|---|
+| Review old revision after correction | 409, no current signature |
+| Critical reported, identity uncertain | Restricted urgent owner; no wrong-chart alert |
+| Critical action required | Sign requires documented safe disposition/owner; unresolved unsafe risk blocks close |
+| Partial actual action | action_required; do not close task automatically |
+| Same key and payload replay | Original response, no duplicate action |
+| Same key different payload | 409 |
+| Pending result, safe assigned follow-up | P15 may finish; referral remains independently managed |
+| Late corrected report after finish | Re-review/new authorized followup, original Encounter end unchanged |
+| No feedback/overdue | No automatic completion; documented exception or safe transfer only |
+| Cross-patient or tenant evidence | Denied |
+
+## Remaining freeze blockers
+
+Clinical signature acquisition and role, action fact/event ownership, typed actual evidence and revision coordination, critical SLA/communication and closure exceptions, result after closed referral, shared file and adapter contracts. No implementation or executed UAT.

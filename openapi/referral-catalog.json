@@ -144,7 +144,10 @@
       "path": "/referrals/{id}/close",
       "trace": "TR-07-03",
       "permission": "referral.close",
-      "status": "draft"
+      "status": "draft",
+      "relatedTrace": [
+        "TR-07-06"
+      ]
     },
     {
       "operationId": "holistikCreateReferralCandidateSession",
@@ -305,6 +308,38 @@
       "trace": "TR-07-05",
       "permission": "referral.external-result.verify",
       "status": "draft"
+    },
+    {
+      "operationId": "holistikReviewExternalResult",
+      "method": "POST",
+      "path": "/external-results/{id}/reviews",
+      "trace": "TR-07-06",
+      "permission": "referral.external-result.review",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSignExternalResultReview",
+      "method": "POST",
+      "path": "/external-result-reviews/{id}/sign",
+      "trace": "TR-07-06",
+      "permission": "referral.external-result.review",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListExternalResultReviews",
+      "method": "GET",
+      "path": "/external-results/{id}/reviews",
+      "trace": "TR-07-06",
+      "permission": "referral.external-result.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordExternalResultAction",
+      "method": "POST",
+      "path": "/external-results/{id}/actions",
+      "trace": "TR-07-06",
+      "permission": "referral.external-result.review",
+      "status": "draft"
     }
   ],
   "reuse": [
@@ -312,10 +347,12 @@
     "holistikCreateEscalation",
     "holistikCreateFollowup",
     "completeOutpatientEncounter",
-    "P26 shared integration job retry — candidate, pending canonical integration contract"
+    "P26 shared integration job retry — candidate, pending canonical integration contract",
+    "holistikCompleteFollowup",
+    "holistikUpdateEscalation",
+    "holistikSignClinicalSummary"
   ],
   "deferred": [
-    "TR-07-06 review and action",
-    "Shared file service ownership/retention/scan policy, exact P14 DTO, unsolicited result C25 policy, critical alert SOP, adapter profile/P26 freeze"
+    "Baseline DTO and external adapter/P26 freeze; shared file ownership/retention/scan; unsolicited C25; critical SLA; exact review/action signature and evidence schema; action persistence/event authority; late correction after referral closure; no-feedback SOP; full validator and UAT"
   ]
 }

@@ -1,6 +1,6 @@
 {
   "info": {
-    "name": "HOLISTIK Referral Extension v0.13.0-draft",
+    "name": "HOLISTIK Referral Extension v0.14.0-draft",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
     "description": "Independent synthetic examples only."
   },
@@ -889,7 +889,7 @@
       "name": "holistikCloseReferral",
       "request": {
         "method": "POST",
-        "description": "Izin: referral.close. Recheck applicable result review/action and followup owner under lock; legitimate no feedback closure explicit SOP/approval, not fake arrival/result; independent of source Encounter finished.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-03; C15/C18/C19 M02/M05; FR-014/074/012; handover/acceptance per use case; Task if profile; BPJS partner ACK distinct; PKP11#02/#03, PKP7#02 candidate; EA safety/care; UAT-R03. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Recheck applicable result review/action and followup owner under lock; legitimate no feedback closure explicit SOP/approval, not fake arrival/result; independent of source Encounter finished.",
+        "description": "Izin: referral.close. Recheck applicable result review/action and followup owner under lock; legitimate no feedback closure explicit SOP/approval, not fake arrival/result; independent of source Encounter finished.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-03; C15/C18/C19 M02/M05; FR-014/074/012; handover/acceptance per use case; Task if profile; BPJS partner ACK distinct; PKP11#02/#03, PKP7#02 candidate; EA safety/care; UAT-R03. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Recheck applicable result review/action and followup owner under lock; legitimate no feedback closure explicit SOP/approval, not fake arrival/result; independent of source Encounter finished.\n\nTR-07-06 cross-domain closure: verify current signed result revisions and evidence of actual action or authorized transfer with explicit owner, due/trigger and signoff. Critical unresolved unsafe risk blocks closure; no feedback/no attendance may close only through documented legitimate exception with approval/evidence, not false result/arrival. Overdue is not done. Check under lock; late corrected result invalidates current review projection and raises a followup/reconciliation task, does not erase completed referral history or reopen Encounter. Referral reactivation policy after late correction remains open. P15 is distinct: pending result may allow Encounter finish when safe owned followup exists. Payment and external ACK not gates.",
         "header": [
           {
             "key": "Idempotency-Key",
@@ -1856,6 +1856,204 @@
             }
           ],
           "body": "{\n  \"data\": {\n    \"id\": \"65000000-0000-4000-8000-000000000042\",\n    \"resultId\": \"65000000-0000-4000-8000-000000000043\",\n    \"resultRevisionNo\": 1,\n    \"originalDisplay\": \"Item sintetis\",\n    \"valueType\": \"quantity\",\n    \"sourceLocator\": \"page 1 / row 2\",\n    \"transcriptionStatus\": \"verified\",\n    \"version\": 1,\n    \"valueDecimal\": \"12.5\",\n    \"originalUnitText\": \"unit asli\",\n    \"verifiedBy\": \"65000000-0000-4000-8000-000000000044\",\n    \"verifiedAt\": \"2026-11-29T02:00:00Z\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-external-result\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikReviewExternalResult",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.external-result.review. Only identity_verified, clean/authorized source and exact current revision. Encounter same patient, authorized context, may be source or later review encounter; no reopen of source. Reviewer from session. Draft interpretation not signed or reviewed; reported critical flag separate from clinical significance. Action-required or unable requires documented disposition and owner according to SOP. No automatic diagnosis or internal result.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Idempotency, applicable Encounter/result/referral lock, version coordination and audit/outbox atomic; preserve clinical actual.\n\nTrace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikReviewExternalResult"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/external-results/{{id}}/reviews",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "external-results",
+            "{{id}}",
+            "reviews"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reviewedRevisionNo\": 2,\n  \"encounterId\": \"66000000-0000-4000-8000-000000000002\",\n  \"reviewedAt\": \"2026-11-29T02:00:00Z\",\n  \"interpretationText\": \"Interpretasi sintetis untuk pengujian kontrak.\",\n  \"clinicalSignificance\": \"urgent\",\n  \"actionRequired\": true,\n  \"followupTaskId\": \"66000000-0000-4000-8000-000000000004\",\n  \"dispositionText\": \"Tindak lanjut sesuai SOP yang disetujui.\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"66000000-0000-4000-8000-000000000003\",\n    \"resultId\": \"66000000-0000-4000-8000-000000000001\",\n    \"reviewedRevisionNo\": 2,\n    \"encounterId\": \"66000000-0000-4000-8000-000000000002\",\n    \"reviewedAt\": \"2026-11-29T02:00:00Z\",\n    \"interpretationText\": \"Interpretasi sintetis untuk pengujian kontrak.\",\n    \"clinicalSignificance\": \"urgent\",\n    \"actionRequired\": true,\n    \"followupTaskId\": \"66000000-0000-4000-8000-000000000004\",\n    \"dispositionText\": \"Tindak lanjut sesuai SOP yang disetujui.\",\n    \"reviewerPractitionerId\": \"66000000-0000-4000-8000-000000000005\",\n    \"status\": \"draft\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-closed-loop\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikSignExternalResultReview",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.external-result.review. Authorized clinician signs exact review and report revision using approved shared signature policy. Lock result/review and coordinate Encounter/clinical followup state; verify current source and valid identity; stale review cannot become current. Required action has owner and valid followup, critical communication/safe disposition per SOP. Signature only updates reviewed or action_required, never automatically actioned. External TTE acquisition if configured pending separate shared contract, no fake signature. Corrected report preserves prior signed review as history, re-review current source.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Idempotency, applicable Encounter/result/referral lock, version coordination and audit/outbox atomic; preserve clinical actual.\n\nTrace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikSignExternalResultReview"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/external-result-reviews/{{id}}/sign",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "external-result-reviews",
+            "{{id}}",
+            "sign"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"expectedRevision\": 2,\n  \"confirmation\": true\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"66000000-0000-4000-8000-000000000003\",\n    \"resultId\": \"66000000-0000-4000-8000-000000000001\",\n    \"reviewedRevisionNo\": 2,\n    \"encounterId\": \"66000000-0000-4000-8000-000000000002\",\n    \"reviewedAt\": \"2026-11-29T02:00:00Z\",\n    \"interpretationText\": \"Interpretasi sintetis untuk pengujian kontrak.\",\n    \"clinicalSignificance\": \"urgent\",\n    \"actionRequired\": true,\n    \"followupTaskId\": \"66000000-0000-4000-8000-000000000004\",\n    \"dispositionText\": \"Tindak lanjut sesuai SOP yang disetujui.\",\n    \"reviewerPractitionerId\": \"66000000-0000-4000-8000-000000000005\",\n    \"status\": \"signed\",\n    \"version\": 2,\n    \"signatureId\": \"66000000-0000-4000-8000-000000000007\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-closed-loop\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListExternalResultReviews",
+      "request": {
+        "method": "GET",
+        "description": "Izin: referral.external-result.read. Authorized provenance, exact source revision, current vs superseded derived from current result revision; historical access purpose-limited. Quarantined result not visible to ordinary chart users; do not leak wrong-patient report or review content.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Scoped read-only.\n\nTrace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/external-results/{{id}}/reviews",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "external-results",
+            "{{id}}",
+            "reviews"
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"66000000-0000-4000-8000-000000000003\",\n      \"resultId\": \"66000000-0000-4000-8000-000000000001\",\n      \"reviewedRevisionNo\": 2,\n      \"encounterId\": \"66000000-0000-4000-8000-000000000002\",\n      \"reviewedAt\": \"2026-11-29T02:00:00Z\",\n      \"interpretationText\": \"Interpretasi sintetis untuk pengujian kontrak.\",\n      \"clinicalSignificance\": \"urgent\",\n      \"actionRequired\": true,\n      \"followupTaskId\": \"66000000-0000-4000-8000-000000000004\",\n      \"dispositionText\": \"Tindak lanjut sesuai SOP yang disetujui.\",\n      \"reviewerPractitionerId\": \"66000000-0000-4000-8000-000000000005\",\n      \"status\": \"signed\",\n      \"version\": 2,\n      \"signatureId\": \"66000000-0000-4000-8000-000000000007\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-closed-loop\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikRecordExternalResultAction",
+      "request": {
+        "method": "POST",
+        "description": "Izin: referral.external-result.review. Link actual action or communication evidence to current signed review and exact report revision; same patient/org and authorized scope, valid performedAt, verify source versions. Urgent treatment/communication must not wait for signed review: use existing escalation/actual care APIs immediately; this command links evidence afterward. Reuse existing followup completion API; linking task ID is not completion. Review status actioned only when all applicable actions proven complete or safely transferred per approved SOP; partial stays action_required. No ACK/alert acknowledgment alone. No reopening original Encounter, no automatic closure or invoice.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Idempotency, applicable Encounter/result/referral lock, version coordination and audit/outbox atomic; preserve clinical actual.\n\nTrace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikRecordExternalResultAction"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/external-results/{{id}}/actions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "external-results",
+            "{{id}}",
+            "actions"
+          ]
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"resultRevisionNo\": 2,\n  \"reviewId\": \"66000000-0000-4000-8000-000000000003\",\n  \"actualActionRef\": {\n    \"kind\": \"clinical_action\",\n    \"id\": \"66000000-0000-4000-8000-000000000006\",\n    \"version\": 1\n  },\n  \"followupTaskId\": \"66000000-0000-4000-8000-000000000004\",\n  \"performedAt\": \"2026-11-29T02:00:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "Created",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"66000000-0000-4000-8000-000000000008\",\n    \"resultId\": \"66000000-0000-4000-8000-000000000001\",\n    \"resultRevisionNo\": 2,\n    \"reviewId\": \"66000000-0000-4000-8000-000000000003\",\n    \"actualActionRef\": {\n      \"kind\": \"clinical_action\",\n      \"id\": \"66000000-0000-4000-8000-000000000006\",\n      \"version\": 1\n    },\n    \"followupTaskId\": \"66000000-0000-4000-8000-000000000004\",\n    \"performedAt\": \"2026-11-29T02:00:00Z\",\n    \"recordedBy\": \"66000000-0000-4000-8000-000000000005\",\n    \"recordedAt\": \"2026-11-29T02:00:00Z\",\n    \"reviewStatus\": \"action_required\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-closed-loop\"\n  }\n}"
         }
       ]
     }

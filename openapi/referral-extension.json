@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HOLISTIK — Referral extension",
-    "version": "0.13.0-draft",
-    "description": "Doc21 TR-07-01–05/07: network, clinical referral, candidate/delivery, external exam, private file facade and P14 ingestion. Clinical review/action next. No LIS/RIS/PACS, no external endpoint assumption."
+    "version": "0.14.0-draft",
+    "description": "Doc21 TR-07-01–07: network, referral, candidate/delivery, external exam, file facade, P14, review/action/closed loop. No LIS/RIS/PACS, no external endpoint assumption."
   },
   "servers": [
     {
@@ -4474,7 +4474,7 @@
       "post": {
         "operationId": "holistikCloseReferral",
         "summary": "holistikCloseReferral",
-        "description": "Izin: referral.close. Recheck applicable result review/action and followup owner under lock; legitimate no feedback closure explicit SOP/approval, not fake arrival/result; independent of source Encounter finished.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-03; C15/C18/C19 M02/M05; FR-014/074/012; handover/acceptance per use case; Task if profile; BPJS partner ACK distinct; PKP11#02/#03, PKP7#02 candidate; EA safety/care; UAT-R03. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Recheck applicable result review/action and followup owner under lock; legitimate no feedback closure explicit SOP/approval, not fake arrival/result; independent of source Encounter finished.",
+        "description": "Izin: referral.close. Recheck applicable result review/action and followup owner under lock; legitimate no feedback closure explicit SOP/approval, not fake arrival/result; independent of source Encounter finished.\n\nServer-derived org/user/practitioner, scope, clinical privilege, purpose, same-org FK, no-store, audit without raw PHI. Idempotency, applicable Encounter/aggregate lock, exact version guard, audit/outbox atomic.\n\nTrace Doc19/20/21/38/39 TR-07-03; C15/C18/C19 M02/M05; FR-014/074/012; handover/acceptance per use case; Task if profile; BPJS partner ACK distinct; PKP11#02/#03, PKP7#02 candidate; EA safety/care; UAT-R03. EP candidate, evidence GAP. Acceptance not executed: scoped valid, cross-tenant denied, retry no duplicate, stale/state conflict, preserve history and rollback. Recheck applicable result review/action and followup owner under lock; legitimate no feedback closure explicit SOP/approval, not fake arrival/result; independent of source Encounter finished.\n\nTR-07-06 cross-domain closure: verify current signed result revisions and evidence of actual action or authorized transfer with explicit owner, due/trigger and signoff. Critical unresolved unsafe risk blocks closure; no feedback/no attendance may close only through documented legitimate exception with approval/evidence, not false result/arrival. Overdue is not done. Check under lock; late corrected result invalidates current review projection and raises a followup/reconciliation task, does not erase completed referral history or reopen Encounter. Referral reactivation policy after late correction remains open. P15 is distinct: pending result may allow Encounter finish when safe owned followup exists. Payment and external ACK not gates.",
         "tags": [
           "TR-07-03"
         ],
@@ -4691,7 +4691,7 @@
                   "$ref": "#/components/schemas/Error"
                 },
                 "example": {
-                  "code": "VALIDATION_ERROR",
+                  "code": "REFERRAL_CLOSE_BLOCKED",
                   "message": "Contoh sintetis",
                   "field_errors": [],
                   "trace_id": "demo-referral"
@@ -4731,7 +4731,10 @@
               }
             }
           }
-        }
+        },
+        "x-related-traceability": [
+          "TR-07-06"
+        ]
       }
     },
     "/referrals/{id}/candidate-sessions": {
@@ -9266,6 +9269,989 @@
           }
         }
       }
+    },
+    "/external-results/{id}/reviews": {
+      "post": {
+        "operationId": "holistikReviewExternalResult",
+        "summary": "holistikReviewExternalResult",
+        "description": "Izin: referral.external-result.review. Only identity_verified, clean/authorized source and exact current revision. Encounter same patient, authorized context, may be source or later review encounter; no reopen of source. Reviewer from session. Draft interpretation not signed or reviewed; reported critical flag separate from clinical significance. Action-required or unable requires documented disposition and owner according to SOP. No automatic diagnosis or internal result.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Idempotency, applicable Encounter/result/referral lock, version coordination and audit/outbox atomic; preserve clinical actual.\n\nTrace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.",
+        "tags": [
+          "TR-07-06"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-06",
+        "x-permission": "referral.external-result.review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Candidate target result/review aggregate version. 409 baseline; 412/428 not frozen.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reviewedRevisionNo": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "encounterId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reviewedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "interpretationText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "clinicalSignificance": {
+                    "type": "string",
+                    "enum": [
+                      "routine",
+                      "urgent",
+                      "critical",
+                      "unable"
+                    ]
+                  },
+                  "actionRequired": {
+                    "type": "boolean"
+                  },
+                  "followupTaskId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "communicationRef": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "dispositionText": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "reviewedRevisionNo",
+                  "encounterId",
+                  "reviewedAt",
+                  "interpretationText",
+                  "clinicalSignificance",
+                  "actionRequired"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reviewedRevisionNo": 2,
+                "encounterId": "66000000-0000-4000-8000-000000000002",
+                "reviewedAt": "2026-11-29T02:00:00Z",
+                "interpretationText": "Interpretasi sintetis untuk pengujian kontrak.",
+                "clinicalSignificance": "urgent",
+                "actionRequired": true,
+                "followupTaskId": "66000000-0000-4000-8000-000000000004",
+                "dispositionText": "Tindak lanjut sesuai SOP yang disetujui."
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExternalResultReviewView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "66000000-0000-4000-8000-000000000003",
+                    "resultId": "66000000-0000-4000-8000-000000000001",
+                    "reviewedRevisionNo": 2,
+                    "encounterId": "66000000-0000-4000-8000-000000000002",
+                    "reviewedAt": "2026-11-29T02:00:00Z",
+                    "interpretationText": "Interpretasi sintetis untuk pengujian kontrak.",
+                    "clinicalSignificance": "urgent",
+                    "actionRequired": true,
+                    "followupTaskId": "66000000-0000-4000-8000-000000000004",
+                    "dispositionText": "Tindak lanjut sesuai SOP yang disetujui.",
+                    "reviewerPractitionerId": "66000000-0000-4000-8000-000000000005",
+                    "status": "draft",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-closed-loop"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RESULT_REVISION_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "operationId": "holistikListExternalResultReviews",
+        "summary": "holistikListExternalResultReviews",
+        "description": "Izin: referral.external-result.read. Authorized provenance, exact source revision, current vs superseded derived from current result revision; historical access purpose-limited. Quarantined result not visible to ordinary chart users; do not leak wrong-patient report or review content.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Scoped read-only.\n\nTrace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.",
+        "tags": [
+          "TR-07-06"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-06",
+        "x-permission": "referral.external-result.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/ExternalResultReviewView"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "66000000-0000-4000-8000-000000000003",
+                      "resultId": "66000000-0000-4000-8000-000000000001",
+                      "reviewedRevisionNo": 2,
+                      "encounterId": "66000000-0000-4000-8000-000000000002",
+                      "reviewedAt": "2026-11-29T02:00:00Z",
+                      "interpretationText": "Interpretasi sintetis untuk pengujian kontrak.",
+                      "clinicalSignificance": "urgent",
+                      "actionRequired": true,
+                      "followupTaskId": "66000000-0000-4000-8000-000000000004",
+                      "dispositionText": "Tindak lanjut sesuai SOP yang disetujui.",
+                      "reviewerPractitionerId": "66000000-0000-4000-8000-000000000005",
+                      "status": "signed",
+                      "version": 2,
+                      "signatureId": "66000000-0000-4000-8000-000000000007"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-closed-loop",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external-result-reviews/{id}/sign": {
+      "post": {
+        "operationId": "holistikSignExternalResultReview",
+        "summary": "holistikSignExternalResultReview",
+        "description": "Izin: referral.external-result.review. Authorized clinician signs exact review and report revision using approved shared signature policy. Lock result/review and coordinate Encounter/clinical followup state; verify current source and valid identity; stale review cannot become current. Required action has owner and valid followup, critical communication/safe disposition per SOP. Signature only updates reviewed or action_required, never automatically actioned. External TTE acquisition if configured pending separate shared contract, no fake signature. Corrected report preserves prior signed review as history, re-review current source.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Idempotency, applicable Encounter/result/referral lock, version coordination and audit/outbox atomic; preserve clinical actual.\n\nTrace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.",
+        "tags": [
+          "TR-07-06"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-06",
+        "x-permission": "referral.external-result.review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Candidate target result/review aggregate version. 409 baseline; 412/428 not frozen.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "expectedRevision": {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  "confirmation": {
+                    "type": "boolean",
+                    "enum": [
+                      true
+                    ]
+                  }
+                },
+                "required": [
+                  "expectedRevision",
+                  "confirmation"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "expectedRevision": 2,
+                "confirmation": true
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"2\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExternalResultReviewView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "66000000-0000-4000-8000-000000000003",
+                    "resultId": "66000000-0000-4000-8000-000000000001",
+                    "reviewedRevisionNo": 2,
+                    "encounterId": "66000000-0000-4000-8000-000000000002",
+                    "reviewedAt": "2026-11-29T02:00:00Z",
+                    "interpretationText": "Interpretasi sintetis untuk pengujian kontrak.",
+                    "clinicalSignificance": "urgent",
+                    "actionRequired": true,
+                    "followupTaskId": "66000000-0000-4000-8000-000000000004",
+                    "dispositionText": "Tindak lanjut sesuai SOP yang disetujui.",
+                    "reviewerPractitionerId": "66000000-0000-4000-8000-000000000005",
+                    "status": "signed",
+                    "version": 2,
+                    "signatureId": "66000000-0000-4000-8000-000000000007"
+                  },
+                  "meta": {
+                    "traceId": "demo-closed-loop"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "REVIEW_STALE_OR_SIGNATURE_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "CRITICAL_ACTION_REQUIRED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/external-results/{id}/actions": {
+      "post": {
+        "operationId": "holistikRecordExternalResultAction",
+        "summary": "holistikRecordExternalResultAction",
+        "description": "Izin: referral.external-result.review. Link actual action or communication evidence to current signed review and exact report revision; same patient/org and authorized scope, valid performedAt, verify source versions. Urgent treatment/communication must not wait for signed review: use existing escalation/actual care APIs immediately; this command links evidence afterward. Reuse existing followup completion API; linking task ID is not completion. Review status actioned only when all applicable actions proven complete or safely transferred per approved SOP; partial stays action_required. No ACK/alert acknowledgment alone. No reopening original Encounter, no automatic closure or invoice.\n\nServer-derived org/actor/practitioner, privilege/purpose, same-org and same-patient validation, no-store and safe audit. Idempotency, applicable Encounter/result/referral lock, version coordination and audit/outbox atomic; preserve clinical actual.\n\nTrace Doc19/20/21/38/39 TR-07-06; C19/C22/C26 M02/M05; FR-012/014/067/074; local interpretation and CarePlan only approved binding, no impersonation of provider; BPJS separate; PKP5#03 PKP7#02 PKP11#02 PKP13#05 conditional; EA closed-loop/followup; UAT-R06. EP candidate, evidence GAP. Acceptance not executed: correct scope, cross-tenant denied, stale current revision, duplicate replay, critical escalation and actual action evidence, late result after closure.",
+        "tags": [
+          "TR-07-06"
+        ],
+        "x-status": "draft",
+        "x-source-document": "21",
+        "x-traceability": "TR-07-06",
+        "x-permission": "referral.external-result.review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Candidate target result/review aggregate version. 409 baseline; 412/428 not frozen.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ExternalResultActionInput"
+              },
+              "example": {
+                "resultRevisionNo": 2,
+                "reviewId": "66000000-0000-4000-8000-000000000003",
+                "actualActionRef": {
+                  "kind": "clinical_action",
+                  "id": "66000000-0000-4000-8000-000000000006",
+                  "version": 1
+                },
+                "followupTaskId": "66000000-0000-4000-8000-000000000004",
+                "performedAt": "2026-11-29T02:00:00Z"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Synthetic success",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/ExternalResultActionView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "66000000-0000-4000-8000-000000000008",
+                    "resultId": "66000000-0000-4000-8000-000000000001",
+                    "resultRevisionNo": 2,
+                    "reviewId": "66000000-0000-4000-8000-000000000003",
+                    "actualActionRef": {
+                      "kind": "clinical_action",
+                      "id": "66000000-0000-4000-8000-000000000006",
+                      "version": 1
+                    },
+                    "followupTaskId": "66000000-0000-4000-8000-000000000004",
+                    "performedAt": "2026-11-29T02:00:00Z",
+                    "recordedBy": "66000000-0000-4000-8000-000000000005",
+                    "recordedAt": "2026-11-29T02:00:00Z",
+                    "reviewStatus": "action_required",
+                    "version": 1
+                  },
+                  "meta": {
+                    "traceId": "demo-closed-loop"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "ACTION_EVIDENCE_OR_REVISION_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Candidate error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "DEPENDENCY_UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-closed-loop"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -11191,6 +12177,214 @@
           "resultId",
           "resultRevisionNo",
           "items"
+        ],
+        "additionalProperties": false
+      },
+      "ExternalResultReviewView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resultId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reviewedRevisionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "interpretationText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicalSignificance": {
+            "type": "string",
+            "enum": [
+              "routine",
+              "urgent",
+              "critical",
+              "unable"
+            ]
+          },
+          "actionRequired": {
+            "type": "boolean"
+          },
+          "followupTaskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "communicationRef": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dispositionText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewerPractitionerId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "signatureId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "draft",
+              "signed",
+              "superseded"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "resultId",
+          "reviewedRevisionNo",
+          "encounterId",
+          "reviewedAt",
+          "interpretationText",
+          "clinicalSignificance",
+          "actionRequired",
+          "reviewerPractitionerId",
+          "status",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ExternalResultActionInput": {
+        "type": "object",
+        "properties": {
+          "resultRevisionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actualActionRef": {
+            "$ref": "#/components/schemas/SourceRef"
+          },
+          "communicationRef": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "followupTaskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "performedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "resultRevisionNo",
+          "reviewId",
+          "performedAt"
+        ],
+        "additionalProperties": false,
+        "anyOf": [
+          {
+            "required": [
+              "actualActionRef"
+            ]
+          },
+          {
+            "required": [
+              "communicationRef"
+            ]
+          }
+        ]
+      },
+      "ExternalResultActionView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resultId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "resultRevisionNo": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "reviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "actualActionRef": {
+            "$ref": "#/components/schemas/SourceRef"
+          },
+          "communicationRef": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "followupTaskId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "performedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recordedBy": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reviewStatus": {
+            "type": "string",
+            "enum": [
+              "action_required",
+              "actioned"
+            ]
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "resultId",
+          "resultRevisionNo",
+          "reviewId",
+          "performedAt",
+          "recordedBy",
+          "recordedAt",
+          "reviewStatus",
+          "version"
         ],
         "additionalProperties": false
       }
