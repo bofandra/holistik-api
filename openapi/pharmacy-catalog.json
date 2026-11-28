@@ -1,0 +1,129 @@
+{
+  "status": "draft",
+  "source": "Doc24",
+  "operations": [
+    {
+      "operationId": "holistikSearchPrescribableDrugs",
+      "method": "GET",
+      "path": "/pharmacy/drug-products",
+      "trace": "TR-08-01",
+      "permission": "prescription.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "createPrescriptionDraft",
+      "method": "POST",
+      "path": "/pharmacy/prescriptions/drafts",
+      "trace": "TR-08-01",
+      "permission": "prescription.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikUpdatePrescriptionDraft",
+      "method": "PATCH",
+      "path": "/pharmacy/prescriptions/{id}/draft",
+      "trace": "TR-08-01",
+      "permission": "prescription.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetPrescription",
+      "method": "GET",
+      "path": "/pharmacy/prescriptions/{id}",
+      "trace": "TR-08-01",
+      "permission": "prescription.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "placePrescription",
+      "method": "POST",
+      "path": "/pharmacy/prescriptions/{id}/place",
+      "trace": "TR-08-01",
+      "permission": "prescription.place",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikAmendPlacedPrescription",
+      "method": "POST",
+      "path": "/pharmacy/prescriptions/{id}/amendments",
+      "trace": "TR-08-01",
+      "permission": "prescription.place",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCancelRemainingPrescription",
+      "method": "POST",
+      "path": "/pharmacy/prescriptions/{id}/cancel-remaining",
+      "trace": "TR-08-01",
+      "permission": "prescription.place",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetPrescriptionCopy",
+      "method": "GET",
+      "path": "/pharmacy/prescriptions/{id}/authorized-copy",
+      "trace": "TR-08-01",
+      "permission": "prescription.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListPharmacyWorklist",
+      "method": "GET",
+      "path": "/pharmacy/worklist",
+      "trace": "TR-08-02",
+      "permission": "pharmacy.review",
+      "status": "draft"
+    },
+    {
+      "operationId": "reviewPrescription",
+      "method": "POST",
+      "path": "/pharmacy/prescriptions/{id}/review",
+      "trace": "TR-08-02",
+      "permission": "pharmacy.review",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikResolveMedicationAlert",
+      "method": "POST",
+      "path": "/pharmacy/medication-alerts/{id}/resolve",
+      "trace": "TR-08-02",
+      "permission": "clinical.cds.review",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikApproveMedicationOverride",
+      "method": "POST",
+      "path": "/pharmacy/medication-alerts/{id}/approve-override",
+      "trace": "TR-08-02",
+      "permission": "pharmacy.safety.approve",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListMedicationAlerts",
+      "method": "GET",
+      "path": "/pharmacy/prescriptions/{id}/alerts",
+      "trace": "TR-08-02",
+      "permission": "pharmacy.review",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordMedicationSafetyCheck",
+      "method": "POST",
+      "path": "/pharmacy/prescriptions/{id}/safety-checks",
+      "trace": "TR-08-02",
+      "permission": "pharmacy.safety.check",
+      "status": "draft"
+    }
+  ],
+  "reuse": [
+    "Master drug/formulary and terminology — existing mastering",
+    "Allergy/CDS and shared clinical signing — existing assessment/clinical"
+  ],
+  "deferred": [
+    "TR-08-03 preparation/compound",
+    "TR-08-04 dispensing",
+    "TR-08-05/06/07 counseling/return/MESO; P27/P31",
+    "TR-08-08/09 stock safety and integration",
+    "DTO, policy, MIME, error/version semantics, baseline YAML parity and UAT freeze"
+  ]
+}
