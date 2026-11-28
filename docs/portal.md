@@ -18,7 +18,7 @@ Buka http://127.0.0.1:8080/. Jangan buka index.html langsung dengan file:// kare
 
 ## Pilih domain API
 
-Dropdown menyediakan tujuh kontrak terpisah: Sprint 01, Mastering, Patient & MPI, Visit, Assessment, Clinical, Referral. Pilihan domain mengubah spesifikasi, jumlah endpoint aktual dan tautan unduhan OpenAPI/Postman. URL `?domain=referral-extension` dapat dibagikan; nilai tidak dikenal kembali ke baseline. Kontrak tidak digabung untuk menghindari konflik operationId atau schema. Hanya tujuh pasangan artefak dan environment lokal dalam allowlist yang disalin; Markdown internal tidak diterbitkan oleh Pages.
+Dropdown menyediakan delapan kontrak terpisah: Sprint 01, Mastering, Patient & MPI, Visit, Assessment, Clinical, Referral, Pharmacy. Pilihan domain mengubah spesifikasi, jumlah endpoint aktual dan tautan unduhan OpenAPI/Postman. URL `?domain=referral-extension` dapat dibagikan; nilai tidak dikenal kembali ke baseline. Kontrak tidak digabung untuk menghindari konflik operationId atau schema. Hanya delapan pasangan artefak dan environment lokal dalam allowlist yang disalin; Markdown internal tidak diterbitkan oleh Pages.
 
 ## Preview PR
 
