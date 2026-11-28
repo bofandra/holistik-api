@@ -50,7 +50,7 @@
 | Dokumentasi klinis | [Panduan](docs/clinical/README.md) | [OpenAPI](openapi/clinical-extension.json) · [Postman](postman/clinical-extension.postman_collection.json) | 43 operasi |
 | Rujukan & hasil eksternal | [Panduan](docs/referral/README.md) | [OpenAPI](openapi/referral-extension.json) · [Postman](postman/referral-extension.postman_collection.json) | 42 operasi |
 
-Registry tidak boleh dijumlahkan menjadi jumlah endpoint unik karena reuse dan variasi status. Extension belum freeze; lihat deferred masing-masing registry. Baseline tetap menjadi rujukan operasi reuse. Portal saat ini masih menampilkan Sprint 01 saja.
+Registry tidak boleh dijumlahkan menjadi jumlah endpoint unik karena reuse dan variasi status. Extension belum freeze; lihat deferred masing-masing registry. Baseline tetap menjadi rujukan operasi reuse. Portal menyediakan pilihan tujuh domain pada preview PR; publikasi Pages belum terverifikasi.
 
 ### Alur penggunaan lintas domain
 
