@@ -1,0 +1,1117 @@
+{
+  "info": {
+    "name": "HOLISTIK Clinical Assessment Extension v0.6.0-draft",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json",
+    "description": "Synthetic examples, no mock server."
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{accessToken}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:3000/api/v1"
+    },
+    {
+      "key": "accessToken",
+      "value": ""
+    },
+    {
+      "key": "id",
+      "value": "50000000-0000-4000-8000-000000000001"
+    }
+  ],
+  "item": [
+    {
+      "name": "saveNursingAssessment",
+      "request": {
+        "method": "POST",
+        "description": "Izin: nursing.assess. P04 dipertahankan sebagai ID baseline; DTO dari Doc15 kandidat. Lima domain masing-masing tepat sekali; status tidak dapat dinilai wajib alasan; sumber wali wajib guardian valid. Links pinned revision; tidak menduplikasi TTV.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. \n\nTrace Doc13/14/15/38/39, TR-05-01. C01 M06/M05; FR-076/012/042; FHIR Observation/Condition hanya elemen binding; BPJS kontrak klinis; PKP4#01/#02, PKP12#02; EA RME; UAT-A01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. P04 dipertahankan sebagai ID baseline; DTO dari Doc15 kandidat. Lima domain masing-masing tepat sekali; status tidak dapat dinilai wajib alasan; sumber wali wajib guardian valid. Links pinned revision; tidak menduplikasi TTV. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-saveNursingAssessment"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/nursing/assessments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "nursing",
+            "assessments"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"encounterId\": \"50000000-0000-4000-8000-000000000001\",\n  \"observedAt\": \"2026-11-29T02:00:00Z\",\n  \"informationSource\": \"patient\",\n  \"schemaVersion\": \"demo-v1\",\n  \"domains\": [\n    {\n      \"domainCode\": \"physical\",\n      \"reviewStatus\": \"reviewed\",\n      \"schemaVersion\": \"demo-v1\"\n    },\n    {\n      \"domainCode\": \"psychosocial_spiritual\",\n      \"reviewStatus\": \"reviewed\",\n      \"schemaVersion\": \"demo-v1\"\n    },\n    {\n      \"domainCode\": \"health_history\",\n      \"reviewStatus\": \"reviewed\",\n      \"schemaVersion\": \"demo-v1\"\n    },\n    {\n      \"domainCode\": \"medication\",\n      \"reviewStatus\": \"reviewed\",\n      \"schemaVersion\": \"demo-v1\"\n    },\n    {\n      \"domainCode\": \"nutrition\",\n      \"reviewStatus\": \"reviewed\",\n      \"schemaVersion\": \"demo-v1\"\n    }\n  ],\n  \"links\": []\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000002\",\n    \"encounterId\": \"50000000-0000-4000-8000-000000000003\",\n    \"status\": \"draft\",\n    \"version\": 1,\n    \"domains\": [\n      {\n        \"domainCode\": \"physical\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"psychosocial_spiritual\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"health_history\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"medication\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"nutrition\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      }\n    ],\n    \"links\": []\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikGetNursingAssessment",
+      "request": {
+        "method": "GET",
+        "description": "Izin: nursing.read. Detail scoped dengan link versi, bukan live data yang berubah setelah sign.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Read-only scoped. \n\nTrace Doc13/14/15/38/39, TR-05-01. C01 M06/M05; FR-076/012/042; FHIR Observation/Condition hanya elemen binding; BPJS kontrak klinis; PKP4#01/#02, PKP12#02; EA RME; UAT-A01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; filter dan masking benar. Detail scoped dengan link versi, bukan live data yang berubah setelah sign. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/nursing/assessments/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "nursing",
+            "assessments",
+            "{{id}}"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000004\",\n    \"encounterId\": \"50000000-0000-4000-8000-000000000005\",\n    \"status\": \"draft\",\n    \"version\": 1,\n    \"domains\": [\n      {\n        \"domainCode\": \"physical\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"psychosocial_spiritual\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"health_history\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"medication\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"nutrition\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      }\n    ],\n    \"links\": []\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikUpdateNursingAssessment",
+      "request": {
+        "method": "PATCH",
+        "description": "Izin: nursing.assess. Draft/saved saja; signed immutable, patch nonempty dan validasi ulang domain, link serta source.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. If-Match kandidat, konflik versi 409 baseline, 412/428 usulan.\n\nTrace Doc13/14/15/38/39, TR-05-01. C01 M06/M05; FR-076/012/042; FHIR Observation/Condition hanya elemen binding; BPJS kontrak klinis; PKP4#01/#02, PKP12#02; EA RME; UAT-A01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Draft/saved saja; signed immutable, patch nonempty dan validasi ulang domain, link serta source. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikUpdateNursingAssessment"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/nursing/assessments/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "nursing",
+            "assessments",
+            "{{id}}"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"domains\": [\n    {\n      \"domainCode\": \"physical\",\n      \"reviewStatus\": \"reviewed\",\n      \"schemaVersion\": \"demo-v1\"\n    },\n    {\n      \"domainCode\": \"psychosocial_spiritual\",\n      \"reviewStatus\": \"reviewed\",\n      \"schemaVersion\": \"demo-v1\"\n    },\n    {\n      \"domainCode\": \"health_history\",\n      \"reviewStatus\": \"reviewed\",\n      \"schemaVersion\": \"demo-v1\"\n    },\n    {\n      \"domainCode\": \"medication\",\n      \"reviewStatus\": \"reviewed\",\n      \"schemaVersion\": \"demo-v1\"\n    },\n    {\n      \"domainCode\": \"nutrition\",\n      \"reviewStatus\": \"reviewed\",\n      \"schemaVersion\": \"demo-v1\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000006\",\n    \"encounterId\": \"50000000-0000-4000-8000-000000000007\",\n    \"status\": \"draft\",\n    \"version\": 1,\n    \"domains\": [\n      {\n        \"domainCode\": \"physical\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"psychosocial_spiritual\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"health_history\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"medication\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"nutrition\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      }\n    ],\n    \"links\": []\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikSignNursingAssessment",
+      "request": {
+        "method": "POST",
+        "description": "Izin: nursing.sign. Verifikasi privilege, domain applicable, risiko dan followup, pinned versions; simpan hash/signature dan AssessmentSigned atomik.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. If-Match kandidat, konflik versi 409 baseline, 412/428 usulan.\n\nTrace Doc13/14/15/38/39, TR-05-01. C01 M06/M05; FR-076/012/042; FHIR Observation/Condition hanya elemen binding; BPJS kontrak klinis; PKP4#01/#02, PKP12#02; EA RME; UAT-A01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Verifikasi privilege, domain applicable, risiko dan followup, pinned versions; simpan hash/signature dan AssessmentSigned atomik. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikSignNursingAssessment"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/nursing/assessments/{{id}}/sign",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "nursing",
+            "assessments",
+            "{{id}}",
+            "sign"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000008\",\n    \"encounterId\": \"50000000-0000-4000-8000-000000000009\",\n    \"status\": \"signed\",\n    \"version\": 1,\n    \"domains\": [\n      {\n        \"domainCode\": \"physical\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"psychosocial_spiritual\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"health_history\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"medication\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      },\n      {\n        \"domainCode\": \"nutrition\",\n        \"reviewStatus\": \"reviewed\",\n        \"schemaVersion\": \"demo-v1\"\n      }\n    ],\n    \"links\": []\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikAddNursingAssessmentAddendum",
+      "request": {
+        "method": "POST",
+        "description": "Izin: nursing.amend. Hanya original signed; tambah addendum dengan provenance, jangan rewrite isi atau hash original.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. If-Match kandidat, konflik versi 409 baseline, 412/428 usulan.\n\nTrace Doc13/14/15/38/39, TR-05-01. C01 M06/M05; FR-076/012/042; FHIR Observation/Condition hanya elemen binding; BPJS kontrak klinis; PKP4#01/#02, PKP12#02; EA RME; UAT-A01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Hanya original signed; tambah addendum dengan provenance, jangan rewrite isi atau hash original. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikAddNursingAssessmentAddendum"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/nursing/assessments/{{id}}/addenda",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "nursing",
+            "assessments",
+            "{{id}}",
+            "addenda"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Koreksi sintetis\",\n  \"correctionText\": \"demo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000010\",\n    \"assessmentId\": \"50000000-0000-4000-8000-000000000011\",\n    \"reason\": \"Koreksi sintetis\",\n    \"correctionText\": \"demo\",\n    \"createdAt\": \"2026-11-29T02:00:00Z\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListEncounterAssessments",
+      "request": {
+        "method": "GET",
+        "description": "Izin: clinical.read. Review domain independen dari status signed; scope unit dan purpose.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Read-only scoped. \n\nTrace Doc13/14/15/38/39, TR-05-01. C01 M06/M05; FR-076/012/042; FHIR Observation/Condition hanya elemen binding; BPJS kontrak klinis; PKP4#01/#02, PKP12#02; EA RME; UAT-A01. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; filter dan masking benar. Review domain independen dari status signed; scope unit dan purpose. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/encounters/{{id}}/assessments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "encounters",
+            "{{id}}",
+            "assessments"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"50000000-0000-4000-8000-000000000012\",\n      \"encounterId\": \"50000000-0000-4000-8000-000000000013\",\n      \"status\": \"draft\",\n      \"version\": 1,\n      \"domains\": [\n        {\n          \"domainCode\": \"physical\",\n          \"reviewStatus\": \"reviewed\",\n          \"schemaVersion\": \"demo-v1\"\n        },\n        {\n          \"domainCode\": \"psychosocial_spiritual\",\n          \"reviewStatus\": \"reviewed\",\n          \"schemaVersion\": \"demo-v1\"\n        },\n        {\n          \"domainCode\": \"health_history\",\n          \"reviewStatus\": \"reviewed\",\n          \"schemaVersion\": \"demo-v1\"\n        },\n        {\n          \"domainCode\": \"medication\",\n          \"reviewStatus\": \"reviewed\",\n          \"schemaVersion\": \"demo-v1\"\n        },\n        {\n          \"domainCode\": \"nutrition\",\n          \"reviewStatus\": \"reviewed\",\n          \"schemaVersion\": \"demo-v1\"\n        }\n      ],\n      \"links\": []\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-assessment\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "recordObservation",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.observation.write. P05 ID baseline, DTO Doc15 kandidat. Server resolve master/type/release; tepat satu nilai atau absentReason, quantity wajib decimal string dan UCUM; SYS/DIA terpisah. Waktu efektif berbeda waktu input; stable clientMeasurementKey; revision + event atomik.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. \n\nTrace Doc13/14/15/38/39, TR-05-02. C02 M05/M06; FR-012/076/032; FHIR Observation code/value/unit/subject/encounter/effective/performer; BPJS TTV jika kontrak; PKP4#02 PMKP2#01; EA terminology/outbox; UAT-A02. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. P05 ID baseline, DTO Doc15 kandidat. Server resolve master/type/release; tepat satu nilai atau absentReason, quantity wajib decimal string dan UCUM; SYS/DIA terpisah. Waktu efektif berbeda waktu input; stable clientMeasurementKey; revision + event atomik. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-recordObservation"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/observations",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "observations"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"encounterId\": \"50000000-0000-4000-8000-000000000016\",\n  \"observationTypeId\": \"50000000-0000-4000-8000-000000000017\",\n  \"valueType\": \"quantity\",\n  \"observedAt\": \"2026-11-29T02:00:00Z\",\n  \"clientMeasurementKey\": \"demo-sys-1\",\n  \"valueDecimal\": \"120\",\n  \"unitUcum\": \"mm[Hg]\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000018\",\n    \"codeSystem\": \"http://loinc.org\",\n    \"code\": \"8480-6\",\n    \"valueType\": \"quantity\",\n    \"status\": \"recorded\",\n    \"revisionNo\": 1,\n    \"version\": 1,\n    \"valueDecimal\": \"120\",\n    \"unitUcum\": \"mm[Hg]\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikRecordObservationBatch",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.observation.write. Envelope invalid tolak sebelum proses; batas 30 kandidat. Setiap item atomic, success/failure eksplisit; retry identik item sukses hasil awal; item gagal dikoreksi memakai key item baru dan key request baru jika payload berubah. HTTP 200 bukan semua sukses.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. \n\nTrace Doc13/14/15/38/39, TR-05-02. C02 M05/M06; FR-012/076/032; FHIR Observation code/value/unit/subject/encounter/effective/performer; BPJS TTV jika kontrak; PKP4#02 PMKP2#01; EA terminology/outbox; UAT-A02. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Envelope invalid tolak sebelum proses; batas 30 kandidat. Setiap item atomic, success/failure eksplisit; retry identik item sukses hasil awal; item gagal dikoreksi memakai key item baru dan key request baru jika payload berubah. HTTP 200 bukan semua sukses. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikRecordObservationBatch"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/observations/batch",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "observations",
+            "batch"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"items\": [\n    {\n      \"encounterId\": \"50000000-0000-4000-8000-000000000021\",\n      \"observationTypeId\": \"50000000-0000-4000-8000-000000000022\",\n      \"valueType\": \"quantity\",\n      \"observedAt\": \"2026-11-29T02:00:00Z\",\n      \"clientMeasurementKey\": \"demo-sys-1\",\n      \"valueDecimal\": \"120\",\n      \"unitUcum\": \"mm[Hg]\"\n    },\n    {\n      \"encounterId\": \"50000000-0000-4000-8000-000000000023\",\n      \"observationTypeId\": \"50000000-0000-4000-8000-000000000024\",\n      \"valueType\": \"quantity\",\n      \"observedAt\": \"2026-11-29T02:00:00Z\",\n      \"clientMeasurementKey\": \"demo-dia-1\",\n      \"valueDecimal\": \"80\",\n      \"unitUcum\": \"mm[Hg]\"\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"items\": [\n      {\n        \"clientMeasurementKey\": \"demo-sys-1\",\n        \"status\": \"recorded\",\n        \"observationId\": \"50000000-0000-4000-8000-000000000025\",\n        \"version\": 1\n      },\n      {\n        \"clientMeasurementKey\": \"demo-dia-1\",\n        \"status\": \"failed\",\n        \"error\": {\n          \"code\": \"UNIT_MISMATCH\",\n          \"message\": \"Satuan tidak sesuai master\"\n        }\n      }\n    ]\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListObservations",
+      "request": {
+        "method": "GET",
+        "description": "Izin: clinical.read. Latest revision dan effective time; delivery state terpisah; scope clinical.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Read-only scoped. \n\nTrace Doc13/14/15/38/39, TR-05-02. C02 M05/M06; FR-012/076/032; FHIR Observation code/value/unit/subject/encounter/effective/performer; BPJS TTV jika kontrak; PKP4#02 PMKP2#01; EA terminology/outbox; UAT-A02. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; filter dan masking benar. Latest revision dan effective time; delivery state terpisah; scope clinical. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/encounters/{{id}}/observations",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "encounters",
+            "{{id}}",
+            "observations"
+          ],
+          "query": [
+            {
+              "key": "observationTypeId",
+              "value": "50000000-0000-4000-8000-000000000027",
+              "disabled": true
+            },
+            {
+              "key": "from",
+              "value": "2026-11-29T02:00:00Z",
+              "disabled": true
+            },
+            {
+              "key": "to",
+              "value": "2026-11-29T02:00:00Z",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"50000000-0000-4000-8000-000000000026\",\n      \"codeSystem\": \"http://loinc.org\",\n      \"code\": \"8480-6\",\n      \"valueType\": \"quantity\",\n      \"status\": \"recorded\",\n      \"revisionNo\": 1,\n      \"version\": 1,\n      \"valueDecimal\": \"120\",\n      \"unitUcum\": \"mm[Hg]\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-assessment\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListObservationRevisions",
+      "request": {
+        "method": "GET",
+        "description": "Izin: clinical.read. Riwayat immutable termasuk amended/entered-in-error, provenance server.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Read-only scoped. \n\nTrace Doc13/14/15/38/39, TR-05-02. C02 M05/M06; FR-012/076/032; FHIR Observation code/value/unit/subject/encounter/effective/performer; BPJS TTV jika kontrak; PKP4#02 PMKP2#01; EA terminology/outbox; UAT-A02. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; filter dan masking benar. Riwayat immutable termasuk amended/entered-in-error, provenance server. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/observations/{{id}}/revisions",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "observations",
+            "{{id}}",
+            "revisions"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"50000000-0000-4000-8000-000000000028\",\n      \"codeSystem\": \"http://loinc.org\",\n      \"code\": \"8480-6\",\n      \"valueType\": \"quantity\",\n      \"status\": \"recorded\",\n      \"revisionNo\": 1,\n      \"version\": 1,\n      \"valueDecimal\": \"120\",\n      \"unitUcum\": \"mm[Hg]\"\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-assessment\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikAmendObservation",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.observation.amend. If-Match; koreksi melalui revision; tidak swap patient/Encounter; validasi XOR/UCUM final; original tetap, evaluasi turunan dan alert terdampak.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. If-Match kandidat, konflik versi 409 baseline, 412/428 usulan.\n\nTrace Doc13/14/15/38/39, TR-05-02. C02 M05/M06; FR-012/076/032; FHIR Observation code/value/unit/subject/encounter/effective/performer; BPJS TTV jika kontrak; PKP4#02 PMKP2#01; EA terminology/outbox; UAT-A02. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. If-Match; koreksi melalui revision; tidak swap patient/Encounter; validasi XOR/UCUM final; original tetap, evaluasi turunan dan alert terdampak. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikAmendObservation"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/observations/{{id}}/amendments",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "observations",
+            "{{id}}",
+            "amendments"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Koreksi sintetis\",\n  \"valueType\": \"quantity\",\n  \"valueDecimal\": \"118\",\n  \"unitUcum\": \"mm[Hg]\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000029\",\n    \"codeSystem\": \"http://loinc.org\",\n    \"code\": \"8480-6\",\n    \"valueType\": \"quantity\",\n    \"status\": \"amended\",\n    \"revisionNo\": 2,\n    \"version\": 2,\n    \"valueDecimal\": \"118\",\n    \"unitUcum\": \"mm[Hg]\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikVoidObservation",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.observation.amend. Privilege dan reason; revision invalidation bukan DELETE; turunan dan alert perlu review.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. If-Match kandidat, konflik versi 409 baseline, 412/428 usulan.\n\nTrace Doc13/14/15/38/39, TR-05-02. C02 M05/M06; FR-012/076/032; FHIR Observation code/value/unit/subject/encounter/effective/performer; BPJS TTV jika kontrak; PKP4#02 PMKP2#01; EA terminology/outbox; UAT-A02. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Privilege dan reason; revision invalidation bukan DELETE; turunan dan alert perlu review. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikVoidObservation"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/observations/{{id}}/entered-in-error",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "observations",
+            "{{id}}",
+            "entered-in-error"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Koreksi sintetis\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000030\",\n    \"codeSystem\": \"http://loinc.org\",\n    \"code\": \"8480-6\",\n    \"valueType\": \"quantity\",\n    \"status\": \"entered_in_error\",\n    \"revisionNo\": 2,\n    \"version\": 2,\n    \"valueDecimal\": \"120\",\n    \"unitUcum\": \"mm[Hg]\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikDeriveBMI",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.observation.write. Server hitung dari unit dan window episode sesuai rule disetujui; input revision tepat; stale/void ditolak atau review; bukan diagnosis otomatis.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. \n\nTrace Doc13/14/15/38/39, TR-05-02. C02 M05/M06; FR-012/076/032; FHIR Observation code/value/unit/subject/encounter/effective/performer; BPJS TTV jika kontrak; PKP4#02 PMKP2#01; EA terminology/outbox; UAT-A02. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Server hitung dari unit dan window episode sesuai rule disetujui; input revision tepat; stale/void ditolak atau review; bukan diagnosis otomatis. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikDeriveBMI"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/observations/derive-bmi",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "observations",
+            "derive-bmi"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"encounterId\": \"50000000-0000-4000-8000-000000000031\",\n  \"weightObservationId\": \"50000000-0000-4000-8000-000000000032\",\n  \"weightRevisionNo\": 1,\n  \"heightObservationId\": \"50000000-0000-4000-8000-000000000033\",\n  \"heightRevisionNo\": 1\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000034\",\n    \"codeSystem\": \"http://loinc.org\",\n    \"code\": \"8480-6\",\n    \"valueType\": \"quantity\",\n    \"status\": \"recorded\",\n    \"revisionNo\": 1,\n    \"version\": 1,\n    \"valueDecimal\": \"120\",\n    \"unitUcum\": \"mm[Hg]\"\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListApplicableInstruments",
+      "request": {
+        "method": "GET",
+        "description": "Izin: screening.read. Hanya instrumen approved efektif sesuai konteks dan applicability; reuse shared form engine, tidak hardcode scoring.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Read-only scoped. \n\nTrace Doc13/14/15/38/39, TR-05-03. C03 M06/M05; FR-055/076/074; Observation/QuestionnaireResponse jika profil relevan; BPJS internal kecuali kontrak; PMKP2#07/#08 PKP4#02 PKP7#02; EA CDS; UAT-A03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; filter dan masking benar. Hanya instrumen approved efektif sesuai konteks dan applicability; reuse shared form engine, tidak hardcode scoring. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/screening-instruments?encounterId=50000000-0000-4000-8000-000000000037",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "screening-instruments"
+          ],
+          "query": [
+            {
+              "key": "encounterId",
+              "value": "50000000-0000-4000-8000-000000000037",
+              "disabled": false
+            },
+            {
+              "key": "riskDomain",
+              "value": "demo",
+              "disabled": true
+            }
+          ]
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"50000000-0000-4000-8000-000000000035\",\n      \"versionId\": \"50000000-0000-4000-8000-000000000036\",\n      \"riskDomain\": \"demo\",\n      \"applicability\": \"demo\",\n      \"items\": []\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-assessment\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCreateScreening",
+      "request": {
+        "method": "POST",
+        "description": "Izin: screening.write. Draft; N/A/unable wajib alasan; typed answer tepat satu atau absent; missing bukan nol.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. \n\nTrace Doc13/14/15/38/39, TR-05-03. C03 M06/M05; FR-055/076/074; Observation/QuestionnaireResponse jika profil relevan; BPJS internal kecuali kontrak; PMKP2#07/#08 PKP4#02 PKP7#02; EA CDS; UAT-A03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Draft; N/A/unable wajib alasan; typed answer tepat satu atau absent; missing bukan nol. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCreateScreening"
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/screenings",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "screenings"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"encounterId\": \"50000000-0000-4000-8000-000000000038\",\n  \"instrumentVersionId\": \"50000000-0000-4000-8000-000000000039\",\n  \"riskDomain\": \"demo\",\n  \"applicability\": \"applicable\",\n  \"observedAt\": \"2026-11-29T02:00:00Z\",\n  \"answers\": [\n    {\n      \"itemId\": \"50000000-0000-4000-8000-000000000040\",\n      \"valueBoolean\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000041\",\n    \"encounterId\": \"50000000-0000-4000-8000-000000000042\",\n    \"instrumentVersionId\": \"50000000-0000-4000-8000-000000000043\",\n    \"status\": \"draft\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikUpdateScreening",
+      "request": {
+        "method": "PATCH",
+        "description": "Izin: screening.write. Draft saja; instrumen pinned, tidak menerima score/interpretation dari client.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. If-Match kandidat, konflik versi 409 baseline, 412/428 usulan.\n\nTrace Doc13/14/15/38/39, TR-05-03. C03 M06/M05; FR-055/076/074; Observation/QuestionnaireResponse jika profil relevan; BPJS internal kecuali kontrak; PMKP2#07/#08 PKP4#02 PKP7#02; EA CDS; UAT-A03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Draft saja; instrumen pinned, tidak menerima score/interpretation dari client. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikUpdateScreening"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/screenings/{{id}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "screenings",
+            "{{id}}"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"answers\": [\n    {\n      \"itemId\": \"50000000-0000-4000-8000-000000000044\",\n      \"valueBoolean\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000045\",\n    \"encounterId\": \"50000000-0000-4000-8000-000000000046\",\n    \"instrumentVersionId\": \"50000000-0000-4000-8000-000000000047\",\n    \"status\": \"draft\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikFinalizeScreening",
+      "request": {
+        "method": "POST",
+        "description": "Izin: screening.sign. Score server berdasarkan rule pinned; incomplete → indeterminate/pending, bukan negatif. Positif/unable berisiko wajib owner/action sesuai SOP; no auto diagnosis; event ScreeningFinalized.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. If-Match kandidat, konflik versi 409 baseline, 412/428 usulan.\n\nTrace Doc13/14/15/38/39, TR-05-03. C03 M06/M05; FR-055/076/074; Observation/QuestionnaireResponse jika profil relevan; BPJS internal kecuali kontrak; PMKP2#07/#08 PKP4#02 PKP7#02; EA CDS; UAT-A03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Score server berdasarkan rule pinned; incomplete → indeterminate/pending, bukan negatif. Positif/unable berisiko wajib owner/action sesuai SOP; no auto diagnosis; event ScreeningFinalized. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikFinalizeScreening"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/screenings/{{id}}/finalize",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "screenings",
+            "{{id}}",
+            "finalize"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000048\",\n    \"encounterId\": \"50000000-0000-4000-8000-000000000049\",\n    \"instrumentVersionId\": \"50000000-0000-4000-8000-000000000050\",\n    \"status\": \"finalized\",\n    \"version\": 1,\n    \"interpretation\": \"indeterminate\",\n    \"followupRequired\": true\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCorrectScreening",
+      "request": {
+        "method": "POST",
+        "description": "Izin: screening.amend. Buat superseding result; simpan skor/rule original; hitung ulang server dan review followup.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. If-Match kandidat, konflik versi 409 baseline, 412/428 usulan.\n\nTrace Doc13/14/15/38/39, TR-05-03. C03 M06/M05; FR-055/076/074; Observation/QuestionnaireResponse jika profil relevan; BPJS internal kecuali kontrak; PMKP2#07/#08 PKP4#02 PKP7#02; EA CDS; UAT-A03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Buat superseding result; simpan skor/rule original; hitung ulang server dan review followup. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCorrectScreening"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/screenings/{{id}}/corrections",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "screenings",
+            "{{id}}",
+            "corrections"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"reason\": \"Koreksi sintetis\",\n  \"answers\": [\n    {\n      \"itemId\": \"50000000-0000-4000-8000-000000000051\",\n      \"valueBoolean\": false\n    }\n  ]\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000052\",\n    \"encounterId\": \"50000000-0000-4000-8000-000000000053\",\n    \"instrumentVersionId\": \"50000000-0000-4000-8000-000000000054\",\n    \"status\": \"corrected\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCreateScreeningFollowup",
+      "request": {
+        "method": "POST",
+        "description": "Izin: screening.followup.write. Owner efektif same org, action jelas; acknowledgement bukan tindakan; link care plan hanya bila sah.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. If-Match kandidat, konflik versi 409 baseline, 412/428 usulan.\n\nTrace Doc13/14/15/38/39, TR-05-03. C03 M06/M05; FR-055/076/074; Observation/QuestionnaireResponse jika profil relevan; BPJS internal kecuali kontrak; PMKP2#07/#08 PKP4#02 PKP7#02; EA CDS; UAT-A03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Owner efektif same org, action jelas; acknowledgement bukan tindakan; link care plan hanya bila sah. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCreateScreeningFollowup"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/clinical/screenings/{{id}}/followups",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "clinical",
+            "screenings",
+            "{{id}}",
+            "followups"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"actionType\": \"demo\",\n  \"assignedPractitionerId\": \"50000000-0000-4000-8000-000000000055\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 201,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000056\",\n    \"screeningId\": \"50000000-0000-4000-8000-000000000057\",\n    \"status\": \"open\",\n    \"assignedPractitionerId\": \"50000000-0000-4000-8000-000000000058\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikCompleteScreeningFollowup",
+      "request": {
+        "method": "POST",
+        "description": "Izin: screening.followup.write. Actual action dan evidence sesuai SOP; tidak fake completion; role/version check.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. If-Match kandidat, konflik versi 409 baseline, 412/428 usulan.\n\nTrace Doc13/14/15/38/39, TR-05-03. C03 M06/M05; FR-055/076/074; Observation/QuestionnaireResponse jika profil relevan; BPJS internal kecuali kontrak; PMKP2#07/#08 PKP4#02 PKP7#02; EA CDS; UAT-A03. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Actual action dan evidence sesuai SOP; tidak fake completion; role/version check. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikCompleteScreeningFollowup"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/screening-followups/{{id}}/complete",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "screening-followups",
+            "{{id}}",
+            "complete"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"performedAt\": \"2026-11-29T02:00:00Z\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000059\",\n    \"screeningId\": \"50000000-0000-4000-8000-000000000060\",\n    \"status\": \"completed\",\n    \"assignedPractitionerId\": \"50000000-0000-4000-8000-000000000061\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikListCDSEvaluations",
+      "request": {
+        "method": "GET",
+        "description": "Izin: clinical.read. Rule approved version, input refs, outcome dan rekomendasi; missing bukan normal; tidak otomatis resource atau diagnosis.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Read-only scoped. \n\nTrace Doc13/14/15/38/39, TR-05-06. C03/C04/C15 M05/M06/M11; FR-055/074/084 kandidat; CDS bukan FHIR otomatis; BPJS internal; PKP7#02 PMKP2#07/#08; EA CDS registry; UAT-A06. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; filter dan masking benar. Rule approved version, input refs, outcome dan rekomendasi; missing bukan normal; tidak otomatis resource atau diagnosis. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/encounters/{{id}}/cds-evaluations",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "encounters",
+            "{{id}}",
+            "cds-evaluations"
+          ],
+          "query": []
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": [\n    {\n      \"id\": \"50000000-0000-4000-8000-000000000062\",\n      \"ruleVersionId\": \"50000000-0000-4000-8000-000000000063\",\n      \"inputRefs\": [],\n      \"outcome\": \"demo\",\n      \"recommendation\": \"demo\",\n      \"followupStatus\": \"demo\",\n      \"version\": 1\n    }\n  ],\n  \"meta\": {\n    \"traceId\": \"demo-assessment\",\n    \"nextCursor\": null\n  }\n}"
+        }
+      ]
+    },
+    {
+      "name": "holistikAcknowledgeCDS",
+      "request": {
+        "method": "POST",
+        "description": "Izin: clinical.cds.review. Override wajib alasan; keputusan manusia, tidak auto resep/diagnosis, acknowledgement bukan completion.\n\nOrganisasi dan actor server-side, pasien dari Encounter, practitioner privilege dan unit tervalidasi. No-store; audit tanpa PHI raw. Idempotency, audit dan event atomik; exception batch per item. If-Match kandidat, konflik versi 409 baseline, 412/428 usulan.\n\nTrace Doc13/14/15/38/39, TR-05-06. C03/C04/C15 M05/M06/M11; FR-055/074/084 kandidat; CDS bukan FHIR otomatis; BPJS internal; PKP7#02 PMKP2#07/#08; EA CDS registry; UAT-A06. EP internal kandidat, evidence GAP.\n\nAcceptance belum diuji: sukses scoped, cross-org denied; retry tidak duplikasi; stale atau state invalid ditolak, histori terjaga. Override wajib alasan; keputusan manusia, tidak auto resep/diagnosis, acknowledgement bukan completion. Enum, conditional fields, SOP dan mapping final belum freeze.",
+        "header": [
+          {
+            "key": "Idempotency-Key",
+            "value": "demo-holistikAcknowledgeCDS"
+          },
+          {
+            "key": "If-Match",
+            "value": "\"1\""
+          },
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/cds-evaluations/{{id}}/acknowledge",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "cds-evaluations",
+            "{{id}}",
+            "acknowledge"
+          ],
+          "query": []
+        },
+        "body": {
+          "mode": "raw",
+          "raw": "{\n  \"decision\": \"demo\"\n}",
+          "options": {
+            "raw": {
+              "language": "json"
+            }
+          }
+        }
+      },
+      "response": [
+        {
+          "name": "Synthetic success",
+          "status": "OK",
+          "code": 200,
+          "header": [
+            {
+              "key": "Content-Type",
+              "value": "application/json"
+            }
+          ],
+          "body": "{\n  \"data\": {\n    \"id\": \"50000000-0000-4000-8000-000000000064\",\n    \"ruleVersionId\": \"50000000-0000-4000-8000-000000000065\",\n    \"inputRefs\": [],\n    \"outcome\": \"demo\",\n    \"recommendation\": \"demo\",\n    \"followupStatus\": \"demo\",\n    \"version\": 1\n  },\n  \"meta\": {\n    \"traceId\": \"demo-assessment\"\n  }\n}"
+        }
+      ]
+    }
+  ]
+}

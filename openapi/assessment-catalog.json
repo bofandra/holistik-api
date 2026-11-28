@@ -1,0 +1,186 @@
+{
+  "status": "draft",
+  "source": "Doc15",
+  "operations": [
+    {
+      "operationId": "saveNursingAssessment",
+      "method": "POST",
+      "path": "/nursing/assessments",
+      "trace": "TR-05-01",
+      "permission": "nursing.assess",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikGetNursingAssessment",
+      "method": "GET",
+      "path": "/nursing/assessments/{id}",
+      "trace": "TR-05-01",
+      "permission": "nursing.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikUpdateNursingAssessment",
+      "method": "PATCH",
+      "path": "/nursing/assessments/{id}",
+      "trace": "TR-05-01",
+      "permission": "nursing.assess",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikSignNursingAssessment",
+      "method": "POST",
+      "path": "/nursing/assessments/{id}/sign",
+      "trace": "TR-05-01",
+      "permission": "nursing.sign",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikAddNursingAssessmentAddendum",
+      "method": "POST",
+      "path": "/nursing/assessments/{id}/addenda",
+      "trace": "TR-05-01",
+      "permission": "nursing.amend",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListEncounterAssessments",
+      "method": "GET",
+      "path": "/encounters/{id}/assessments",
+      "trace": "TR-05-01",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "recordObservation",
+      "method": "POST",
+      "path": "/clinical/observations",
+      "trace": "TR-05-02",
+      "permission": "clinical.observation.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordObservationBatch",
+      "method": "POST",
+      "path": "/clinical/observations/batch",
+      "trace": "TR-05-02",
+      "permission": "clinical.observation.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListObservations",
+      "method": "GET",
+      "path": "/encounters/{id}/observations",
+      "trace": "TR-05-02",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListObservationRevisions",
+      "method": "GET",
+      "path": "/clinical/observations/{id}/revisions",
+      "trace": "TR-05-02",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikAmendObservation",
+      "method": "POST",
+      "path": "/clinical/observations/{id}/amendments",
+      "trace": "TR-05-02",
+      "permission": "clinical.observation.amend",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikVoidObservation",
+      "method": "POST",
+      "path": "/clinical/observations/{id}/entered-in-error",
+      "trace": "TR-05-02",
+      "permission": "clinical.observation.amend",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikDeriveBMI",
+      "method": "POST",
+      "path": "/clinical/observations/derive-bmi",
+      "trace": "TR-05-02",
+      "permission": "clinical.observation.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListApplicableInstruments",
+      "method": "GET",
+      "path": "/screening-instruments",
+      "trace": "TR-05-03",
+      "permission": "screening.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateScreening",
+      "method": "POST",
+      "path": "/clinical/screenings",
+      "trace": "TR-05-03",
+      "permission": "screening.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikUpdateScreening",
+      "method": "PATCH",
+      "path": "/clinical/screenings/{id}",
+      "trace": "TR-05-03",
+      "permission": "screening.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikFinalizeScreening",
+      "method": "POST",
+      "path": "/clinical/screenings/{id}/finalize",
+      "trace": "TR-05-03",
+      "permission": "screening.sign",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCorrectScreening",
+      "method": "POST",
+      "path": "/clinical/screenings/{id}/corrections",
+      "trace": "TR-05-03",
+      "permission": "screening.amend",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateScreeningFollowup",
+      "method": "POST",
+      "path": "/clinical/screenings/{id}/followups",
+      "trace": "TR-05-03",
+      "permission": "screening.followup.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCompleteScreeningFollowup",
+      "method": "POST",
+      "path": "/screening-followups/{id}/complete",
+      "trace": "TR-05-03",
+      "permission": "screening.followup.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListCDSEvaluations",
+      "method": "GET",
+      "path": "/encounters/{id}/cds-evaluations",
+      "trace": "TR-05-06",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikAcknowledgeCDS",
+      "method": "POST",
+      "path": "/cds-evaluations/{id}/acknowledge",
+      "trace": "TR-05-06",
+      "permission": "clinical.cds.review",
+      "status": "draft"
+    }
+  ],
+  "deferred": [
+    "TR-05-04 allergy and medication history",
+    "TR-05-05 longitudinal history"
+  ]
+}
