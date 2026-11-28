@@ -6,7 +6,7 @@ const html=read('dist/index.html'),js=read('dist/portal.js');
 for(const m of html.matchAll(/(?:href|src)="\.\/([^"]+)"/g)){assert.ok(fs.existsSync(new URL('dist/'+m[1],root)),m[1]);}
 assert.equal(read('dist/contract-manifest.json'),read('site/contract-manifest.json'));
 const manifest=JSON.parse(read('dist/contract-manifest.json'));
-assert.deepEqual(manifest.map(d=>d.id),['sprint-01','mastering-extension','patient-extension','visit-extension','assessment-extension','clinical-extension','referral-extension']);
+assert.deepEqual(manifest.map(d=>d.id),['sprint-01','mastering-extension','patient-extension','visit-extension','assessment-extension','clinical-extension','referral-extension','pharmacy-extension']);
 for(const d of manifest){
   for(const p of [d.openapi,d.postman]) assert.equal(read('dist/'+p),read(p));
   assert.ok(Object.keys(JSON.parse(read(d.openapi)).paths).length>0,d.id);
