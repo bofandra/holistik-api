@@ -2,8 +2,8 @@
   "openapi": "3.0.3",
   "info": {
     "title": "HOLISTIK — Clinical assessment extension",
-    "version": "0.6.0-draft",
-    "description": "Doc15 TR-05-01/02/03/06, P04/P05 baseline IDs; DTO candidates. Allergy, medication history and longitudinal history deferred to next batch. No mock/server."
+    "version": "0.7.0-draft",
+    "description": "Doc15 TR-05-01–06: nursing, observations, screening, CDS, allergy, medication history and longitudinal history. P04/P05 baseline IDs retained; DTO candidates. No mock/server."
   },
   "servers": [
     {
@@ -5229,6 +5229,2978 @@
           }
         }
       }
+    },
+    "/patients/{id}/allergies": {
+      "get": {
+        "operationId": "holistikListAllergies",
+        "summary": "holistikListAllergies",
+        "description": "Izin: clinical.read. Aktif dan provenance alias sesuai role/purpose. Ringkasan review per scope drug/all; jika belum ada review, unknown bukan none_known. Jangan sembunyikan konflik alergi aktif. DTO object items/reviews kandidat; cursor untuk items, summary tetap per scope.\n\nOrg/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Read-only scoped. \n\nTrace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; hasil kosong/unknown dan masking benar. Aktif dan provenance alias sesuai role/purpose. Ringkasan review per scope drug/all; jika belum ada review, unknown bukan none_known. Jangan sembunyikan konflik alergi aktif. DTO object items/reviews kandidat; cursor untuk items, summary tetap per scope. Enum, legal policy, DTO dan conditional rules masih review.",
+        "tags": [
+          "TR-05-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "15",
+        "x-traceability": "TR-05-04",
+        "x-permission": "clinical.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "encounterId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses sintetis",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AllergyList"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "items": [],
+                    "reviews": [
+                      {
+                        "scope": "drug",
+                        "reviewState": "unknown",
+                        "conflictPresent": false
+                      },
+                      {
+                        "scope": "all",
+                        "reviewState": "unknown",
+                        "conflictPresent": false
+                      }
+                    ]
+                  },
+                  "meta": {
+                    "traceId": "demo-longitudinal",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "holistikCreateAllergy",
+        "summary": "holistikCreateAllergy",
+        "description": "Izin: clinical.allergy.write. Alergen aktual wajib conceptId atau text; tidak membuat kode palsu. Tiap reaction wajib manifestation concept atau text; source jelas. Source Encounter jika ada harus milik pasien dan scope yang sama. Unknown dicatat sebagai review, bukan allergy palsu.\n\nOrg/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. \n\nTrace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. Alergen aktual wajib conceptId atau text; tidak membuat kode palsu. Tiap reaction wajib manifestation concept atau text; source jelas. Source Encounter jika ada harus milik pasien dan scope yang sama. Unknown dicatat sebagai review, bukan allergy palsu. Enum, legal policy, DTO dan conditional rules masih review.",
+        "tags": [
+          "TR-05-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "15",
+        "x-traceability": "TR-05-04",
+        "x-permission": "clinical.allergy.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry payload dan key identik.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sourceEncounterId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "allergenConceptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "allergenText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "category": {
+                    "type": "string",
+                    "enum": [
+                      "medication",
+                      "food",
+                      "environment",
+                      "biologic"
+                    ]
+                  },
+                  "allergyType": {
+                    "type": "string",
+                    "enum": [
+                      "allergy",
+                      "intolerance"
+                    ]
+                  },
+                  "clinicalStatus": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "inactive",
+                      "resolved"
+                    ]
+                  },
+                  "verificationStatus": {
+                    "type": "string",
+                    "enum": [
+                      "unconfirmed",
+                      "confirmed",
+                      "refuted",
+                      "entered_in_error"
+                    ]
+                  },
+                  "criticality": {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "high",
+                      "unable_to_assess"
+                    ]
+                  },
+                  "onsetDate": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "onsetText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sourceType": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reactions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/AllergyReaction"
+                    }
+                  }
+                },
+                "required": [
+                  "category",
+                  "clinicalStatus",
+                  "verificationStatus",
+                  "sourceType",
+                  "reactions"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "category": "medication",
+                "clinicalStatus": "active",
+                "verificationStatus": "unconfirmed",
+                "sourceType": "patient",
+                "reactions": [
+                  {
+                    "source": "patient",
+                    "manifestationText": "Ruam dilaporkan"
+                  }
+                ],
+                "allergenText": "Obat contoh A"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses sintetis",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AllergyView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "51000000-0000-4000-8000-000000000002",
+                    "patientId": "51000000-0000-4000-8000-000000000003",
+                    "category": "medication",
+                    "clinicalStatus": "active",
+                    "verificationStatus": "unconfirmed",
+                    "sourceType": "patient",
+                    "reactions": [
+                      {
+                        "source": "patient",
+                        "manifestationText": "Ruam dilaporkan"
+                      }
+                    ],
+                    "version": 1,
+                    "recordedAt": "2026-11-29T02:00:00Z",
+                    "allergenText": "Obat contoh A"
+                  },
+                  "meta": {
+                    "traceId": "demo-longitudinal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_ALLERGEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/allergies/{id}/revisions": {
+      "post": {
+        "operationId": "holistikReviseAllergy",
+        "summary": "holistikReviseAllergy",
+        "description": "Izin: clinical.allergy.write. If-Match; minimal satu perubahan bermakna. Validate final state dan provenance, preserve original dan reaksi historis; refuted/entered_in_error melalui revisi, bukan delete. Review atau alert yang mengacu versi lama perlu re-evaluasi.\n\nOrg/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. If-Match; minimal satu perubahan bermakna. Validate final state dan provenance, preserve original dan reaksi historis; refuted/entered_in_error melalui revisi, bukan delete. Review atau alert yang mengacu versi lama perlu re-evaluasi. Enum, legal policy, DTO dan conditional rules masih review.",
+        "tags": [
+          "TR-05-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "15",
+        "x-traceability": "TR-05-04",
+        "x-permission": "clinical.allergy.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry payload dan key identik.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi record target; 409 baseline, 412/428 usulan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "changes": {
+                    "type": "object",
+                    "properties": {
+                      "allergenConceptId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "allergenText": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "category": {
+                        "type": "string",
+                        "enum": [
+                          "medication",
+                          "food",
+                          "environment",
+                          "biologic"
+                        ]
+                      },
+                      "allergyType": {
+                        "type": "string",
+                        "enum": [
+                          "allergy",
+                          "intolerance"
+                        ]
+                      },
+                      "clinicalStatus": {
+                        "type": "string",
+                        "enum": [
+                          "active",
+                          "inactive",
+                          "resolved"
+                        ]
+                      },
+                      "verificationStatus": {
+                        "type": "string",
+                        "enum": [
+                          "unconfirmed",
+                          "confirmed",
+                          "refuted",
+                          "entered_in_error"
+                        ]
+                      },
+                      "criticality": {
+                        "type": "string",
+                        "enum": [
+                          "low",
+                          "high",
+                          "unable_to_assess"
+                        ]
+                      },
+                      "onsetDate": {
+                        "type": "string",
+                        "format": "date"
+                      },
+                      "onsetText": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sourceType": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  },
+                  "reactionAdditions": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/AllergyReaction"
+                    }
+                  }
+                },
+                "required": [
+                  "reason"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reason": "Klarifikasi sintetis",
+                "changes": {
+                  "verificationStatus": "confirmed"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses sintetis",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"2\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AllergyView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "51000000-0000-4000-8000-000000000004",
+                    "patientId": "51000000-0000-4000-8000-000000000005",
+                    "category": "medication",
+                    "clinicalStatus": "active",
+                    "verificationStatus": "confirmed",
+                    "sourceType": "patient",
+                    "reactions": [],
+                    "version": 2,
+                    "recordedAt": "2026-11-29T02:00:00Z",
+                    "allergenText": "Obat contoh A"
+                  },
+                  "meta": {
+                    "traceId": "demo-longitudinal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "STALE_VERSION",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encounters/{id}/allergy-reviews": {
+      "post": {
+        "operationId": "holistikRecordAllergyReview",
+        "summary": "holistikRecordAllergyReview",
+        "description": "Izin: clinical.allergy.review. Patient dari Encounter. none_known tidak boleh bertentangan dengan confirmed active allergy dalam scope; known_allergy memerlukan refs yang valid; unknown/unable membutuhkan alasan sesuai SOP. Drug != all. Guard perubahan alergi concurrent dan pin refs; event AllergyReviewRecorded. Jangan menghapus riwayat atau menyatakan aman meresepkan otomatis.\n\nOrg/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. Patient dari Encounter. none_known tidak boleh bertentangan dengan confirmed active allergy dalam scope; known_allergy memerlukan refs yang valid; unknown/unable membutuhkan alasan sesuai SOP. Drug != all. Guard perubahan alergi concurrent dan pin refs; event AllergyReviewRecorded. Jangan menghapus riwayat atau menyatakan aman meresepkan otomatis. Enum, legal policy, DTO dan conditional rules masih review.",
+        "tags": [
+          "TR-05-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "15",
+        "x-traceability": "TR-05-04",
+        "x-permission": "clinical.allergy.review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry payload dan key identik.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi Encounter kandidat; server juga memverifikasi snapshot longitudinal terbaru. Semantik guard perlu freeze.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reviewState": {
+                    "type": "string",
+                    "enum": [
+                      "unknown",
+                      "none_known",
+                      "known_allergy",
+                      "unable_to_assess"
+                    ]
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "drug",
+                      "all"
+                    ]
+                  },
+                  "sourceType": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "allergyRefs": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ClinicalVersionRef"
+                    }
+                  }
+                },
+                "required": [
+                  "reviewState",
+                  "scope",
+                  "sourceType",
+                  "reviewedAt",
+                  "allergyRefs"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reviewState": "unknown",
+                "scope": "drug",
+                "sourceType": "patient",
+                "reviewedAt": "2026-11-29T02:00:00Z",
+                "allergyRefs": [],
+                "reason": "Informasi belum dapat diperoleh"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses sintetis",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/AllergyReviewView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "51000000-0000-4000-8000-000000000006",
+                    "encounterId": "51000000-0000-4000-8000-000000000007",
+                    "reviewState": "unknown",
+                    "scope": "drug",
+                    "sourceType": "patient",
+                    "reviewedAt": "2026-11-29T02:00:00Z",
+                    "allergyRefs": [],
+                    "version": 1,
+                    "reason": "Informasi belum dapat diperoleh"
+                  },
+                  "meta": {
+                    "traceId": "demo-longitudinal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "ALLERGY_REVIEW_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patients/{id}/medication-history": {
+      "get": {
+        "operationId": "holistikListMedicationHistory",
+        "summary": "holistikListMedicationHistory",
+        "description": "Izin: clinical.read. Scoped longitudinal review dan provenance, bukan daftar resep aktif. Missing history tidak menyatakan pasien tidak menggunakan obat.\n\nOrg/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Read-only scoped. \n\nTrace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; hasil kosong/unknown dan masking benar. Scoped longitudinal review dan provenance, bukan daftar resep aktif. Missing history tidak menyatakan pasien tidak menggunakan obat. Enum, legal policy, DTO dan conditional rules masih review.",
+        "tags": [
+          "TR-05-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "15",
+        "x-traceability": "TR-05-04",
+        "x-permission": "clinical.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses sintetis",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/MedicationHistoryView"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "51000000-0000-4000-8000-000000000008",
+                      "patientId": "51000000-0000-4000-8000-000000000009",
+                      "sourceType": "patient",
+                      "status": "active",
+                      "reviewedAt": "2026-11-29T02:00:00Z",
+                      "version": 1,
+                      "reportedName": "Obat contoh B"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-longitudinal",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "holistikRecordMedicationHistory",
+        "summary": "holistikRecordMedicationHistory",
+        "description": "Izin: clinical.medication.history.write. Minimal salah satu identitas obat product/KFA/reportedName/verified reference. Jika banyak referensi harus konsisten. Dose numeric perlu unit; waktu awal <= akhir jika ada; sumber prior_dispense harus verified. Tidak menghasilkan Rx, dispense, ledger, charge atau otomatis menghentikan terapi.\n\nOrg/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. \n\nTrace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. Minimal salah satu identitas obat product/KFA/reportedName/verified reference. Jika banyak referensi harus konsisten. Dose numeric perlu unit; waktu awal <= akhir jika ada; sumber prior_dispense harus verified. Tidak menghasilkan Rx, dispense, ledger, charge atau otomatis menghentikan terapi. Enum, legal policy, DTO dan conditional rules masih review.",
+        "tags": [
+          "TR-05-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "15",
+        "x-traceability": "TR-05-04",
+        "x-permission": "clinical.medication.history.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry payload dan key identik.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sourceEncounterId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "drugProductId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "kfaConceptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "reportedName": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "medicationReferenceId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "sourceType": {
+                    "type": "string",
+                    "enum": [
+                      "patient",
+                      "guardian",
+                      "document",
+                      "prior_dispense"
+                    ]
+                  },
+                  "status": {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "completed",
+                      "stopped",
+                      "unknown",
+                      "intended"
+                    ]
+                  },
+                  "doseValue": {
+                    "type": "string",
+                    "pattern": "^[0-9]+(\\.[0-9]+)?$"
+                  },
+                  "doseUnitConceptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "doseText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "routeConceptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "frequencyText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "startedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "endedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  "adherenceText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "sourceType",
+                  "status",
+                  "reviewedAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "sourceType": "patient",
+                "status": "active",
+                "reviewedAt": "2026-11-29T02:00:00Z",
+                "reportedName": "Obat contoh B"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses sintetis",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MedicationHistoryView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "51000000-0000-4000-8000-000000000010",
+                    "patientId": "51000000-0000-4000-8000-000000000011",
+                    "sourceType": "patient",
+                    "status": "active",
+                    "reviewedAt": "2026-11-29T02:00:00Z",
+                    "version": 1,
+                    "reportedName": "Obat contoh B"
+                  },
+                  "meta": {
+                    "traceId": "demo-longitudinal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "MEDICATION_IDENTITY_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/medication-history/{id}/revisions": {
+      "post": {
+        "operationId": "holistikReviseMedicationHistory",
+        "summary": "holistikReviseMedicationHistory",
+        "description": "Izin: clinical.medication.history.write. If-Match; changes tidak kosong; validasi resulting record; versi lama dan sumber tetap ada. Tidak mengubah resep/stock/billing yang asli.\n\nOrg/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. If-Match; changes tidak kosong; validasi resulting record; versi lama dan sumber tetap ada. Tidak mengubah resep/stock/billing yang asli. Enum, legal policy, DTO dan conditional rules masih review.",
+        "tags": [
+          "TR-05-04"
+        ],
+        "x-status": "draft",
+        "x-source-document": "15",
+        "x-traceability": "TR-05-04",
+        "x-permission": "clinical.medication.history.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry payload dan key identik.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi record target; 409 baseline, 412/428 usulan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "changes": {
+                    "type": "object",
+                    "properties": {
+                      "drugProductId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "kfaConceptId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "reportedName": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "medicationReferenceId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "sourceType": {
+                        "type": "string",
+                        "enum": [
+                          "patient",
+                          "guardian",
+                          "document",
+                          "prior_dispense"
+                        ]
+                      },
+                      "status": {
+                        "type": "string",
+                        "enum": [
+                          "active",
+                          "completed",
+                          "stopped",
+                          "unknown",
+                          "intended"
+                        ]
+                      },
+                      "doseValue": {
+                        "type": "string",
+                        "pattern": "^[0-9]+(\\.[0-9]+)?$"
+                      },
+                      "doseUnitConceptId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "doseText": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "routeConceptId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "frequencyText": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "startedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "endedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      },
+                      "adherenceText": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "reviewedAt": {
+                        "type": "string",
+                        "format": "date-time"
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "reason",
+                  "changes"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reason": "Klarifikasi sintetis",
+                "changes": {
+                  "status": "stopped"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses sintetis",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"2\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/MedicationHistoryView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "51000000-0000-4000-8000-000000000012",
+                    "patientId": "51000000-0000-4000-8000-000000000013",
+                    "sourceType": "patient",
+                    "status": "stopped",
+                    "reviewedAt": "2026-11-29T02:00:00Z",
+                    "version": 2,
+                    "reportedName": "Obat contoh B"
+                  },
+                  "meta": {
+                    "traceId": "demo-longitudinal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "STALE_VERSION",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/patients/{id}/history": {
+      "get": {
+        "operationId": "holistikListPatientHistory",
+        "summary": "holistikListPatientHistory",
+        "description": "Izin: clinical.read. Scope purpose/role khususnya social; provenance alias; tidak otomatis membuat diagnosis dari riwayat.\n\nOrg/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Read-only scoped. \n\nTrace Doc13/14/15/38/39, TR-05-05. C05 M05/M02; FR-009/034/032; Condition history/complaint dan FamilyMemberHistory hanya jika sesuai use case; diagnosis klaim bukan history otomatis; PKP4#01/#02, PKP12#03 kandidat; EA clinical longitudinal; UAT-A05. EP internal kandidat; evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; hasil kosong/unknown dan masking benar. Scope purpose/role khususnya social; provenance alias; tidak otomatis membuat diagnosis dari riwayat. Enum, legal policy, DTO dan conditional rules masih review.",
+        "tags": [
+          "TR-05-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "15",
+        "x-traceability": "TR-05-05",
+        "x-permission": "clinical.read",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "type",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "personal_current",
+                "personal_past",
+                "family",
+                "procedure",
+                "hospitalization",
+                "social",
+                "complaint"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Sukses sintetis",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/HistoryEntryView"
+                      }
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": [
+                    {
+                      "id": "51000000-0000-4000-8000-000000000014",
+                      "patientId": "51000000-0000-4000-8000-000000000015",
+                      "historyType": "personal_current",
+                      "verificationStatus": "unconfirmed",
+                      "sourceType": "patient",
+                      "recordedAt": "2026-11-29T02:00:00Z",
+                      "version": 1,
+                      "narrative": "Riwayat sintetis"
+                    }
+                  ],
+                  "meta": {
+                    "traceId": "demo-longitudinal",
+                    "nextCursor": null
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "holistikCreateHistoryEntry",
+        "summary": "holistikCreateHistoryEntry",
+        "description": "Izin: clinical.history.write. Minimal concept atau narrative; family perlu relationshipConceptId; source Encounter same patient dan scope; family history bukan patient record baru; complaint tidak dipromosikan otomatis menjadi diagnosis.\n\nOrg/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. \n\nTrace Doc13/14/15/38/39, TR-05-05. C05 M05/M02; FR-009/034/032; Condition history/complaint dan FamilyMemberHistory hanya jika sesuai use case; diagnosis klaim bukan history otomatis; PKP4#01/#02, PKP12#03 kandidat; EA clinical longitudinal; UAT-A05. EP internal kandidat; evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. Minimal concept atau narrative; family perlu relationshipConceptId; source Encounter same patient dan scope; family history bukan patient record baru; complaint tidak dipromosikan otomatis menjadi diagnosis. Enum, legal policy, DTO dan conditional rules masih review.",
+        "tags": [
+          "TR-05-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "15",
+        "x-traceability": "TR-05-05",
+        "x-permission": "clinical.history.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry payload dan key identik.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "sourceEncounterId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "historyType": {
+                    "type": "string",
+                    "enum": [
+                      "personal_current",
+                      "personal_past",
+                      "family",
+                      "procedure",
+                      "hospitalization",
+                      "social",
+                      "complaint"
+                    ]
+                  },
+                  "conceptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "narrative": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "relationshipConceptId": {
+                    "type": "string",
+                    "format": "uuid"
+                  },
+                  "onsetText": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "clinicalStatus": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "verificationStatus": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "sourceType": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                },
+                "required": [
+                  "historyType",
+                  "verificationStatus",
+                  "sourceType"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "historyType": "personal_current",
+                "verificationStatus": "unconfirmed",
+                "sourceType": "patient",
+                "narrative": "Riwayat sintetis"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses sintetis",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/HistoryEntryView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "51000000-0000-4000-8000-000000000016",
+                    "patientId": "51000000-0000-4000-8000-000000000017",
+                    "historyType": "personal_current",
+                    "verificationStatus": "unconfirmed",
+                    "sourceType": "patient",
+                    "recordedAt": "2026-11-29T02:00:00Z",
+                    "version": 1,
+                    "narrative": "Riwayat sintetis"
+                  },
+                  "meta": {
+                    "traceId": "demo-longitudinal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "INVALID_HISTORY_ENTRY",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/history-entries/{id}/revisions": {
+      "post": {
+        "operationId": "holistikReviseHistoryEntry",
+        "summary": "holistikReviseHistoryEntry",
+        "description": "Izin: clinical.history.write. If-Match dan perubahan bermakna; pertahankan sumber dan versi historis, validasi final; tidak swap pasien.\n\nOrg/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc13/14/15/38/39, TR-05-05. C05 M05/M02; FR-009/034/032; Condition history/complaint dan FamilyMemberHistory hanya jika sesuai use case; diagnosis klaim bukan history otomatis; PKP4#01/#02, PKP12#03 kandidat; EA clinical longitudinal; UAT-A05. EP internal kandidat; evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. If-Match dan perubahan bermakna; pertahankan sumber dan versi historis, validasi final; tidak swap pasien. Enum, legal policy, DTO dan conditional rules masih review.",
+        "tags": [
+          "TR-05-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "15",
+        "x-traceability": "TR-05-05",
+        "x-permission": "clinical.history.write",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry payload dan key identik.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi record target; 409 baseline, 412/428 usulan.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "changes": {
+                    "type": "object",
+                    "properties": {
+                      "historyType": {
+                        "type": "string",
+                        "enum": [
+                          "personal_current",
+                          "personal_past",
+                          "family",
+                          "procedure",
+                          "hospitalization",
+                          "social",
+                          "complaint"
+                        ]
+                      },
+                      "conceptId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "narrative": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "relationshipConceptId": {
+                        "type": "string",
+                        "format": "uuid"
+                      },
+                      "onsetText": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "clinicalStatus": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "verificationStatus": {
+                        "type": "string",
+                        "minLength": 1
+                      },
+                      "sourceType": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    },
+                    "required": [],
+                    "additionalProperties": false
+                  }
+                },
+                "required": [
+                  "reason",
+                  "changes"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "reason": "Klarifikasi sintetis",
+                "changes": {
+                  "narrative": "Riwayat sintetis diklarifikasi"
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses sintetis",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"2\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/HistoryEntryView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "51000000-0000-4000-8000-000000000018",
+                    "patientId": "51000000-0000-4000-8000-000000000019",
+                    "historyType": "personal_current",
+                    "verificationStatus": "unconfirmed",
+                    "sourceType": "patient",
+                    "recordedAt": "2026-11-29T02:00:00Z",
+                    "version": 2,
+                    "narrative": "Riwayat sintetis diklarifikasi"
+                  },
+                  "meta": {
+                    "traceId": "demo-longitudinal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "STALE_VERSION",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/encounters/{id}/history-reviews": {
+      "post": {
+        "operationId": "holistikRecordHistoryReview",
+        "summary": "holistikRecordHistoryReview",
+        "description": "Izin: clinical.history.review. Patient dari Encounter. present membutuhkan entry refs yang relevan; unknown/unable dan none_reported berbeda; alasan sesuai SOP; konflik existing facts harus terlihat, tidak overwrite source. Event HistoryReviewed; bukan diagnosis otomatis.\n\nOrg/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. If-Match kandidat; 409 baseline, 412/428 belum freeze.\n\nTrace Doc13/14/15/38/39, TR-05-05. C05 M05/M02; FR-009/034/032; Condition history/complaint dan FamilyMemberHistory hanya jika sesuai use case; diagnosis klaim bukan history otomatis; PKP4#01/#02, PKP12#03 kandidat; EA clinical longitudinal; UAT-A05. EP internal kandidat; evidence GAP.\n\nAcceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. Patient dari Encounter. present membutuhkan entry refs yang relevan; unknown/unable dan none_reported berbeda; alasan sesuai SOP; konflik existing facts harus terlihat, tidak overwrite source. Event HistoryReviewed; bukan diagnosis otomatis. Enum, legal policy, DTO dan conditional rules masih review.",
+        "tags": [
+          "TR-05-05"
+        ],
+        "x-status": "draft",
+        "x-source-document": "15",
+        "x-traceability": "TR-05-05",
+        "x-permission": "clinical.history.review",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "required": true,
+            "description": "Retry payload dan key identik.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "required": true,
+            "description": "Versi Encounter kandidat; server juga memverifikasi snapshot longitudinal terbaru. Semantik guard perlu freeze.",
+            "schema": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "domainCode": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "reviewState": {
+                    "type": "string",
+                    "enum": [
+                      "present",
+                      "none_reported",
+                      "unknown",
+                      "unable"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "entryRefs": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ClinicalVersionRef"
+                    }
+                  },
+                  "reviewedAt": {
+                    "type": "string",
+                    "format": "date-time"
+                  }
+                },
+                "required": [
+                  "domainCode",
+                  "reviewState",
+                  "entryRefs",
+                  "reviewedAt"
+                ],
+                "additionalProperties": false
+              },
+              "example": {
+                "domainCode": "personal_past",
+                "reviewState": "unknown",
+                "entryRefs": [],
+                "reviewedAt": "2026-11-29T02:00:00Z",
+                "reason": "Informasi belum tersedia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sukses sintetis",
+            "headers": {
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "no-store"
+              },
+              "ETag": {
+                "schema": {
+                  "type": "string"
+                },
+                "example": "\"1\""
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "$ref": "#/components/schemas/HistoryReviewView"
+                    },
+                    "meta": {
+                      "$ref": "#/components/schemas/Meta"
+                    }
+                  },
+                  "required": [
+                    "data",
+                    "meta"
+                  ],
+                  "additionalProperties": false
+                },
+                "example": {
+                  "data": {
+                    "id": "51000000-0000-4000-8000-000000000020",
+                    "encounterId": "51000000-0000-4000-8000-000000000021",
+                    "domainCode": "personal_past",
+                    "reviewState": "unknown",
+                    "entryRefs": [],
+                    "reviewedAt": "2026-11-29T02:00:00Z",
+                    "version": 1,
+                    "reason": "Informasi belum tersedia"
+                  },
+                  "meta": {
+                    "traceId": "demo-longitudinal"
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAUTHENTICATED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "FORBIDDEN",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "NOT_FOUND",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "HISTORY_REVIEW_CONFLICT",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "VALIDATION_ERROR",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "RATE_LIMITED",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Error kandidat",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                },
+                "example": {
+                  "code": "UNAVAILABLE",
+                  "message": "Contoh sintetis",
+                  "field_errors": [],
+                  "trace_id": "demo-longitudinal"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -6022,6 +8994,517 @@
           "outcome",
           "recommendation",
           "followupStatus",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "ClinicalVersionRef": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "AllergyReaction": {
+        "type": "object",
+        "properties": {
+          "manifestationConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "manifestationText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "severity": {
+            "type": "string",
+            "enum": [
+              "mild",
+              "moderate",
+              "severe"
+            ]
+          },
+          "onsetAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "exposureRouteConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "source"
+        ],
+        "additionalProperties": false
+      },
+      "AllergyView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceEncounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allergenConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "allergenText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "medication",
+              "food",
+              "environment",
+              "biologic"
+            ]
+          },
+          "allergyType": {
+            "type": "string",
+            "enum": [
+              "allergy",
+              "intolerance"
+            ]
+          },
+          "clinicalStatus": {
+            "type": "string",
+            "enum": [
+              "active",
+              "inactive",
+              "resolved"
+            ]
+          },
+          "verificationStatus": {
+            "type": "string",
+            "enum": [
+              "unconfirmed",
+              "confirmed",
+              "refuted",
+              "entered_in_error"
+            ]
+          },
+          "criticality": {
+            "type": "string",
+            "enum": [
+              "low",
+              "high",
+              "unable_to_assess"
+            ]
+          },
+          "onsetDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "onsetText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllergyReaction"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "patientId",
+          "category",
+          "clinicalStatus",
+          "verificationStatus",
+          "sourceType",
+          "reactions",
+          "version",
+          "recordedAt"
+        ],
+        "additionalProperties": false
+      },
+      "AllergyReviewView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reviewState": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "none_known",
+              "known_allergy",
+              "unable_to_assess"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "drug",
+              "all"
+            ]
+          },
+          "sourceType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "allergyRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClinicalVersionRef"
+            }
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "encounterId",
+          "reviewState",
+          "scope",
+          "sourceType",
+          "reviewedAt",
+          "allergyRefs",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "AllergyReviewSummary": {
+        "type": "object",
+        "properties": {
+          "reviewState": {
+            "type": "string",
+            "enum": [
+              "unknown",
+              "none_known",
+              "known_allergy",
+              "unable_to_assess"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "drug",
+              "all"
+            ]
+          },
+          "reviewId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "conflictPresent": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "reviewState",
+          "scope",
+          "conflictPresent"
+        ],
+        "additionalProperties": false
+      },
+      "AllergyList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllergyView"
+            }
+          },
+          "reviews": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllergyReviewSummary"
+            }
+          }
+        },
+        "required": [
+          "items",
+          "reviews"
+        ],
+        "additionalProperties": false
+      },
+      "MedicationHistoryView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceEncounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "drugProductId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kfaConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reportedName": {
+            "type": "string",
+            "minLength": 1
+          },
+          "medicationReferenceId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceType": {
+            "type": "string",
+            "enum": [
+              "patient",
+              "guardian",
+              "document",
+              "prior_dispense"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "completed",
+              "stopped",
+              "unknown",
+              "intended"
+            ]
+          },
+          "doseValue": {
+            "type": "string",
+            "pattern": "^[0-9]+(\\.[0-9]+)?$"
+          },
+          "doseUnitConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "doseText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "routeConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "frequencyText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "adherenceText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "patientId",
+          "sourceType",
+          "status",
+          "reviewedAt",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "HistoryEntryView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "sourceEncounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "historyType": {
+            "type": "string",
+            "enum": [
+              "personal_current",
+              "personal_past",
+              "family",
+              "procedure",
+              "hospitalization",
+              "social",
+              "complaint"
+            ]
+          },
+          "conceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "narrative": {
+            "type": "string",
+            "minLength": 1
+          },
+          "relationshipConceptId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "onsetText": {
+            "type": "string",
+            "minLength": 1
+          },
+          "clinicalStatus": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verificationStatus": {
+            "type": "string",
+            "minLength": 1
+          },
+          "sourceType": {
+            "type": "string",
+            "minLength": 1
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "patientId",
+          "historyType",
+          "verificationStatus",
+          "sourceType",
+          "recordedAt",
+          "version"
+        ],
+        "additionalProperties": false
+      },
+      "HistoryReviewView": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "encounterId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "domainCode": {
+            "type": "string",
+            "minLength": 1
+          },
+          "reviewState": {
+            "type": "string",
+            "enum": [
+              "present",
+              "none_reported",
+              "unknown",
+              "unable"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1
+          },
+          "entryRefs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ClinicalVersionRef"
+            }
+          },
+          "reviewedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "version": {
+            "type": "integer",
+            "minimum": 1
+          }
+        },
+        "required": [
+          "id",
+          "encounterId",
+          "domainCode",
+          "reviewState",
+          "entryRefs",
+          "reviewedAt",
           "version"
         ],
         "additionalProperties": false

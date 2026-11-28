@@ -177,10 +177,97 @@
       "trace": "TR-05-06",
       "permission": "clinical.cds.review",
       "status": "draft"
+    },
+    {
+      "operationId": "holistikListAllergies",
+      "method": "GET",
+      "path": "/patients/{id}/allergies",
+      "trace": "TR-05-04",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateAllergy",
+      "method": "POST",
+      "path": "/patients/{id}/allergies",
+      "trace": "TR-05-04",
+      "permission": "clinical.allergy.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReviseAllergy",
+      "method": "POST",
+      "path": "/allergies/{id}/revisions",
+      "trace": "TR-05-04",
+      "permission": "clinical.allergy.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordAllergyReview",
+      "method": "POST",
+      "path": "/encounters/{id}/allergy-reviews",
+      "trace": "TR-05-04",
+      "permission": "clinical.allergy.review",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListMedicationHistory",
+      "method": "GET",
+      "path": "/patients/{id}/medication-history",
+      "trace": "TR-05-04",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordMedicationHistory",
+      "method": "POST",
+      "path": "/patients/{id}/medication-history",
+      "trace": "TR-05-04",
+      "permission": "clinical.medication.history.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReviseMedicationHistory",
+      "method": "POST",
+      "path": "/medication-history/{id}/revisions",
+      "trace": "TR-05-04",
+      "permission": "clinical.medication.history.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikListPatientHistory",
+      "method": "GET",
+      "path": "/patients/{id}/history",
+      "trace": "TR-05-05",
+      "permission": "clinical.read",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikCreateHistoryEntry",
+      "method": "POST",
+      "path": "/patients/{id}/history",
+      "trace": "TR-05-05",
+      "permission": "clinical.history.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikReviseHistoryEntry",
+      "method": "POST",
+      "path": "/history-entries/{id}/revisions",
+      "trace": "TR-05-05",
+      "permission": "clinical.history.write",
+      "status": "draft"
+    },
+    {
+      "operationId": "holistikRecordHistoryReview",
+      "method": "POST",
+      "path": "/encounters/{id}/history-reviews",
+      "trace": "TR-05-05",
+      "permission": "clinical.history.review",
+      "status": "draft"
     }
   ],
   "deferred": [
-    "TR-05-04 allergy and medication history",
-    "TR-05-05 longitudinal history"
+    "P04/P05 baseline DTO reconciliation; medication reconciliation discrepancy workflow and prescribing safety contract with Doc18/24; full governance and freeze"
   ]
 }

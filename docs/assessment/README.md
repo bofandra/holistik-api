@@ -1,10 +1,10 @@
-# Clinical assessment extension v0.6.0-draft
+# Clinical assessment extension v0.7.0-draft
 
-22 operasi dari Doc15 bagian pengkajian, TTV, screening dan CDS. P04/P05 dipertahankan sebagai ID; DTO baseline PRD belum direkonsiliasi. Alergi, medication history, history C04/C05 ditunda. [OpenAPI](../../openapi/assessment-extension.json) | [Registry](../../openapi/assessment-catalog.json) | [Postman](../../postman/assessment-extension.postman_collection.json) | [Konvensi](../contract-conventions.md).
+33 operasi dari Doc15: 22 pengkajian/TTV/skrining/CDS + 11 longitudinal. P04/P05 dipertahankan sebagai ID; DTO baseline PRD belum direkonsiliasi. Alergi, medication history dan history C04/C05 ditambahkan pada batch 2. [OpenAPI](../../openapi/assessment-extension.json) | [Registry](../../openapi/assessment-catalog.json) | [Postman](../../postman/assessment-extension.postman_collection.json) | [Konvensi](../contract-conventions.md).
 
 ## Alur
 
-C01 draft → link versi data → sign → addendum bila koreksi. C02 catat Observation atomik atau batch per-item → revision atau entered-in-error, bukan delete. C03 pilih instrumen approved → draft → finalize dengan rule pinned → followup actual; CDS acknowledgement bukan tindakan. C04/C05 sumber longitudinal belum masuk kontrak ini. Tidak ada diagnosis otomatis.
+C01 draft → link versi data → sign → addendum bila koreksi. C02 catat Observation atomik atau batch per-item → revision atau entered-in-error, bukan delete. C03 pilih instrumen approved → draft → finalize dengan rule pinned → followup actual; CDS acknowledgement bukan tindakan. C04/C05 memakai sumber longitudinal dan review snapshot berversi; bukan diagnosis atau resep otomatis. Tidak ada diagnosis otomatis.
 
 | Method | Path | Operation ID |
 |---|---|---|
@@ -1047,3 +1047,467 @@ Response example:
 ## Freeze blockers
 
 Baseline P04/P05 DTO, domain/status enum, observation value type dan missing semantics, unit/UCUM binding, batch limits, BMI approved window, instruments/rule/score and followup policy, signature, evidence, exact mapping FHIR/BPJS, EP applicability, 409 vs 412/428. Cross-field rules not fully expressible in schemas; backend must validate. Synthetic examples are independent. No UAT or implementation.
+
+
+## Batch 2 — C04/C05
+
+| Method | Path | Operation ID |
+|---|---|---|
+| GET | `/patients/{id}/allergies` | holistikListAllergies |
+| POST | `/patients/{id}/allergies` | holistikCreateAllergy |
+| POST | `/allergies/{id}/revisions` | holistikReviseAllergy |
+| POST | `/encounters/{id}/allergy-reviews` | holistikRecordAllergyReview |
+| GET | `/patients/{id}/medication-history` | holistikListMedicationHistory |
+| POST | `/patients/{id}/medication-history` | holistikRecordMedicationHistory |
+| POST | `/medication-history/{id}/revisions` | holistikReviseMedicationHistory |
+| GET | `/patients/{id}/history` | holistikListPatientHistory |
+| POST | `/patients/{id}/history` | holistikCreateHistoryEntry |
+| POST | `/history-entries/{id}/revisions` | holistikReviseHistoryEntry |
+| POST | `/encounters/{id}/history-reviews` | holistikRecordHistoryReview |
+
+### holistikListAllergies
+
+`GET /patients/{id}/allergies` → 200. Izin: clinical.read. Aktif dan provenance alias sesuai role/purpose. Ringkasan review per scope drug/all; jika belum ada review, unknown bukan none_known. Jangan sembunyikan konflik alergi aktif. DTO object items/reviews kandidat; cursor untuk items, summary tetap per scope.
+
+Org/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Read-only scoped. 
+
+Trace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.
+
+Acceptance belum diuji: valid scoped; cross-tenant denied; hasil kosong/unknown dan masking benar. Aktif dan provenance alias sesuai role/purpose. Ringkasan review per scope drug/all; jika belum ada review, unknown bukan none_known. Jangan sembunyikan konflik alergi aktif. DTO object items/reviews kandidat; cursor untuk items, summary tetap per scope. Enum, legal policy, DTO dan conditional rules masih review.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": {
+    "items": [],
+    "reviews": [
+      {
+        "scope": "drug",
+        "reviewState": "unknown",
+        "conflictPresent": false
+      },
+      {
+        "scope": "all",
+        "reviewState": "unknown",
+        "conflictPresent": false
+      }
+    ]
+  },
+  "meta": {
+    "traceId": "demo-longitudinal",
+    "nextCursor": null
+  }
+}
+```
+
+### holistikCreateAllergy
+
+`POST /patients/{id}/allergies` → 201. Izin: clinical.allergy.write. Alergen aktual wajib conceptId atau text; tidak membuat kode palsu. Tiap reaction wajib manifestation concept atau text; source jelas. Source Encounter jika ada harus milik pasien dan scope yang sama. Unknown dicatat sebagai review, bukan allergy palsu.
+
+Org/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. 
+
+Trace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.
+
+Acceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. Alergen aktual wajib conceptId atau text; tidak membuat kode palsu. Tiap reaction wajib manifestation concept atau text; source jelas. Source Encounter jika ada harus milik pasien dan scope yang sama. Unknown dicatat sebagai review, bukan allergy palsu. Enum, legal policy, DTO dan conditional rules masih review.
+
+Request example:
+```json
+{
+  "category": "medication",
+  "clinicalStatus": "active",
+  "verificationStatus": "unconfirmed",
+  "sourceType": "patient",
+  "reactions": [
+    {
+      "source": "patient",
+      "manifestationText": "Ruam dilaporkan"
+    }
+  ],
+  "allergenText": "Obat contoh A"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "51000000-0000-4000-8000-000000000002",
+    "patientId": "51000000-0000-4000-8000-000000000003",
+    "category": "medication",
+    "clinicalStatus": "active",
+    "verificationStatus": "unconfirmed",
+    "sourceType": "patient",
+    "reactions": [
+      {
+        "source": "patient",
+        "manifestationText": "Ruam dilaporkan"
+      }
+    ],
+    "version": 1,
+    "recordedAt": "2026-11-29T02:00:00Z",
+    "allergenText": "Obat contoh A"
+  },
+  "meta": {
+    "traceId": "demo-longitudinal"
+  }
+}
+```
+
+### holistikReviseAllergy
+
+`POST /allergies/{id}/revisions` → 201. Izin: clinical.allergy.write. If-Match; minimal satu perubahan bermakna. Validate final state dan provenance, preserve original dan reaksi historis; refuted/entered_in_error melalui revisi, bukan delete. Review atau alert yang mengacu versi lama perlu re-evaluasi.
+
+Org/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. If-Match kandidat; 409 baseline, 412/428 belum freeze.
+
+Trace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.
+
+Acceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. If-Match; minimal satu perubahan bermakna. Validate final state dan provenance, preserve original dan reaksi historis; refuted/entered_in_error melalui revisi, bukan delete. Review atau alert yang mengacu versi lama perlu re-evaluasi. Enum, legal policy, DTO dan conditional rules masih review.
+
+Request example:
+```json
+{
+  "reason": "Klarifikasi sintetis",
+  "changes": {
+    "verificationStatus": "confirmed"
+  }
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "51000000-0000-4000-8000-000000000004",
+    "patientId": "51000000-0000-4000-8000-000000000005",
+    "category": "medication",
+    "clinicalStatus": "active",
+    "verificationStatus": "confirmed",
+    "sourceType": "patient",
+    "reactions": [],
+    "version": 2,
+    "recordedAt": "2026-11-29T02:00:00Z",
+    "allergenText": "Obat contoh A"
+  },
+  "meta": {
+    "traceId": "demo-longitudinal"
+  }
+}
+```
+
+### holistikRecordAllergyReview
+
+`POST /encounters/{id}/allergy-reviews` → 201. Izin: clinical.allergy.review. Patient dari Encounter. none_known tidak boleh bertentangan dengan confirmed active allergy dalam scope; known_allergy memerlukan refs yang valid; unknown/unable membutuhkan alasan sesuai SOP. Drug != all. Guard perubahan alergi concurrent dan pin refs; event AllergyReviewRecorded. Jangan menghapus riwayat atau menyatakan aman meresepkan otomatis.
+
+Org/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. If-Match kandidat; 409 baseline, 412/428 belum freeze.
+
+Trace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.
+
+Acceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. Patient dari Encounter. none_known tidak boleh bertentangan dengan confirmed active allergy dalam scope; known_allergy memerlukan refs yang valid; unknown/unable membutuhkan alasan sesuai SOP. Drug != all. Guard perubahan alergi concurrent dan pin refs; event AllergyReviewRecorded. Jangan menghapus riwayat atau menyatakan aman meresepkan otomatis. Enum, legal policy, DTO dan conditional rules masih review.
+
+Request example:
+```json
+{
+  "reviewState": "unknown",
+  "scope": "drug",
+  "sourceType": "patient",
+  "reviewedAt": "2026-11-29T02:00:00Z",
+  "allergyRefs": [],
+  "reason": "Informasi belum dapat diperoleh"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "51000000-0000-4000-8000-000000000006",
+    "encounterId": "51000000-0000-4000-8000-000000000007",
+    "reviewState": "unknown",
+    "scope": "drug",
+    "sourceType": "patient",
+    "reviewedAt": "2026-11-29T02:00:00Z",
+    "allergyRefs": [],
+    "version": 1,
+    "reason": "Informasi belum dapat diperoleh"
+  },
+  "meta": {
+    "traceId": "demo-longitudinal"
+  }
+}
+```
+
+### holistikListMedicationHistory
+
+`GET /patients/{id}/medication-history` → 200. Izin: clinical.read. Scoped longitudinal review dan provenance, bukan daftar resep aktif. Missing history tidak menyatakan pasien tidak menggunakan obat.
+
+Org/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Read-only scoped. 
+
+Trace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.
+
+Acceptance belum diuji: valid scoped; cross-tenant denied; hasil kosong/unknown dan masking benar. Scoped longitudinal review dan provenance, bukan daftar resep aktif. Missing history tidak menyatakan pasien tidak menggunakan obat. Enum, legal policy, DTO dan conditional rules masih review.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": [
+    {
+      "id": "51000000-0000-4000-8000-000000000008",
+      "patientId": "51000000-0000-4000-8000-000000000009",
+      "sourceType": "patient",
+      "status": "active",
+      "reviewedAt": "2026-11-29T02:00:00Z",
+      "version": 1,
+      "reportedName": "Obat contoh B"
+    }
+  ],
+  "meta": {
+    "traceId": "demo-longitudinal",
+    "nextCursor": null
+  }
+}
+```
+
+### holistikRecordMedicationHistory
+
+`POST /patients/{id}/medication-history` → 201. Izin: clinical.medication.history.write. Minimal salah satu identitas obat product/KFA/reportedName/verified reference. Jika banyak referensi harus konsisten. Dose numeric perlu unit; waktu awal <= akhir jika ada; sumber prior_dispense harus verified. Tidak menghasilkan Rx, dispense, ledger, charge atau otomatis menghentikan terapi.
+
+Org/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. 
+
+Trace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.
+
+Acceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. Minimal salah satu identitas obat product/KFA/reportedName/verified reference. Jika banyak referensi harus konsisten. Dose numeric perlu unit; waktu awal <= akhir jika ada; sumber prior_dispense harus verified. Tidak menghasilkan Rx, dispense, ledger, charge atau otomatis menghentikan terapi. Enum, legal policy, DTO dan conditional rules masih review.
+
+Request example:
+```json
+{
+  "sourceType": "patient",
+  "status": "active",
+  "reviewedAt": "2026-11-29T02:00:00Z",
+  "reportedName": "Obat contoh B"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "51000000-0000-4000-8000-000000000010",
+    "patientId": "51000000-0000-4000-8000-000000000011",
+    "sourceType": "patient",
+    "status": "active",
+    "reviewedAt": "2026-11-29T02:00:00Z",
+    "version": 1,
+    "reportedName": "Obat contoh B"
+  },
+  "meta": {
+    "traceId": "demo-longitudinal"
+  }
+}
+```
+
+### holistikReviseMedicationHistory
+
+`POST /medication-history/{id}/revisions` → 201. Izin: clinical.medication.history.write. If-Match; changes tidak kosong; validasi resulting record; versi lama dan sumber tetap ada. Tidak mengubah resep/stock/billing yang asli.
+
+Org/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. If-Match kandidat; 409 baseline, 412/428 belum freeze.
+
+Trace Doc13/14/15/38/39, TR-05-04. C04 M05/M11; FR-052/020/074/032; AllergyIntolerance/MedicationStatement sesuai use case dan mapping valid; BPJS tidak default; PKP4#02, PKP15#04 kandidat; EA Patient360/pharmacy; UAT-A04. EP internal kandidat; evidence GAP.
+
+Acceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. If-Match; changes tidak kosong; validasi resulting record; versi lama dan sumber tetap ada. Tidak mengubah resep/stock/billing yang asli. Enum, legal policy, DTO dan conditional rules masih review.
+
+Request example:
+```json
+{
+  "reason": "Klarifikasi sintetis",
+  "changes": {
+    "status": "stopped"
+  }
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "51000000-0000-4000-8000-000000000012",
+    "patientId": "51000000-0000-4000-8000-000000000013",
+    "sourceType": "patient",
+    "status": "stopped",
+    "reviewedAt": "2026-11-29T02:00:00Z",
+    "version": 2,
+    "reportedName": "Obat contoh B"
+  },
+  "meta": {
+    "traceId": "demo-longitudinal"
+  }
+}
+```
+
+### holistikListPatientHistory
+
+`GET /patients/{id}/history` → 200. Izin: clinical.read. Scope purpose/role khususnya social; provenance alias; tidak otomatis membuat diagnosis dari riwayat.
+
+Org/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Read-only scoped. 
+
+Trace Doc13/14/15/38/39, TR-05-05. C05 M05/M02; FR-009/034/032; Condition history/complaint dan FamilyMemberHistory hanya jika sesuai use case; diagnosis klaim bukan history otomatis; PKP4#01/#02, PKP12#03 kandidat; EA clinical longitudinal; UAT-A05. EP internal kandidat; evidence GAP.
+
+Acceptance belum diuji: valid scoped; cross-tenant denied; hasil kosong/unknown dan masking benar. Scope purpose/role khususnya social; provenance alias; tidak otomatis membuat diagnosis dari riwayat. Enum, legal policy, DTO dan conditional rules masih review.
+
+Request example:
+```json
+null
+```
+
+Response example:
+```json
+{
+  "data": [
+    {
+      "id": "51000000-0000-4000-8000-000000000014",
+      "patientId": "51000000-0000-4000-8000-000000000015",
+      "historyType": "personal_current",
+      "verificationStatus": "unconfirmed",
+      "sourceType": "patient",
+      "recordedAt": "2026-11-29T02:00:00Z",
+      "version": 1,
+      "narrative": "Riwayat sintetis"
+    }
+  ],
+  "meta": {
+    "traceId": "demo-longitudinal",
+    "nextCursor": null
+  }
+}
+```
+
+### holistikCreateHistoryEntry
+
+`POST /patients/{id}/history` → 201. Izin: clinical.history.write. Minimal concept atau narrative; family perlu relationshipConceptId; source Encounter same patient dan scope; family history bukan patient record baru; complaint tidak dipromosikan otomatis menjadi diagnosis.
+
+Org/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. 
+
+Trace Doc13/14/15/38/39, TR-05-05. C05 M05/M02; FR-009/034/032; Condition history/complaint dan FamilyMemberHistory hanya jika sesuai use case; diagnosis klaim bukan history otomatis; PKP4#01/#02, PKP12#03 kandidat; EA clinical longitudinal; UAT-A05. EP internal kandidat; evidence GAP.
+
+Acceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. Minimal concept atau narrative; family perlu relationshipConceptId; source Encounter same patient dan scope; family history bukan patient record baru; complaint tidak dipromosikan otomatis menjadi diagnosis. Enum, legal policy, DTO dan conditional rules masih review.
+
+Request example:
+```json
+{
+  "historyType": "personal_current",
+  "verificationStatus": "unconfirmed",
+  "sourceType": "patient",
+  "narrative": "Riwayat sintetis"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "51000000-0000-4000-8000-000000000016",
+    "patientId": "51000000-0000-4000-8000-000000000017",
+    "historyType": "personal_current",
+    "verificationStatus": "unconfirmed",
+    "sourceType": "patient",
+    "recordedAt": "2026-11-29T02:00:00Z",
+    "version": 1,
+    "narrative": "Riwayat sintetis"
+  },
+  "meta": {
+    "traceId": "demo-longitudinal"
+  }
+}
+```
+
+### holistikReviseHistoryEntry
+
+`POST /history-entries/{id}/revisions` → 201. Izin: clinical.history.write. If-Match dan perubahan bermakna; pertahankan sumber dan versi historis, validasi final; tidak swap pasien.
+
+Org/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. If-Match kandidat; 409 baseline, 412/428 belum freeze.
+
+Trace Doc13/14/15/38/39, TR-05-05. C05 M05/M02; FR-009/034/032; Condition history/complaint dan FamilyMemberHistory hanya jika sesuai use case; diagnosis klaim bukan history otomatis; PKP4#01/#02, PKP12#03 kandidat; EA clinical longitudinal; UAT-A05. EP internal kandidat; evidence GAP.
+
+Acceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. If-Match dan perubahan bermakna; pertahankan sumber dan versi historis, validasi final; tidak swap pasien. Enum, legal policy, DTO dan conditional rules masih review.
+
+Request example:
+```json
+{
+  "reason": "Klarifikasi sintetis",
+  "changes": {
+    "narrative": "Riwayat sintetis diklarifikasi"
+  }
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "51000000-0000-4000-8000-000000000018",
+    "patientId": "51000000-0000-4000-8000-000000000019",
+    "historyType": "personal_current",
+    "verificationStatus": "unconfirmed",
+    "sourceType": "patient",
+    "recordedAt": "2026-11-29T02:00:00Z",
+    "version": 2,
+    "narrative": "Riwayat sintetis diklarifikasi"
+  },
+  "meta": {
+    "traceId": "demo-longitudinal"
+  }
+}
+```
+
+### holistikRecordHistoryReview
+
+`POST /encounters/{id}/history-reviews` → 201. Izin: clinical.history.review. Patient dari Encounter. present membutuhkan entry refs yang relevan; unknown/unable dan none_reported berbeda; alasan sesuai SOP; konflik existing facts harus terlihat, tidak overwrite source. Event HistoryReviewed; bukan diagnosis otomatis.
+
+Org/actor server-side; same-org FK, authorized purpose dan clinical privilege. No-store, audit aman tanpa PII raw. Idempotency-Key; local record, version, audit/event commit bersama. If-Match kandidat; 409 baseline, 412/428 belum freeze.
+
+Trace Doc13/14/15/38/39, TR-05-05. C05 M05/M02; FR-009/034/032; Condition history/complaint dan FamilyMemberHistory hanya jika sesuai use case; diagnosis klaim bukan history otomatis; PKP4#01/#02, PKP12#03 kandidat; EA clinical longitudinal; UAT-A05. EP internal kandidat; evidence GAP.
+
+Acceptance belum diuji: valid scoped; cross-tenant denied; retry tidak menggandakan efek; reject stale atau invalid refs; preserve history dan rollback. Patient dari Encounter. present membutuhkan entry refs yang relevan; unknown/unable dan none_reported berbeda; alasan sesuai SOP; konflik existing facts harus terlihat, tidak overwrite source. Event HistoryReviewed; bukan diagnosis otomatis. Enum, legal policy, DTO dan conditional rules masih review.
+
+Request example:
+```json
+{
+  "domainCode": "personal_past",
+  "reviewState": "unknown",
+  "entryRefs": [],
+  "reviewedAt": "2026-11-29T02:00:00Z",
+  "reason": "Informasi belum tersedia"
+}
+```
+
+Response example:
+```json
+{
+  "data": {
+    "id": "51000000-0000-4000-8000-000000000020",
+    "encounterId": "51000000-0000-4000-8000-000000000021",
+    "domainCode": "personal_past",
+    "reviewState": "unknown",
+    "entryRefs": [],
+    "reviewedAt": "2026-11-29T02:00:00Z",
+    "version": 1,
+    "reason": "Informasi belum tersedia"
+  },
+  "meta": {
+    "traceId": "demo-longitudinal"
+  }
+}
+```
+
+## Safety boundary dan freeze
+
+Drug scope tidak berarti all. Unknown atau unable bukan none_known; known allergy dan review conflict tetap terlihat saat prescribing. Tidak ada klaim otomatis aman meresepkan, tidak ada clinical override otomatis. Medication history bukan resep/dispense/stock/charge. History complaint bukan diagnosis. Snapshot refs harus same-patient, exact version dan tervalidasi ulang. Bentuk changes/reactionAdditions, ETag untuk review create, pagination envelope allergy, enum, discrepancy workflow, alias provenance, SOP dan mapping partner perlu freeze. Contoh independen; acceptance belum dieksekusi.
