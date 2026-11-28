@@ -11,3 +11,9 @@
 
 ## Scope
 12 operasi: IAM/context, lookup, P01, P02, P03, Encounter dan queue. Tidak ada login provisioning, klinis nyata, billing, farmasi, BPJS/SATUSEHAT live. Postman public workspace dan GitHub Pages belum diaktifkan.
+
+## Portal dokumentasi (Swagger UI)
+
+- [Panduan publikasi dan preview lokal](docs/portal.md).
+- GitHub Pages: `https://bofandra.github.io/holistik-api/` adalah alamat yang direncanakan, belum aktif/terverifikasi.
+- Portal read-only, menggunakan kontrak yang sama tanpa duplikasi schema; tidak ada Try it out, token atau API live.
