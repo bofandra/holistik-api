@@ -24,8 +24,11 @@
 - [Konvensi kontrak bersama](docs/contract-conventions.md).
 - Scope repo: kontrak/spesifikasi dan dokumentasi saja. Mock API/server tidak direncanakan. Tidak ada implementasi backend.
 
-## Mastering extension v0.2.0-draft
+## Mastering extension v0.2.1-draft
 
 - [Mastering API Reference](docs/mastering/README.md): 14 kelompok, 69 operasi sumber (62 tambahan + 7 reuse).
-- [OpenAPI extension](openapi/mastering-extension.json) dan [registry](openapi/mastering-catalog.json). DTO dan command belum freeze ditandai eksplisit; tidak mengubah Sprint 01.
+- [OpenAPI extension](openapi/mastering-extension.json) dan [registry](openapi/mastering-catalog.json). 60 DTO dan 14 command body kandidat; 2 legacy routes blocked; tidak mengubah Sprint 01.
 - Validasi: `node scripts/check-mastering.mjs`. Tidak ada mock atau backend.
+
+- [DTO, enum dan contoh JSON](docs/mastering/dto-reference.md) · [Mastering Postman Collection](postman/mastering-extension.postman_collection.json).
+- Validasi contoh: `node scripts/check-mastering-examples.mjs`.
