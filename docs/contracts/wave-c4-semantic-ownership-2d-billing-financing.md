@@ -1,0 +1,50 @@
+# Wave C4 semantic ownership 2D — Billing & financing
+
+29 November 2026 | DESIGN REVIEW ONLY. Source: C3-04, Doc30 API billing, Doc40 and PR1 pinned head 6b42c999392d7df976e622a3ae7997dfe3779c97 (mastering tariff); Doc30-only operations are candidates, not published PR1 routes. 18 unique field IDs; original 9 G / 9 R unchanged. Disposition: 15 DTO/projection, 1 reuse with guard, 2 partial owner. No approval or new operationId. P22/P23/P24/P28/P29 are Doc40 historical baseline operations, not a claim of inclusion in PR1 sprint OpenAPI.
+
+## Field ownership and acceptance (all NOT RUN)
+
+| ID | Original | Disposition | Existing owner candidate | DTO/validation decision | Synthetic acceptance |
+|---|---|---|---|---|---|
+| E01.01 | G | DTO | PR1 holistikCreateTariff / holistikPublishTariff | Stable tariffCode + pricingUnitConceptId; immutable version, effective interval, explicit predecessor; do not add second tariff master. Publish alias Doc30 publishTariff unresolved. | Reject overlapping approved version for same scope. |
+| E01.10 | R | DTO | PR1 holistikListTariffs | Read family/version/supersedesVersionId and asOf; prior same-family approved revision derived; preserve historical amounts. | Cross-family/cyclic predecessor denied; issued invoice unchanged. |
+| E02.08 | R | DTO | Doc30 holistikCreateCostEstimate / holistikCommunicateEstimate | Optional estimateNote, line explanation, server disclaimerSnapshot and validity; communication actual; not a coverage guarantee. | Expired estimate not posted; unknown benefit stays unknown. |
+| E03.05 | G | DTO | Doc30 holistikGetCoverageDecision | Read benefitLimit with scope, period, currency, amountMinor, optional remaining, evidence and verifiedAt only when authoritative; null unknown. | Absent or stale limit cannot authorize service. |
+| E03.06 | G | DTO | Doc30 holistikRecordCoverageDecision / holistikPreviewInvoice | Versioned rule preview in basis points; amounts authoritative in charge_responsibility; exact rounding, unresolved residual held, not auto self-pay. | Allocation never exceeds charge; unknown coverage never creates patient debt. |
+| E03.08 | R | DTO | Doc30 holistikGetCoverageDecision / holistikRecordCoverageDecision | Read contract ID/revision/effective interval/funding regime; server resolves contract as of service; no free override. | Wrong-org/inactive contract denied; history pinned. |
+| E04.07 | G | PARTIAL | P22 createCharge; Doc30 holistikListEncounterCharges / holistikPostChargeAdjustment | Separate pricing/responsibility holds and evidence. Existing pending_price and compensation are not proven hold-release/reprice lifecycle; verify atomic repricing and authorization, no fabricated zero. | Care completion independent; unresolved financial item held. |
+| E04.08 | R | DTO | Doc30 holistikRecordCoverageDecision / holistikPreviewInvoice | Read responsibilityId, debtorKind/ref, amountMinor, currency and decisionRevision; server derives; no uncontrolled debtor edit. | Mixed payer allocation reconciles without duplicate charge. |
+| E05.03 | G | DTO | Doc30 holistikRequestChargeAdjustment / holistikApproveChargeAdjustment / holistikPostChargeAdjustment | Typed itemRef oneOf service or drug, actual source evidence + price revision; approved manual exception, maker-checker, no fabricated clinical source. | Duplicate actual source or invalid item denied. |
+| E05.04 | G | DTO | Doc30 holistikRequestChargeAdjustment / holistikPostChargeAdjustment | Typed quantity/unit/pricing basis; requestedDeltaMinor remains monetary delta; server recomputes immutable calculation. | Invalid dimension or conflicting delta rejected. |
+| E06.10 | R | DTO | Doc30 holistikPreviewInvoice; P23 issueInvoice | Typed responsibility allocations and revision; group by debtor/currency under locks; preserve legacy read shape until migration; no opaque JSON write authority. | Concurrent issue and stale preview cannot invoice same allocation twice. |
+| E08.06 | R | DTO | P24 allocatePayment; Doc30 holistikGetPayment / holistikOpenCashierShift | Read actor from authorized shift or payment confirmation event; separate gateway processor; no client impersonation. | Cash without active shift denied; callback not cashier. |
+| E08.09 | R | DTO | Doc30 holistikGetPayment / holistikReceivePaymentCallback | Read configured provider connection/env and verified transaction reference; no raw secret or bank detail. | Replayed transaction no duplicate funding; wrong env held. |
+| E08.10 | G | REUSE | P24 allocatePayment; Doc30 holistikReceivePaymentCallback | Doc30 already requires Idempotency-Key + request hash; bind shared CE-255 candidate record after schema review; separate provider transaction uniqueness and source event. No new endpoint. | Same key same hash once; changed hash conflict; ambiguous payment remains pending. |
+| E09.02 | R | DTO | Doc30 holistikGetPaymentReceipt / holistikIssuePaymentReceipt | Read immutable invoiceRefs and allocation snapshot; existing single-invoice shape preserved until versioned compatibility; confirmed funding only. | Split receipt once; reprint no additional payment. |
+| E09.06 | G | DTO | Doc30 holistikIssuePaymentReceipt / holistikGetPaymentReceipt | Read receivedByActorRef vs issuedByActorRef from distinct events; processor typed for noncash. | Reissue cannot change original receiving actor. |
+| E10.02 | G | PARTIAL | Doc30 holistikVoidInvoice / holistikRequestCreditNote / holistikPostCreditNote; P28 requestRefund + holistikApproveRefund / holistikExecuteRefund | Reuse explicit void, credit and refund; allocation reversal described but no exact route/ID; chargeback lifecycle absent as explicit contract. No generic reversal enum/endpoint. Separate original refs, caps, expectedVersion and funding lock. | Paid invoice cannot silently void; refund cannot exceed confirmed available funds; chargeback distinct. |
+| E10.10 | R | DTO | Doc30 holistikGetRefund / holistikExecuteRefund | Verified outbound settlement evidence, status and verifiedAt; reference alone not proof; pending/ambiguous not settled. | Replay posts one refund; no blind retry. |
+
+## Cross-domain rules and unresolved decisions
+
+- One Shared Billing Engine. Actual performed/dispensed source, charge, coverage decision, responsibility, invoice, funding receipt, allocation, refund, reimbursement case/revision, adjudication and remittance are separate authorities. Atomic local financial effects plus ledger/outbox; transport idempotency separate from logical posting. P29 shift close cannot mutate settled payment or remittance. Server derives tenant/actor, maker-checker and private evidence.
+- FKTP CAP grain org/facility/contract/period/revision; roster, rate, cutoff and adjustment versions pinned. NC actual eligible service and evidence with independent requested/adjudicated/received amounts. FKRTL exact claim revision, verified SEP when applicable, coder and grouper scheme/version/result; do not assume official INA-CBG/IDRG eligibility or dates. No capitation per-visit claim, no default SEP for FKTP, no direct claim from invoice, no patient debt from unknown coverage. Emergency care independent of payer availability.
+- Doc38 BX-04–08; Doc39 BIL and JKN-06–10 logical lineage only: effective contract/revision, exact source event/line, reimbursement business key/revision, adjudication/remittance dedupe, independent ledger allocation, exact ACK, as-of watermark and no fanout. CE-247 sole delivery authority; CE-255 candidate command record needs exact compatibility verification. No physical staging/event approval. FHIR Coverage/Claim/ClaimResponse only verified applicable profile and publisher; billing not clinical source. Accreditation trace TR-10-01–12 / FR-025/026/065/077 and approved payer evidence, receipt, audit, reconciliation; official EP mapping unverified.
+- S08 funding, S13 billing, S14 cashier, S15/S16 integration and S17 quality are conceptual consumers; verify actual sprint scope before Wave D. No internal lab. Open owner decisions: tariff publish alias/permission compatibility, hold release/reprice, allocation reversal/chargeback contract, reimbursement case/period/remittance lifecycle, policy DEC-10, official contract and sandbox. Preserve existing response/auth compatibility; cookie/CSRF and closed schema migration CC-01–07 remain open.
+
+## Integration acceptance (NOT RUN)
+
+- BI-X01 non-JKN no BPJS delivery; verified contract/capability enables only applicable funding channel.
+- BI-X02 CAP period expected 10,000,000, confirmed 9,800,000, received 9,500,000 IDR yields outstanding 300,000 and estimate variance 200,000; no encounter invoice.
+- BI-X03 NC requested 100,000, adjudicated 80,000, received 50,000 yields outstanding 30,000 and disallowed 20,000; PCare ACK not approval or patient debt.
+- BI-X04 FKRTL eligibility/SEP where required, signed exact source revision and actual grouper result; no fabricated grouping; comparison run nonbillable.
+- BI-X05 Apotek/PRB/NC/FKRTL duplicate reimbursement for same covered effect blocked under approved benefit rule.
+- BI-X06 exact claim revision and delivery_item ACK; late ACK cannot advance current revision; unknown remote write reconciled before retry.
+- BI-X07 approved claim not payment; remittance gross/fee/net evidence separate; suspense unmatched; ledger balanced.
+- BI-X08 split patient/payer responsibilities and concurrent invoice issuance reconcile exact IDR minor units; no auto residual.
+- BI-X09 physical return, record correction, credit, refund and reimbursement revision independent; stock and clinical events not rewritten.
+- BI-X10 tenant, role, maker-checker and private evidence authorization; no browser provider credentials.
+- BI-X11 FHIR applicable profile and authorized publisher only; clinical ACK never determines finance payment.
+- BI-X12 as-of ETL exact version and independent grains; joining claim revisions/remittances does not multiply amount.
+
+18 row tests + 12 cross-domain tests = 30 synthetic scenarios NOT RUN. Cumulative 143/181 reviewed (79.01%); 38 enterprise fields remain. IMP-06/08 and CC-01–07 OPEN. No OpenAPI/Postman/runtime/DDL/main changes or merge.
