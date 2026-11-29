@@ -1,0 +1,41 @@
+# Wave D5-D1 — Process Flow & Sequence Diagram audit and revision queue
+29 November 2026 | DESIGN REVIEW / NOT FROZEN / NOT RUN
+## Evidence and audit scope
+- [Existing diagram folder](https://drive.google.com/drive/folders/1c0n1bSjKfLBAIb5fHHsTCYdL5tKaQr4U): 36 PDF files, 01–24 baseline paired domain packs, 25 master index, 26–36 eleven supplemental packs. [Index 25](https://drive.google.com/file/d/12Yz8C5DRHLMxyriH7PBoln8N2kprqKEe/view) explicitly records PF/SD 00–104 (105 pairs), 95 forms with a reference, 1,041 baseline fields. Counts are index evidence, not a fresh pixel-by-pixel audit or completeness of BPJS. Supplements are not counted as new baseline pair IDs.
+- Text evidence read from eight unique PDFs: 15/16 billing, 19/20 integration, 25 index, 26 booking, 27 encounter/consent, 34 referral delivery. Focused passages checked below; no visual rendering or all-page review performed. Remaining 28 PDFs inventoried by metadata/index only. Diagram images embedded in PDFs or native docs have not been inspected. No source overwritten.
+- Design authority: [PRD v4.1 amendment](https://docs.google.com/document/d/1FxvFMkckp_-6gdzkM78Qs5QxsSs63l0lwJe3iFmftQ8/edit), [EA v1.1](https://docs.google.com/document/d/14p1e-2KPCn93PiLLBHFqSZqiR0nn-KemI3WWX2VEabU/edit), [BPJS Doc09 FKTP](https://docs.google.com/document/d/1P2_oN5nEyjBAGeLdOmkMPDVZ_fZRmbbfDoh9WkMYrBc/edit), [Doc10 FKRTL](https://docs.google.com/document/d/1JUfEB4vzUreuFv8R2KkzSY4W4aWBRAUVCScGhKONpSM/edit) text read. These already define dual-profile candidate flows; not approved provider wire. Prior D5-C1 and C2–C4 mockup handoffs remain design inputs. 9 PNG drafts, not approved.
+## Observed findings (textual evidence)
+| ID | Existing source / page | Observed | Disposition |
+|---|---|---|---|
+| DA01 | [19 PF-81](https://drive.google.com/file/d/13npDrQZb9KORNIYv2JMFgv6ujQB7Z-Ia/view), [20 SD-81](https://drive.google.com/file/d/1M6eLI11nJiGnPKFOQKwoAO-Y_LasQzyW/view), p10 both | Explicit FKTP title/trace, warns against invented SEP/VClaim/INA-CBG; safe conditional routing, unknown, no automatic self-pay. | Highest priority: preserve guards, add FKRTL authorization/control/queue/case route and non-JKN branch. Reuse shared orchestration, no default SEP. |
+| DA02 | [15 PF-48](https://drive.google.com/file/d/1WMl0dG_R0-jinlJPmi2_-mloT--L9W-E/view), [16 SD-48](https://drive.google.com/file/d/1wxbqfhyOjEi_b1sU9RJYna71yRd9UoZX/view), p3 both | Existing coverage decision, timeout unknown, responsibility pending, no per-service capitation AR; interoperability trace FKTP only. | Extend explicit FKRTL coverage/authorization and separate eligibility, entitlement, case, invoice; FR-027/041/062/064/065. |
+| DA03 | 15/16 PF/SD-56 p11 | Settlement gateway distinct; remittance BPJS conditional; AR/funding/cash/journal reconciliation already separated. | Extend period funding, noncapitation reservation, signed FKRTL case, adjudication, advice vs actual cash, single journal authority. Clarify OLTP finance posts, ETL read-only. |
+| DA04 | 19/20 PF/SD-75–80 p4–9 and 83 p12 (focused text excerpts, not exhaustive) | Existing CE-247, exact ACK, fenced lease, expected vs actual, zero N/A, missing, no forced ACK. | Retain shared mechanism, add operation-specific BPJS examples and UNKNOWN completeness/watermark, not-yet-due, in-flight, missing obligation identity. No second sender. |
+| DA05 | [26](https://drive.google.com/file/d/1IuOA9zS85znhwOCIT0KMRnMW8F1L6f-6/view) p1–2 | Local booking lock/idempotency, walk-in and check-in distinction, no partner call inside DB transaction. | Retain; supplement inbound FKTP/FKRTL receipt dedupe, actual milestones, echo suppression and provider booking vs local booking. |
+| DA06 | [27](https://drive.google.com/file/d/1cZfhbT4KwGsdbMwLkD5fCp_Ijbry-ae9/view) p1–3 | Eligibility parallel, 202 pending, adapter absent 422, urgent escalation, no invoice-paid prerequisite. | Retain clinical invariant; add separate conditional authorization/SEP and scope-aware verification, query unknown vs mutation ambiguous. No new frozen route. |
+| DA07 | [34](https://drive.google.com/file/d/1b17vCgEPQ5cqDa_cVxkZaiPhHBGnEOEq/view) p1–3 | Candidate session/selection/issue and delivery; 202 not Task response, no clinical acceptance inference. | Keep SATUSEHAT Rujukan distinct from PCare referral, VClaim authorization and clinical acceptance; approved target only. |
+## Complete baseline inventory partition (105 pairs, index-level disposition)
+| IDs | Pairs | Design review queue | Stage |
+|---|---:|---|---|
+| 00–07 | 8 | Shared journey, MPI/booking, master, effective payer/mapping and capability; 00/01/02/05/07 first | D2 |
+| 08–21 | 14 | Preserve clinical owner and safety; review eligibility/authorization independence and signed/actual events, especially 14/15/17/20/21 | D2 |
+| 22–28 | 7 | Referral/partner/clinical acceptance; external diagnostic result remains local clinical owner, no internal lab | D3/D4 |
+| 29–45 | 17 | Pharmacy/inventory actual dispense and correction; PRB/Apotek optional only under approved scope, no duplicate stock or charge | D3/D4/D5 |
+| 46–56 | 11 | Billing/charge/invoice/receipt; 48/49/51/52/55/56 priority, financing case overlay rather than duplicate billing | D5 |
+| 57–71 | 15 | Quality/incident/privacy and evidence; candidate EP not compliance; review 67–71 | D7 |
+| 72–84 | 13 | Shared delivery, activate, mapping, exact ACK, 81 dual profile, 83 monitoring | D3/D4/D6 |
+| 85–95 | 11 | Analytics/reporting separate fact grains, finance 90, integration 92 and reconciliation 94 | D6/D7 |
+| 96–104 | 9 | Cross-domain controls, shared form/document, actual event and freeze; 98/99/100/103/104 priority | D2/D7 |
+| Total | 105 | No new baseline IDs assigned | |
+Supplement queue: 26 booking D2/D3/D4; 27 encounter/consent D2; 28–32 clinical signed/actual/safety D2 (metadata-only); 33–34 referral D3/D4 (34 text read); 35–36 external diagnostic/closed loop D7 (metadata-only). Keep existing IDs and sources; append versioned overlay references, update index only after diagram validation.
+## Revision implementation plan
+| Wave | Candidate deliverable | Existing anchors | Gate |
+|---|---|---|---|
+| D2 | Shared PF/SD common outpatient, facility/contract resolve, inbound/local booking, coverage, clinical independent state, non-JKN | 00–02/07/21/48/98–100, 26/27 | FR-001/003/005/006/067/069; same queue/MPI/Encounter; no S01 expansion |
+| D3 | FKTP sequence: eligibility query, Antrean bidirectional, PCare registration/visit/referral, optional PRB | 22–25/34/81, Doc09 | FR-014/027/064/079; approved capability, dependency and exact proof |
+| D4 | FKRTL sequence: referral/control/exception, eligibility, Antrean, conditional SEP, actual milestones, coding and claim readiness | 22–25/48/81, Doc10 | FR-027/040/062/064/074; no inpatient/ED scope or automatic SEP |
+| D5 | Four financing regimes, separate funding/case/adjudication/receipt and journal, adjustment/refund | 46–56/90/103, 07B/F/J/W23 | FR-025/027/041/062/065; no auto self-pay, no payment-first, no double posting |
+| D6 | Shared delivery: CE-247/253, outbox, dependencies, exact revision, ambiguity, reconcile, expected independent | 72–84/92/94, 01D/W18 | FR-032/079/080/082; no fake ACK or duplicate sender |
+| D7 | Crosswalk PF/SD, form/field, FR, EP, FHIR, BPJS candidate wire, canonical data and DTO, acceptance and index | 25/71/104 plus supplements | FR-070/071/083/084; unresolved gates explicitly OPEN |
+## Scope and acceptance constraints
+Phase 1 = clinic pratama and utama outpatient only, no internal lab/radiology, JKN level derived from verified service-specific contract, never legal facility type; full hospital, IGD/RI, Puskesmas/TPM full workflow future. Non-JKN local care, independent SATUSEHAT. Candidate E-Klaim only where applicable; VClaim authorization not claim adjudication. Preserve 16 S01 candidate operations/local foundation, no new mandatory scope. Source 95 forms/1,041 fields and 105 pair IDs remain stable; 175 earlier Wave D fixtures NOT_RUN; no extra source fixture IDs implied. DA01–07 are local audit aliases only. Official EP/FHIR/provider contract/physical DTO and owner adoption/functional QA pending; no technical freeze. DGAP-11 and diagram propagation remain OPEN. No coding, API sandbox, production change or main merge.
