@@ -1,0 +1,33 @@
+# 03A — Shared BPJS Authentication, Security & Delivery Policy v0.1
+
+## Status dan tujuan
+
+DRAFT / review 29 November 2026. Desain lintas PCare, Antrean FKTP, VClaim dan Antrean FKRTL. Kontrak resmi per layanan, versi, environment, arah dan kebijakan UAT belum diverifikasi. Tidak ada kredensial nyata, payload pasien, coding runtime atau endpoint produksi.
+
+## Matriks kontrak autentikasi
+
+PCare: historis X-Cons-ID, X-Timestamp, X-Signature, X-Authorization (Basic); user_key sesuai versi. VClaim: historis X-Cons-ID, X-Timestamp, X-Signature, user_key; respons tertentu dienkripsi. Antrean outbound: kandidat HMAC dan user_key sesuai service; jangan menyalin aturan PCare tanpa konfirmasi. Antrean inbound: BPJS mengakses gateway fasilitas; token/auth sesuai kontrak per arah; tidak menggunakan JWT user HOLISTIK atau credential outbound. E-Klaim: kontrak Kemenkes terpisah. Sumber historis PCare Dinkes Batang https://dinkes.batangkab.go.id/pcare/ ; contoh VClaim https://github.com/faritech-id/simgos-2.5.4-extracted/blob/main/BPJS_VClaim_API_Reference.md ; katalog https://github.com/bastomiadi/bpjs_webservice_catalog ; otoritas kontrak https://dvlp.bpjs-kesehatan.go.id:8888/trust-mark/login.html.
+
+## Outbound signing dan decoding (kandidat, bukan implementasi)
+
+Profil historis: timestamp Unix seconds UTC, signature Base64(HMAC-SHA256(secret, UTF8(consumerId + '&' + timestamp))). X-Authorization PCare historis Basic dengan Base64 dari kombinasi akun sesuai format kontrak; Base64 bukan enkripsi. Jangan gunakan credential user aplikasi. Untuk respons encrypted tertentu, dokumentasi sekunder menyebut AES-256-CBC, material kunci consumerId+secret+timestamp request, derivasi SHA-256 dan IV sesuai kontrak, kemudian LZString. Detail derivasi, format Base64, padding, casing metadata, response yang tidak dienkripsi, content-type dan batas waktu wajib dikonfirmasi. Simpan timestamp request dan versi credential pada attempt sebagai metadata terbatas; gunakan credential versi yang sama untuk decode, bukan timestamp respons. NTP, TLS certificate validation, host allowlist, timeout dan batas ukuran body/decompression. Tidak fallback ke HTTP atau plaintext jika decode gagal. Contoh sintetis test vector hanya setelah known-answer test resmi diperoleh.
+
+## Credential registry dan isolation
+
+Reuse CE-243 integration.target_connection (org/facility/provider/service/environment); CE-244 contract_version (auth_scheme, codec, endpoint profile, timeout, replay window, status mapping sebagai kandidat config); CE-245 routing rule; CE-246 mapping release. Simpan secret_ref ke secret manager, key version, approvedAt, effectiveFrom/To, rotation status; bukan secret di PostgreSQL, API response, frontend, log, docs atau Git. Satu identity per kontrak dan environment; tidak fallback test→prod. Rotasi dua versi hanya jika provider mengizinkan, uji sandbox dan revoke old version; connection logical identity tetap stabil. Admin config, approver dan runtime worker dipisah; audit akses secret tanpa nilai; credential revoked menahan semua pengiriman baru.
+
+## Inbound gateway dan keamanan akses
+
+Koneksi inbound ditetapkan dari autentikasi dan konfigurasi terverifikasi, bukan organization_id di body. Auth token menurut kontrak (issue, expiry, audience/scope, revocation); IP allowlist jika disyaratkan sebagai kontrol tambahan, bukan pengganti auth. TLS, rate limit per connection/operation, bounded body, schema validation, safe error response, redact identity. Replay check sesuai kontrak; CE-253 unique target connection/provider_event_key dan hash. Atomic receipt + booking effect; identical retry mengembalikan receipt yang sama; payload berbeda quarantine atau explicit revision; jika provider tidak memberikan event ID, tetapkan stable business key yang disetujui, jangan hash saja. Local/walk-in dan inbound memakai queue owner yang sama. Token issuance tidak membuktikan coverage.
+
+## Delivery state machine dan retry
+
+Domain transaction menyimpan state + audit + CE-239 outbox; CE-240 parent/consumer status derived. CE-247 satu-satunya send authority; CE-248 dependencies; CE-249 immutable snapshot; CE-250 attempt dengan lease fence, request revision, contract/mapping/secret version; CE-241/242 external reference history; CE-251/252 reconciliation. Proposed states PENDING → READY → IN_FLIGHT → ACKNOWLEDGED / RETRY_WAIT / AMBIGUOUS / BLOCKED / FAILED_FINAL. Before-send connection failure yang terbukti belum terkirim boleh retry bounded backoff + jitter sesuai policy. Timeout/5xx/decoding failure sesudah possible mutation → AMBIGUOUS; readback by approved key, compare exact source and remote state; authorized manual review bila tidak pasti. Never blind retry POST registration/SEP/referral/booking. 429 honor provider retry policy; auth invalid pauses connection; 4xx validation fix source/mapping and create new revision when justified. ACK must match business success + required external ref + exact payload revision, fence. HTTP 200 ≠ success. Stale attempt can't ACK latest. Explicit DLQ/reconciliation owner, no delete evidence.
+
+## Monitoring dan privasi
+
+Metric per provider/service/environment: queue age, pending/blocked/ambiguous count, latency distribution, HTTP/business error categories, auth/decode failure, lease expiration, mapping missing/ambiguous, exact revision ACK ratio, inbound replay conflicts. Avoid NIK/card/SEP/diagnosis in metric labels, URLs in logs must redact path identifiers, no raw request/response in default logging. Restricted evidence vault if lawful and necessary; retention and access policy approved, encryption at rest, audit, no broad analytics. Incident: pause target connection, rotate credential, investigate audit and reconcile before resume; clinical care continues per SOP; no auto self-pay.
+
+## QA, evidence dan traceability
+
+SEC-01 signed known-answer vector verified per service/version; SEC-02 expired clock/signature/wrong credential rejected; SEC-03 encrypted/plain response handling per operation; SEC-04 corrupted/oversized response held; SEC-05 tenant isolation, secret never visible FE/log; SEC-06 inbound expired token/replay; SEC-07 concurrent booking same receipt; SEC-08 ambiguous mutation does not retry blindly; SEC-09 fenced stale ACK rejected; SEC-10 rotation during in-flight uses correct version; SEC-11 test/prod isolation; SEC-12 disabled capability prevents call; SEC-13 business failure under HTTP success; SEC-14 urgent clinical flow not blocked. Trace FR-031/032/042/067/078/079/082, Doc38 CE-239–253, Doc39 ETL-ENT/VIS-06, Doc40 AC-08 and delivery owner, Doc41 FHIR only approved bindings, TKK/PMKP/PKP internal EP candidates. Evidence remains OPEN, not executed.
